@@ -79,15 +79,15 @@ function detailModules(w,showMeaning=true){const ex=w.examples||[],col=w.colloca
  ${syn.length?`<div class="module inlineModule"><span class="moduleLabel">近义</span><span class="synonym">${syn.map((s,i)=>`${i+1}、${esc(s)}`).join('　')}</span></div>`:''}
  </div>`}
 function detailHTML(w,tag=''){return `<div class="whiteDetail detailExact">${tag?`<div class="answerTag">${tag}</div>`:''}<div class="detailWord">${esc(w.word)}<span class="pitch">${esc(w.pitch)}</span></div><div class="reading">${esc(w.reading)}</div><div class="speakerCircle">${speaker(w)}</div>${dotsHTML(w)}<div class="detailMeaningRow"><span class="detailPosChip">${esc(w.pos)}</span><span class="detailMeaning">${esc(w.meaning)}</span></div><div class="detailDivider"></div>${detailModules(w,false)}</div>`}
-function studyTop(label=''){const s=state.session,done=s?s.words.filter(id=>{const need=s.kind==='review'?3:(/[\u3400-\u9fff]/.test(wordById(id).word)?4:3);return(s.doneTypes[id]||0)>=need}).length:0;
- return `<div class="studyTop exactTop"><div class="studyType">${esc(label)}</div><div class="batchProgress">${done} / ${s?s.words.length:0}</div><div class="studyRight"><span class="timer" id="timer">${fmt(elapsed())}</span><button class="exitBtn" onclick="exitStudy()">退出</button></div></div>`}
+function studyTop(label='',tag=''){const s=state.session,done=s?s.words.filter(id=>{const need=s.kind==='review'?3:(/[\u3400-\u9fff]/.test(wordById(id).word)?4:3);return(s.doneTypes[id]||0)>=need}).length:0;
+ return `<div class="studyTop exactTop"><div class="studyType">${esc(label)}</div><div class="batchProgress">${done} / ${s?s.words.length:0}</div><div class="studyRight"><span class="timer" id="timer">${fmt(elapsed())}</span>${tag||'<button class="exitBtn" onclick="exitStudy()">退出</button>'}</div></div>`}
 function dotsHTML(w){const s=state.session,total=!s?4:s.kind==='review'?3:(/[\u3400-\u9fff]/.test(w.word)?4:3),done=Math.min(total,s?(s.doneTypes[w.id]||0):0);
  return `<div class="dots">${Array.from({length:total},(_,i)=>`<span class="${i<done?'on':''}"></span>`).join('')}</div>`}
 function study(){const s=state.session;if(!s){view='home';return render()}
  if(s.preview.length){const w=wordById(s.preview[0]);$('#app').innerHTML=`<section class="screen studyScreen">${studyTop('预习')}<div class="detailWrap">${detailHTML(w)}</div><button class="next" onclick="nextPreview()">下一个 →</button></section>`;play(w.id,presentationKey('preview',w.id));return}
  if(!s.queue.length)return finish();
  const task=s.queue[0],w=wordById(task.id),names={meaning:'看单词选释义',kana:'看单词选假名',word:'看释义选单词',spell:'看释义拼单词'};
- if(s.answer?.revealed){$('#app').innerHTML=`<section class="screen studyScreen">${studyTop(names[task.type])}<div class="detailWrap revealed">${detailHTML(w,s.answer.ok?'<span class="okText">回答正确</span>':'<span class="badText">回答错误</span>')}</div><button class="next ${s.answer.ok?'':'badNext'}" onclick="nextTask()">下一个 →</button></section>`;return}
+ if(s.answer?.revealed){const tag=s.answer.ok?'<span class="answerPill okPill">回答正确</span>':(s.answer.forgot?'<span class="answerPill badPill">忘记了</span>':'<span class="answerPill badPill">回答错误</span>');$('#app').innerHTML=`<section class="screen studyScreen">${studyTop(names[task.type],tag)}<div class="detailWrap revealed">${detailHTML(w)}</div><button class="next ${s.answer.ok?'':'badNext'}" onclick="nextTask()">下一个 →</button></section>`;return}
  answeredAt=Date.now();
  const isWordPrompt=task.type==='meaning'||task.type==='kana',prompt=isWordPrompt?w.word:w.meaning;
  let promptHTML='';
@@ -124,7 +124,7 @@ function checkSpell(){pendingAudio=null;const s=state.session,task=s.queue[0],w=
  const ok=v===w.word||toHira(v)===toHira(w.reading);
  if(!ok){grade(w,false,false);inp.classList.add('spellWrong');setTimeout(()=>{inp.value='';syncSpellSlots();inp.classList.remove('spellWrong');inp.focus()},350);persist();return}
  s.answer={selected:v,ok:true,revealed:true};grade(w,true,false);persist();render();play(w.id,presentationKey('answer',w.id))}
-function forget(){pendingAudio=null;const s=state.session,task=s.queue[0],w=wordById(task.id);s.answer={selected:null,ok:false,revealed:true};grade(w,false,true);persist();render();if(ok||task.type!=='meaning')play(w.id,presentationKey('answer',w.id))}
+function forget(){pendingAudio=null;const s=state.session,task=s.queue[0],w=wordById(task.id);s.answer={selected:null,ok:false,forgot:true,revealed:true};grade(w,false,true);persist();render();if(ok||task.type!=='meaning')play(w.id,presentationKey('answer',w.id))}
 function nextTask(){pendingAudio=null;const s=state.session,task=s.queue.shift(),ok=s.answer?.ok;
  if(ok)s.doneTypes[task.id]=(s.doneTypes[task.id]||0)+1;
  else s.queue.splice(Math.min(s.queue.length,3+Math.floor(Math.random()*3)),0,task);

@@ -325,3 +325,9 @@ body.white .top{transform:translateY(-42px)}
 
 /* Home body up a bit */
 .homeMiddle,.settingsLink{transform:translateY(-20px)}
+
+/* Answer label: top-right pill like space */
+.answerPill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:600;line-height:1.3}
+.okPill{background:#e3f4e7;color:#2e9e4f}
+.badPill{background:#fde8e0;color:#d9534f}
+.studyRight{display:flex;align-items:center;gap:10px}
