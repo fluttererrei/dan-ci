@@ -322,3 +322,6 @@ body.white .detailExact .modules{margin-top:14px}
 
 /* Home top row up only */
 body.white .top{transform:translateY(-42px)}
+
+/* Home body up a bit */
+.homeMiddle,.settingsLink{transform:translateY(-20px)}
