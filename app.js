@@ -127,7 +127,7 @@ function finish(){const s=state.session,sec=elapsed();s.words.forEach(id=>state.
 function browse(){const list=W.filter(w=>!selected||w.subgroup===selected);
  $('#app').innerHTML=`<section class="screen listScreen"><div class="pageTop"><button onclick="view='home';render()">‹ 返回</button><h2>${selected||'N3'}（${list.length}）</h2><span></span></div>
  <div class="wordList">${list.map(w=>`<button onclick="showWord(${w.id})"><span class="listWord">${esc(w.word)}<small>${esc(w.pitch)}</small></span><span class="listMeta">${esc(w.reading)}　${esc(w.meaning)}</span></button>`).join('')}</div></section>`}
-function showWord(id){$('#app').innerHTML=`<section class="screen studyScreen"><div class="pageTop"><button onclick="view='browse';render()">‹ 返回</button><span></span><span></span></div><div class="detailWrap">${detailHTML(wordById(id))}</div></section>`;play(id)}
+function showWord(id){$('#app').innerHTML=`<section class="screen studyScreen"><div class="pageTop"><button onclick="view='browse';render()">‹ 返回</button><span></span><span></span></div><div class="detailWrap browseDetail">${detailHTML(wordById(id))}</div></section>`;play(id)}
 function stats(){const now=Date.now(),from=now-statsRange*864e5,logs=state.log.filter(x=>x.at>=from),timings=state.timings.filter(x=>x.at>=from);
  const ok=logs.filter(x=>x.ok).length,retention=logs.length?Math.round(ok/logs.length*100):0;
  const byDate={};state.timings.forEach(t=>{(byDate[t.date]??=[]).push(t)});

@@ -201,3 +201,8 @@ body.moji .posChip{color:#00a98f}
 .inlineSettings{flex:1;overflow:auto;padding:10px 0 20px}
 
 .homeScreen{justify-content:flex-start}.settingsLink{margin-bottom:8px}
+
+/* Fixed detail header level: content length must not move word */
+.detailWrap{justify-content:flex-start;padding-top:clamp(110px,17dvh,155px)}
+.detailWrap.revealed{padding-top:calc(clamp(110px,17dvh,155px) - 31px)}
+.detailWrap.browseDetail{padding-top:calc(clamp(110px,17dvh,155px) + 17px)}
