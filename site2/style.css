@@ -162,3 +162,23 @@ body.white .modalActions .primaryBtn{background:#46689c}
 
 body.moji .grid{margin-top:clamp(42px,7vh,64px)}body.moji .row{margin-top:clamp(42px,7vh,64px)}body.moji .continue{margin-top:14px}
 body.white .grid{margin-top:clamp(24px,4vh,40px)}body.white .row{margin-top:clamp(28px,5vh,48px)}body.white .continue{margin-top:14px}body.white .continue+.row{margin-top:14px}
+
+/* dan-ci exact metrics from inspection */
+body.moji .screen{padding-top:calc(12px + env(safe-area-inset-top));padding-left:calc(20px + env(safe-area-inset-left));padding-right:calc(20px + env(safe-area-inset-right))}
+body.moji .homeMiddle{justify-content:space-between;gap:24px}
+body.moji .mojiProgress{margin-top:42px}
+body.moji .progressLine{font-size:23px}
+body.moji .progressLine b{font-size:23px;font-weight:600}
+body.moji .mainBar{width:240px;height:6px;margin-top:16px}
+body.moji .mainBar i{background:#34c759}
+body.moji .grid{margin-top:0}
+body.moji .scope{height:82px;padding:13px 6px}
+body.moji .scope b{font-size:14px}
+body.moji .scope span{font-size:12px;margin-top:5px}
+body.moji .scope .bar{width:72%;height:3px;margin-top:8px}
+body.moji .row{margin-top:0}
+body.moji .promptWord{font-size:27px;font-weight:400}
+body.moji .posLine span,body.moji .posUnder{font-size:12.5px}
+body.moji .dots span{width:5px;height:5px}
+body.moji .opt{min-height:54px;border-radius:10px;font-size:15px}
+body.moji .viewDetail,body.moji .next{width:46%;min-width:150px;height:46px}
