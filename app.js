@@ -1,106 +1,185 @@
-
-const $=s=>document.querySelector(s);let DATA=null,W=[],state=JSON.parse(localStorage.getItem('dan-ci-v1')||'{}');
-state.cards??={};state.done??={};state.settings??={newCap:30,reviewCap:120,retention:.9,style:'blue'};state.timings??=[];state.session??=null;state.log??=[];
-const save=()=>{localStorage.setItem('dan-ci-v1',JSON.stringify(state));scheduleSync()};
-const today=()=>new Date().toLocaleDateString('sv-SE');const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const subgroups=()=>Object.keys(DATA.subgroups);let selected=null,view='home',queue=[],current=null,preview=[],started=0,sessionKind='new',answered=null,spellWrong=false;
-document.body.className=state.settings.style==='mo'?'mo':'';
-fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;W=d.words;render()});
-function doneCount(list=W){return list.filter(w=>state.done[w.id]).length}
-function due(){const t=today();return W.filter(w=>state.cards[w.id]&&state.cards[w.id].due<=t&&state.cards[w.id].learnedDay!==t)}
-function newPool(){return W.filter(w=>(!selected||w.subgroup===selected)&&!state.done[w.id])}
-function render(){if(view==='home')home();else if(view==='browse')browse();else if(view==='stats')stats();else if(view==='settings')settings();else if(view==='study')study()}
-function home(){const d=doneCount(),pool=newPool();$('#app').innerHTML=`
-<div class="top"><button class="pill" onclick="alert('N3：${W.length} 词')">N3 ▾</button><div class="links"><button onclick="view='stats';render()">统计</button><button onclick="view='browse';render()">浏览</button></div></div>
-<div class="center" style="margin-top:22px"><div class="muted small" style="letter-spacing:.4em">已背完</div><div class="big">${d} <span>/ ${W.length}</span></div><div class="bar"><i style="width:${d/W.length*100}%"></i></div></div>
-<div class="grid">${subgroups().map(g=>{const l=W.filter(w=>w.subgroup===g),c=doneCount(l);return `<button class="card ${selected===g?'sel':''}" onclick="selected=selected==='${g}'?null:'${g}';render()"><b>${g}</b><span class="muted">${c} / ${l.length}</span><div class="bar"><i style="width:${c/l.length*100}%"></i></div></button>`}).join('')}</div>
-${state.session?`<button class="continue" onclick="resume()">继续上次：${esc(state.session.label)}（${state.session.words.length}）</button>`:''}
-<div class="row"><button class="entry" onclick="startReview()"><b>复习</b><strong>${Math.min(due().length,state.settings.reviewCap)}</strong></button>
-<button class="entry" onclick="startNew()"><b>新学</b><strong>${pool.length}</strong></button></div>
-<button class="settings" onclick="view='settings';render()">设置</button>
-<div class="styleSwitch"><button class="${state.settings.style!=='mo'?'on':''}" onclick="setStyle('blue')">风格一</button><button class="${state.settings.style==='mo'?'on':''}" onclick="setStyle('mo')">风格二</button></div>`}
-function setStyle(s){state.settings.style=s;document.body.className=s==='mo'?'mo':'';save();render()}
-function shuffle(a){return a.sort(()=>Math.random()-.5)}
-function tasks(words,kind){let t=[];words.forEach(w=>{let types=kind==='review'?['meaning','kana','word']:['meaning','kana','word','spell'];types.forEach(x=>{if(x==='kana'&&!/[\u4e00-\u9fff]/.test(w.word))return;t.push({id:w.id,type:x})})});
- shuffle(t);for(let i=1;i<t.length;i++){if(t[i].id===t[i-1].id||(i>1&&t[i].type===t[i-1].type&&t[i].type===t[i-2].type)){let j=t.findIndex((x,k)=>k>i&&x.id!==t[i-1].id);if(j>0)[t[i],t[j]]=[t[j],t[i]]}}return t}
-function startNew(){if(state.session)return resume();const words=newPool().slice(0,state.settings.newCap);if(!words.length)return alert('没有新词');
- state.session={kind:'new',label:selected||'N3',words:words.map(w=>w.id),preview:words.map(w=>w.id),queue:tasks(words,'new'),doneTypes:{},elapsed:0};save();resume()}
-function startReview(){const words=due().slice(0,state.settings.reviewCap);if(!words.length)return alert('今天没有复习');
- state.session={kind:'review',label:'复习',words:words.map(w=>w.id),preview:[],queue:tasks(words,'review'),doneTypes:{},elapsed:0};save();resume()}
-function resume(){sessionKind=state.session.kind;started=Date.now();view='study';render()}
-function elapsed(){return (state.session?.elapsed||0)+Math.floor((Date.now()-started)/1000)}
-function persistSession(){if(state.session){state.session.elapsed=elapsed();started=Date.now();save()}}
-function wordById(id){return W.find(w=>w.id===id)}
-function detailHTML(w,tag=''){return `<div class="center">${tag}</div><div class="word">${esc(w.word)}<span class="pitch">${esc(w.pitch)}</span></div>
-<div class="reading">${esc(w.reading)} ${w.audio?`<button class="speaker" onclick="play(${w.id})">🔊</button>`:''}</div>
-<div class="detail"><p><span class="label">${esc(w.pos)}</span>${esc(w.meaning)}</p>
-${w.examples?.length?`<p><span class="label">例句</span></p>${w.examples.map((e,i)=>`<div class="ex">${i+1}. ${esc(e)}<div class="zh">${esc(w.example_translation||'')}</div></div>`).join('')}`:''}
-${w.collocations?.length?`<p><span class="label">搭配</span><span style="color:#4a6fa5">${w.collocations.map(esc).join('　')}</span></p>`:''}
-${w.synonyms?.length?`<p><span class="label">近义</span><span style="color:#b5654d">${w.synonyms.map((s,i)=>`${i+1}、${esc(s)}`).join('　')}</span></p>`:''}</div>`}
-function play(id){const w=wordById(id);if(w?.audio)new Audio(w.audio).play().catch(()=>{})}
+const CONFIG={variant:'moji',storage:'dan-ci-v1',dataUrl:'data.json',audioPrefix:'',backupName:'dan-ci-backup.json',gistTokenKey:'gist-token',gistIdKey:'gist-id',gistDescription:'dan-ci backup'};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let DATA=null,W=[],state=loadState(),selected=null,view='home',started=0,answeredAt=0,statsRange=30,showBook=false,clearStep=0;
+function defaults(){return{cards:{},done:{},settings:{newCap:30,reviewCap:120,retention:.9},timings:[],session:null,log:[],lastBackup:'',lastSync:''}}
+function loadState(){try{const s=JSON.parse(localStorage.getItem(CONFIG.storage)||'{}'),d=defaults();return{...d,...s,settings:{...d.settings,...(s.settings||{})}}}catch{return defaults()}}
+function save(){localStorage.setItem(CONFIG.storage,JSON.stringify(state));scheduleSync()}
+const today=()=>new Date().toLocaleDateString('sv-SE');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const subgroups=()=>Object.keys(DATA.subgroups);
+const wordById=id=>W.find(w=>w.id===id);
+const doneCount=(list=W)=>list.filter(w=>state.done[w.id]).length;
+const fmt=sec=>String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+function dueWords(){const t=today();return W.filter(w=>state.done[w.id]&&state.cards[w.id]&&state.cards[w.id].due<=t&&state.cards[w.id].learnedDay!==t)}
+function introducedIncomplete(scope){return W.filter(w=>(!scope||w.subgroup===scope)&&!state.done[w.id]&&state.cards[w.id])}
+function newToday(){const t=today();return W.filter(w=>state.cards[w.id]?.learnedDay===t).length}
+function newPool(scope=selected){return W.filter(w=>(!scope||w.subgroup===scope)&&!state.done[w.id]&&!state.cards[w.id])}
+function backlogPaused(){return dueWords().length>state.settings.reviewCap}
+fetch(CONFIG.dataUrl).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{DATA=d;W=d.words;render()}).catch(()=>{$('#app').innerHTML='<div class="empty">词表加载失败，请刷新</div>'});
+function render(){clearStep=0;if(view==='home')home();else if(view==='browse')browse();else if(view==='stats')stats();else if(view==='settings')settings();else if(view==='study')study()}
+function topHome(){return `<div class="top"><div class="bookWrap"><button class="pill" onclick="showBook=!showBook;render()">N3 <span>⌄</span></button>${showBook?`<div class="bookMenu"><button class="bookRow" onclick="showBook=false;render()"><b>N3</b><span>${CONFIG.variant==='moji'?'✓ 已背完':'共'} ${doneCount()} / ${W.length}${CONFIG.variant==='white'?' · 当前':''}</span></button></div>`:''}</div><div class="links"><button onclick="view='stats';render()">统计</button><button onclick="view='browse';render()">浏览</button></div></div>`}
+function home(){const d=doneCount(),pool=W.filter(w=>(!selected||w.subgroup===selected)&&!state.done[w.id]);
+ const progress=CONFIG.variant==='moji'
+ ?`<div class="homeProgress mojiProgress"><div class="progressLine"><span>已背完</span><b>${d}</b><i>/ ${W.length}</i></div><div class="bar mainBar"><i style="width:${d/W.length*100}%"></i></div></div>`
+ :`<div class="homeProgress whiteProgress"><div class="doneLabel">已背完</div><div class="doneNum"><b>${d}</b><span> / ${W.length}</span></div><div class="bar mainBar"><i style="width:${d/W.length*100}%"></i></div></div>`;
+ $('#app').innerHTML=`<section class="screen homeScreen">${topHome()}<div class="homeMiddle">${progress}
+ <div class="grid">${subgroups().map(g=>{const l=W.filter(w=>w.subgroup===g),c=doneCount(l);return `<button class="scope ${selected===g?'sel':''}" onclick="selected=selected==='${g}'?null:'${g}';render()"><b>${g}</b><span>${c} / ${l.length}</span><div class="bar"><i style="width:${c/l.length*100}%"></i></div></button>`}).join('')}</div>
+ ${state.session?`<button class="continue" onclick="resume()">继续上次：${esc(state.session.label)}（${state.session.words.length}）</button>`:''}
+ <div class="row"><button class="entry" onclick="startReview()"><b>复习</b><strong>${Math.min(dueWords().length,state.settings.reviewCap)}</strong></button><button class="entry" onclick="startNew()"><b>新学</b><strong>${pool.length}</strong></button></div></div>
+ <button class="settingsLink" onclick="view='settings';render()">设置</button></section>`}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function valueFor(w,type){return type==='meaning'?w.meaning:type==='kana'?w.reading:w.word}
+function makeOptions(w,type){const val=valueFor(w,type);let pool=W.filter(x=>x.id!==w.id&&valueFor(x,type)!==val);
+ const same=shuffle(pool.filter(x=>x.subgroup===w.subgroup)),rest=shuffle(pool.filter(x=>x.subgroup!==w.subgroup));
+ return shuffle([val,...[...same,...rest].slice(0,3).map(x=>valueFor(x,type))])}
+function makeTasks(words,kind){let t=[];words.forEach(w=>{const types=kind==='review'?['meaning','kana','word']:['meaning','kana','word','spell'];
+ types.forEach(type=>{if(type==='kana'&&!/[\u3400-\u9fff]/.test(w.word))return;t.push({id:w.id,type,options:type==='spell'?null:makeOptions(w,type)})})});
+ t=shuffle(t);for(let i=1;i<t.length;i++){if(t[i].id===t[i-1].id||(i>1&&t[i].type===t[i-1].type&&t[i].type===t[i-2].type)){const j=t.findIndex((x,k)=>k>i&&x.id!==t[i-1].id&&!(i>1&&x.type===t[i-1].type&&x.type===t[i-2].type));if(j>0)[t[i],t[j]]=[t[j],t[i]]}}return t}
+function startNew(){if(state.session)return resume();if(backlogPaused())return alert('复习积压，先复习');
+ const scope=selected,redo=introducedIncomplete(scope),allow=Math.max(0,state.settings.newCap-newToday());
+ const fresh=newPool(scope).slice(0,Math.max(0,allow-redo.length)),words=[...redo,...fresh].slice(0,Math.max(allow,redo.length));
+ if(!words.length)return alert('没有新词');
+ state.session={kind:'new',label:scope||'N3',scope,words:words.map(w=>w.id),preview:fresh.map(w=>w.id),queue:makeTasks(words,'new'),doneTypes:{},elapsed:0,answer:null};save();resume()}
+function startReview(){if(state.session)return resume();const words=dueWords().slice(0,state.settings.reviewCap);if(!words.length)return alert('今天没有复习');
+ state.session={kind:'review',label:'复习',scope:null,words:words.map(w=>w.id),preview:[],queue:makeTasks(words,'review'),doneTypes:{},elapsed:0,answer:null};save();resume()}
+function resume(){started=Date.now();view='study';preload();render()}
+function elapsed(){return(state.session?.elapsed||0)+Math.floor((Date.now()-started)/1000)}
+function persist(){if(state.session){state.session.elapsed=elapsed();started=Date.now();save()}}
+function exitStudy(){persist();view='home';render()}
+setInterval(()=>{const el=$('#timer');if(el&&view==='study')el.textContent=fmt(elapsed())},1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&view==='study')persist();else if(view==='study')started=Date.now()});
+function preload(){state.session?.words.forEach(id=>{const w=wordById(id);if(w?.audio){const a=new Audio(CONFIG.audioPrefix+w.audio);a.preload='auto'}})}
+function play(id){const w=wordById(id);if(w?.audio)new Audio(CONFIG.audioPrefix+w.audio).play().catch(()=>{})}
+function speaker(w){return w.audio?`<button class="speaker" aria-label="发音" onclick="play(${w.id})"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 6.5c2.4 3.2 2.4 7.8 0 11"/></svg></button>`:''}
+function posLabel(w){return w.pos.replace(/它动([123])/g,'它动词·$1类').replace(/自动([123])/g,'自动词·$1类').replace(/自它动([123])/g,'自它动词·$1类').replace(/动([123])/g,'$1类动词').replace(/^名(?=·|$)/,'名词').replace(/·名(?=·|$)/g,'·名词').replace(/形（特别注意：ナ形）/,'形容词（ナ形）').replace(/^形(?=·|$)/,'形容词').replace(/·形(?=·|$)/g,'·形容词').replace(/^副(?=·|$)/,'副词').replace(/·副(?=·|$)/g,'·副词')}
+function synonymItems(w){let items=[];(w.synonyms||[]).forEach(s=>{if(!s.includes('：')&&s.includes('、')&&s.length<40)items.push(...s.split('、'));else items.push(s)});return items}
+function detailModules(w,showMeaning=true){const ex=w.examples||[],col=w.collocations||[],syn=synonymItems(w);
+ return `<div class="modules">
+ ${showMeaning?`<p class="meaningRow"><span class="posChip">${esc(posLabel(w))}</span><span>${esc(w.meaning)}</span></p>`:''}
+ ${ex.length?`<div class="module"><div class="moduleTitle">例句</div>${ex.map((e,i)=>`<div class="example"><span>${i+1}.</span><div>${esc(e)}${i===0&&w.example_translation?`<div class="translation">${esc(w.example_translation)}</div>`:''}</div></div>`).join('')}</div>`:''}
+ ${col.length?`<div class="module inlineModule"><span class="moduleLabel">搭配</span><span class="collocation">${col.map(esc).join('　')}</span></div>`:''}
+ ${syn.length?`<div class="module inlineModule"><span class="moduleLabel">近义</span><span class="synonym">${syn.map((s,i)=>`${i+1}、${esc(s)}`).join('　')}</span></div>`:''}
+ </div>`}
+function detailHTML(w,tag=''){if(CONFIG.variant==='moji')return `<div class="mojiDetail"><div class="summaryCard"><div class="summaryWord">${esc(w.word)} <span>|</span> ${esc(w.reading)} <b>${esc(w.pitch)}</b> ${speaker(w)}</div><div class="summaryMeaning"><span class="posUnder">${esc(posLabel(w))}</span><span>${esc(w.meaning)}</span></div></div>${detailModules(w,false)}${tag?`<div class="answerTag">${tag}</div>`:''}</div>`;
+ return `<div class="whiteDetail">${tag?`<div class="answerTag">${tag}</div>`:''}<div class="detailWord">${esc(w.word)}<span class="pitch">${esc(w.pitch)}</span></div><div class="reading">${esc(w.reading)} ${speaker(w)}</div>${detailModules(w)}</div>`}
+function studyTop(){const s=state.session,done=s.words.filter(id=>{const need=s.kind==='review'?3:(/[\u3400-\u9fff]/.test(wordById(id).word)?4:3);return(s.doneTypes[id]||0)>=need}).length;
+ if(CONFIG.variant==='moji')return `<div class="studyTop"><button class="iconBtn" onclick="exitStudy()">×</button><div class="batchProgress">${done} <span>/ ${s.words.length}</span></div><button class="iconBtn dotsBtn" onclick="view='settings';persist();render()">⋮</button><div class="timer" id="timer">${fmt(elapsed())}</div></div>`;
+ return `<div class="studyTop whiteTop"><button class="iconBtn" onclick="exitStudy()">×</button><div class="timer" id="timer">${fmt(elapsed())}</div></div>`}
+function dotsHTML(w){const s=state.session,total=s.kind==='review'?3:(/[\u3400-\u9fff]/.test(w.word)?4:3),done=Math.min(total,s.doneTypes[w.id]||0);
+ return `<div class="dots">${Array.from({length:total},(_,i)=>`<span class="${i<done?'on':''}"></span>`).join('')}</div>`}
 function study(){const s=state.session;if(!s){view='home';return render()}
- if(s.preview.length){const w=wordById(s.preview[0]);$('#app').innerHTML=`<button onclick="exitStudy()">×</button><div class="timer">${fmt(elapsed())}</div>${detailHTML(w)}<button class="next" onclick="nextPreview()">下一个</button>`;play(w.id);return}
+ if(s.preview.length){const w=wordById(s.preview[0]);$('#app').innerHTML=`<section class="screen studyScreen">${studyTop()}<div class="previewLabel">预习</div><div class="detailWrap">${detailHTML(w)}</div><button class="next" onclick="nextPreview()">${CONFIG.variant==='moji'?'→':'下一个'}</button></section>`;play(w.id);return}
  if(!s.queue.length)return finish();
- current=s.queue[0];const w=wordById(current.id);answered=null;spellWrong=false;
- const names={meaning:'看单词选释义',kana:'看单词选假名',word:'看释义选单词',spell:'看释义拼单词'};
- let prompt=current.type==='meaning'||current.type==='kana'?w.word:w.meaning;
+ const task=s.queue[0],w=wordById(task.id),names={meaning:'看单词选释义',kana:'看单词选假名',word:'看释义选单词',spell:'看释义拼单词'};
+ if(s.answer?.revealed){$('#app').innerHTML=`<section class="screen studyScreen">${studyTop()}<div class="qtype">${names[task.type]}</div><div class="detailWrap revealed">${detailHTML(w,s.answer.ok?'<span class="okText">回答正确</span>':'<span class="badText">回答错误</span>')}</div><button class="next ${s.answer.ok?'':'badNext'}" onclick="nextTask()">${CONFIG.variant==='moji'?'→':'下一个'}</button></section>`;return}
+ answeredAt=Date.now();
+ const isWordPrompt=task.type==='meaning'||task.type==='kana',prompt=isWordPrompt?w.word:w.meaning;
+ let promptHTML='';
+ if(CONFIG.variant==='moji'){
+  promptHTML=isWordPrompt?`<div class="mojiPrompt centerPrompt"><div class="posLine"><span>${esc(posLabel(w))}</span></div><div class="promptWord">${esc(prompt)}</div>${dotsHTML(w)}</div>`
+  :`<div class="mojiPrompt leftPrompt"><div class="promptMeaning">${esc(prompt)}</div>${dotsHTML(w)}</div>`;
+ }else{
+  promptHTML=`<div class="whitePrompt"><div class="promptSlot">${esc(prompt)}${isWordPrompt?`<span class="pitch">${esc(w.pitch)}</span>`:''}</div>${dotsHTML(w)}</div>`;
+ }
  let body='';
- if(current.type==='spell'){body=`<input id="spell" type="text" autocomplete="off" placeholder="${'○'.repeat(w.reading.length)}"><button class="forget" onclick="forget()">忘记</button>`}
- else{let opts=options(w,current.type);body=`<div class="opts">${opts.map(o=>`<button class="opt" data-v="${esc(o.v)}" onclick="choose(this,'${esc(o.v).replace(/'/g,"\\'")}')">${esc(o.label)}</button>`).join('')}</div><button class="forget" onclick="forget()">忘记</button><div id="after"></div>`}
- const doneTypes=s.doneTypes[w.id]||0,totalTypes=s.kind==='review'?3:(/[\u4e00-\u9fff]/.test(w.word)?4:3);
- $('#app').innerHTML=`<button onclick="exitStudy()">×</button><div class="timer">${fmt(elapsed())}</div><div class="qtype">${names[current.type]}</div><div class="prompt">${esc(prompt)}</div><div class="dots">${Array.from({length:totalTypes},(_,i)=>`<span class="${i<doneTypes?'on':''}">●</span>`).join('')}</div>${body}`;
- if(current.type==='meaning')play(w.id);
- if(current.type==='spell'){const inp=$('#spell');setTimeout(()=>inp.focus(),50);inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)checkSpell()}}}
-function fmt(sec){return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
-function nextPreview(){state.session.preview.shift();persistSession();render()}
-function exitStudy(){persistSession();view='home';render()}
-function options(w,type){let val=x=>type==='meaning'?x.meaning:type==='kana'?x.reading:x.word;let pool=shuffle(W.filter(x=>x.id!==w.id&&val(x)!==val(w))).slice(0,3);
- return shuffle([{v:val(w),label:val(w)},...pool.map(x=>({v:val(x),label:val(x)}))])}
-function correctVal(w,type){return type==='meaning'?w.meaning:type==='kana'?w.reading:w.word}
-function choose(btn,v){if(answered!==null)return;const w=wordById(current.id),ok=v===correctVal(w,current.type);answered=ok;
- document.querySelectorAll('.opt').forEach(o=>{if(o.dataset.v===correctVal(w,current.type))o.classList.add('correct');else if(o===btn&&!ok)o.classList.add('wrong');else o.classList.add('dim')});
- grade(w,ok);$('#after').innerHTML=`<button class="view" onclick="showDetail(${ok})">查看释义</button>`;play(w.id)}
-function checkSpell(){const w=wordById(current.id),v=$('#spell').value.trim();const ok=[w.reading,w.word,toHira(v)].includes(v)||toHira(v)===w.reading;
- if(!ok){$('#spell').style.borderColor='#d66';grade(w,false);setTimeout(()=>{$('#spell').value='';$('#spell').style.borderColor='#ddd';$('#spell').focus()},350);return}
- grade(w,true);showDetail(true)}
+ if(task.type==='spell'){
+  body=CONFIG.variant==='moji'
+  ?`<div class="spellWrap mojiSpell"><div class="spellBar"><input id="spell" type="text" autocomplete="off" autocapitalize="off" placeholder="${'○'.repeat(Math.max(2,w.reading.length))}"><button class="clearInput" onclick="clearSpell()" aria-label="清空">×</button></div><button class="forget" onclick="forget()">忘记</button><button class="confirmSpell" onclick="checkSpell()">确定</button></div>`
+  :`<div class="spellWrap whiteSpell"><div class="spellLine"><input id="spell" type="text" autocomplete="off" autocapitalize="off" placeholder="${'○'.repeat(Math.max(2,w.reading.length))}"><button class="clearInput" onclick="clearSpell()" aria-label="清空">×</button></div><button class="forget" onclick="forget()">忘记</button></div>`;
+ }else{
+  const ans=s.answer;
+  body=`<div class="opts">${task.options.map(o=>{let cls='opt';if(ans){if(o===valueFor(w,task.type))cls+=' correct';else if(o===ans.selected)cls+=' wrong';else cls+=' dim'}
+   return `<button class="${cls}" data-v="${esc(o)}" onclick="choose(this)">${esc(o)}</button>`}).join('')}</div>
+   ${ans?`<button class="viewDetail ${ans.ok?'':'badView'}" onclick="revealDetail()">${CONFIG.variant==='moji'?'→':'查看释义'}</button>`:`<button class="forget" onclick="forget()">忘记</button>`}`;
+ }
+ $('#app').innerHTML=`<section class="screen studyScreen">${studyTop()}<div class="qtype">${names[task.type]}</div>${promptHTML}${body}</section>`;
+ if(task.type==='meaning'&&!s.answer)play(w.id);
+ if(task.type==='spell'){const inp=$('#spell');requestAnimationFrame(()=>inp.focus());inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();checkSpell()}}}}
+function nextPreview(){state.session.preview.shift();persist();render()}
+function choose(btn){const s=state.session;if(s.answer)return;const task=s.queue[0],w=wordById(task.id),selected=btn.dataset.v,ok=selected===valueFor(w,task.type);
+ s.answer={selected,ok,revealed:false};grade(w,ok,false);persist();render();play(w.id)}
+function revealDetail(){state.session.answer.revealed=true;persist();render();play(state.session.queue[0].id)}
+function clearSpell(){const inp=$('#spell');inp.value='';inp.focus()}
 function toHira(s){return s.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60))}
-function forget(){const w=wordById(current.id);grade(w,false);showDetail(false)}
-function showDetail(ok){const w=wordById(current.id);$('#app').innerHTML=`<button onclick="exitStudy()">×</button><div class="timer">${fmt(elapsed())}</div>${detailHTML(w,ok?'<span style="color:green">回答正确</span>':'<span style="color:#c44">回答错误</span>')}<button class="next" onclick="nextTask(${ok})">下一个</button>`;play(w.id)}
-function nextTask(ok){const s=state.session,t=s.queue.shift();
- if(ok){s.doneTypes[t.id]=(s.doneTypes[t.id]||0)+1}else{s.queue.splice(Math.min(s.queue.length,3+Math.floor(Math.random()*3)),0,t)}
- persistSession();render()}
+function checkSpell(){const s=state.session,task=s.queue[0],w=wordById(task.id),inp=$('#spell'),v=inp.value.trim();if(!v)return;
+ const ok=v===w.word||toHira(v)===toHira(w.reading);
+ if(!ok){grade(w,false,false);inp.classList.add('spellWrong');setTimeout(()=>{inp.value='';inp.classList.remove('spellWrong');inp.focus()},350);persist();return}
+ s.answer={selected:v,ok:true,revealed:true};grade(w,true,false);persist();render();play(w.id)}
+function forget(){const s=state.session,task=s.queue[0],w=wordById(task.id);s.answer={selected:null,ok:false,revealed:true};grade(w,false,true);persist();render();play(w.id)}
+function nextTask(){const s=state.session,task=s.queue.shift(),ok=s.answer?.ok;
+ if(ok)s.doneTypes[task.id]=(s.doneTypes[task.id]||0)+1;
+ else s.queue.splice(Math.min(s.queue.length,3+Math.floor(Math.random()*3)),0,task);
+ s.answer=null;persist();render()}
 const FSRS_W=[0.212,1.2931,2.3065,8.2956,6.4133,0.8334,3.0194,0.001,1.8722,0.1666,0.796,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542];
-function grade(w,ok){const now=Date.now(),c=state.cards[w.id]||{stability:0,difficulty:5,reps:0,lapses:0,learnedDay:today()};
- c.reps++;if(ok){c.stability=c.stability?c.stability*(1+FSRS_W[8]/10):FSRS_W[2];c.difficulty=Math.max(1,c.difficulty-.2)}
- else{c.lapses++;c.stability=Math.max(.1,c.stability*.4||FSRS_W[0]);c.difficulty=Math.min(10,c.difficulty+.5)}
+function grade(w,ok,forgot){const now=Date.now(),seconds=Math.max(0,(now-answeredAt)/1000);
+ const c=state.cards[w.id]||{stability:0,difficulty:5,reps:0,lapses:0,learnedDay:today(),state:'new'};
+ c.reps++;let gradeName;
+ if(ok){gradeName=seconds<3?'easy':seconds>12?'hard':'good';c.stability=c.stability?c.stability*(1+FSRS_W[8]/10):FSRS_W[gradeName==='easy'?3:2];c.difficulty=Math.max(1,c.difficulty-(gradeName==='easy'?.4:.2))}
+ else{gradeName='again';c.lapses++;c.stability=Math.max(.1,(c.stability||FSRS_W[0])*.4);c.difficulty=Math.min(10,c.difficulty+.5)}
  const interval=Math.max(1,Math.round(c.stability*Math.log(state.settings.retention)/Math.log(.9)));
  c.due=new Date(now+interval*864e5).toLocaleDateString('sv-SE');if(c.due<=today())c.due=new Date(now+864e5).toLocaleDateString('sv-SE');
- state.cards[w.id]=c;state.log.push({id:w.id,ok,at:now});save()}
+ c.lastReview=now;c.interval=interval;state.cards[w.id]=c;
+ state.log.push({id:w.id,ok,forgot:!!forgot,grade:gradeName,seconds:Math.round(seconds*10)/10,at:now});save()}
 function finish(){const s=state.session,sec=elapsed();s.words.forEach(id=>state.done[id]=true);
- state.timings.push({date:today(),kind:s.kind,count:s.words.length,seconds:sec,at:Date.now()});state.session=null;save();
- $('#app').innerHTML=`<div class="center" style="margin-top:30vh"><div class="big">背完了</div><p class="muted">本组用时 ${fmt(sec)} · 每词 ${Math.round(sec/s.words.length)} 秒</p><button class="continue" onclick="view='home';render()">回首页</button></div>`}
-function browse(){const list=W.filter(w=>!selected||w.subgroup===selected);$('#app').innerHTML=`<button onclick="view='home';render()">‹ 返回</button><h2>${selected||'N3'}（${list.length}）</h2><div class="list">${list.map(w=>`<button onclick="showWord(${w.id})"><span>${esc(w.word)}</span><span class="muted">${esc(w.reading)} ${esc(w.meaning)}</span></button>`).join('')}</div>`}
-function showWord(id){$('#app').innerHTML=`<button onclick="view='browse';render()">‹ 返回</button>${detailHTML(wordById(id))}`;play(id)}
-function stats(){const byDate={};state.timings.forEach(t=>{(byDate[t.date]??=[]).push(t)});
- $('#app').innerHTML=`<button onclick="view='home';render()">‹ 返回</button><h2>统计</h2><p>已背完 ${doneCount()} / ${W.length}</p><p>待复习 ${due().length}</p><h3>每组计时</h3>${Object.keys(byDate).sort().reverse().map(d=>`<p><b>${d}</b></p>${byDate[d].map((t,i)=>`<p class="muted">第${i+1}组 · ${t.kind==='new'?'新学':'复习'} · ${t.count}词 · ${fmt(t.seconds)}</p>`).join('')}`).join('')||'<p class="muted">暂无</p>'}`}
-function settings(){$('#app').innerHTML=`<button onclick="view='home';render()">‹ 返回</button><h2>设置</h2>
-<div class="setrow"><span>每日新词</span><input type="number" value="${state.settings.newCap}" onchange="state.settings.newCap=+this.value;save()"></div>
-<div class="setrow"><span>每日复习上限</span><input type="number" value="${state.settings.reviewCap}" onchange="state.settings.reviewCap=+this.value;save()"></div>
-<div class="setrow"><span>目标记忆率</span><input type="number" step="0.01" min="0.7" max="0.97" value="${state.settings.retention}" onchange="state.settings.retention=+this.value;save()"></div>
-<div class="setrow"><span>备份</span><span><button onclick="exportBackup()">导出备份</button> <button onclick="document.querySelector('#file').click()">导入备份</button></span></div>
-<p class="muted small">上次备份：${state.lastBackup||'还没备份过'}</p>
-<h3>自动备份</h3><p class="muted small">可选。填入自己的 GitHub Gist token 后，进度变化会自动同步到私有 Gist。Token 只存在这台设备浏览器里。</p>
-<div class="setrow"><span>Gist token</span><input type="password" value="${esc(localStorage.getItem('gist-token')||'')}" onchange="localStorage.setItem('gist-token',this.value.trim());scheduleSync(true)"></div>
-<p class="muted small" id="syncState">${state.lastSync?'上次同步：'+state.lastSync:''}</p>`}
+ state.timings.push({id:Date.now()+'-'+Math.random(),date:today(),kind:s.kind,count:s.words.length,seconds:sec,at:Date.now()});
+ state.session=null;save();
+ $('#app').innerHTML=`<section class="screen finishScreen"><div class="finishBox"><div class="finishTitle">背完了</div><p>本组用时 ${fmt(sec)} · 每词 ${Math.round(sec/s.words.length)} 秒</p><button class="continue" onclick="view='home';render()">回首页</button></div></section>`}
+function browse(){const list=W.filter(w=>!selected||w.subgroup===selected);
+ $('#app').innerHTML=`<section class="screen listScreen"><div class="pageTop"><button onclick="view='home';render()">‹ 返回</button><h2>${selected||'N3'}（${list.length}）</h2><span></span></div>
+ <div class="wordList">${list.map(w=>`<button onclick="showWord(${w.id})"><span class="listWord">${esc(w.word)}<small>${esc(w.pitch)}</small></span><span class="listMeta">${esc(w.reading)}　${esc(w.meaning)}</span></button>`).join('')}</div></section>`}
+function showWord(id){$('#app').innerHTML=`<section class="screen studyScreen"><div class="pageTop"><button onclick="view='browse';render()">‹ 返回</button><span></span><span></span></div><div class="detailWrap">${detailHTML(wordById(id))}</div></section>`;play(id)}
+function stats(){const now=Date.now(),from=now-statsRange*864e5,logs=state.log.filter(x=>x.at>=from),timings=state.timings.filter(x=>x.at>=from);
+ const ok=logs.filter(x=>x.ok).length,retention=logs.length?Math.round(ok/logs.length*100):0;
+ const byDate={};state.timings.forEach(t=>{(byDate[t.date]??=[]).push(t)});
+ const forecast=Array.from({length:7},(_,i)=>{const d=new Date(now+i*864e5).toLocaleDateString('sv-SE');return{label:i===0?'今天':d.slice(5),count:W.filter(w=>state.cards[w.id]?.due===d).length}});
+ const maxF=Math.max(1,...forecast.map(x=>x.count));
+ const grades=['again','hard','good','easy'].map(g=>({g,count:logs.filter(x=>x.grade===g).length}));
+ const intervals=[1,3,7,14,30,90].map((n,i,a)=>({label:i===0?'1天':n+'天',count:Object.values(state.cards).filter(c=>(c.interval||0)<=n&&(i===0||(c.interval||0)>a[i-1])).length}));
+ $('#app').innerHTML=`<section class="screen listScreen"><div class="pageTop"><button onclick="view='home';render()">‹ 返回</button><h2>统计</h2><span></span></div>
+ <div class="rangeTabs">${[[30,'1个月'],[90,'3个月'],[365,'1年']].map(([n,l])=>`<button class="${statsRange===n?'on':''}" onclick="statsRange=${n};render()">${l}</button>`).join('')}</div>
+ <div class="statGrid">
+ <div class="statCard"><span>今天</span><b>${dueWords().length}</b><small>待复习</small></div>
+ <div class="statCard"><span>已背完</span><b>${doneCount()}</b><small>/ ${W.length}</small></div>
+ <div class="statCard"><span>保留率</span><b>${retention}%</b><small>${ok} / ${logs.length}</small></div>
+ <div class="statCard"><span>学习量</span><b>${timings.reduce((a,t)=>a+t.count,0)}</b><small>词</small></div></div>
+ <h3>预测</h3><div class="bars">${forecast.map(x=>`<div><span>${x.label}</span><i style="width:${x.count/maxF*100}%"></i><b>${x.count}</b></div>`).join('')}</div>
+ <h3>复习间隔</h3><div class="miniGrid">${intervals.map(x=>`<div><span>${x.label}</span><b>${x.count}</b></div>`).join('')}</div>
+ <h3>回答分布</h3><div class="miniGrid">${grades.map(x=>`<div><span>${{again:'忘记',hard:'困难',good:'良好',easy:'简单'}[x.g]}</span><b>${x.count}</b></div>`).join('')}</div>
+ <h3>每组计时</h3>${Object.keys(byDate).sort().reverse().map(d=>{const rows=byDate[d];return `<div class="timingDay"><b>${d}</b><span>共 ${fmt(rows.reduce((a,t)=>a+t.seconds,0))}</span></div>${rows.map((t,i)=>`<div class="timingRow"><span>第${i+1}组</span><span>${t.kind==='new'?'新学':'复习'}</span><span>${t.count}词</span><b>${fmt(t.seconds)}</b><span>每词 ${Math.round(t.seconds/t.count)}秒</span></div>`).join('')}`}).join('')||'<p class="muted">暂无</p>'}
+ </section>`}
+function settings(){$('#app').innerHTML=`<section class="screen listScreen"><div class="pageTop"><button onclick="view='home';render()">‹ 返回</button><h2>设置</h2><span></span></div>
+ <div class="setRow"><span>每日新词</span><input type="number" min="1" value="${state.settings.newCap}" onchange="state.settings.newCap=Math.max(1,+this.value||30);save();render()"></div>
+ <div class="setRow"><span>每日复习上限</span><input type="number" min="1" value="${state.settings.reviewCap}" onchange="state.settings.reviewCap=Math.max(1,+this.value||120);save();render()"></div>
+ <div class="setRow"><span>目标记忆率</span><input type="number" step="0.01" min="0.7" max="0.97" value="${state.settings.retention}" onchange="state.settings.retention=Math.min(.97,Math.max(.7,+this.value||.9));save();render()"></div>
+ <div class="setRow"><span>备份</span><span class="buttonPair"><button onclick="exportBackup()">导出备份</button><button onclick="document.querySelector('#file').click()">导入备份</button></span></div>
+ <p class="muted small">上次备份：${state.lastBackup||'还没备份过'}</p>
+ <h3>自动备份</h3><p class="muted small">可选。填入自己的 GitHub Gist token 后，进度变化会自动同步到私有 Gist。Token 只存在这台设备浏览器里。</p>
+ <div class="setRow"><span>Gist token</span><input class="tokenInput" type="password" value="${esc(localStorage.getItem(CONFIG.gistTokenKey)||'')}" onchange="localStorage.setItem('${CONFIG.gistTokenKey}',this.value.trim());scheduleSync(true)"></div>
+ <p class="muted small" id="syncState">${state.lastSync?'上次同步：'+state.lastSync:''}</p>
+ <div class="dangerZone"><button class="clearData" onclick="openClear()">清除数据</button></div>
+ <div id="modal"></div></section>`}
+function openClear(){clearStep=1;drawClear()}
+function closeClear(){clearStep=0;const m=$('#modal');if(m)m.innerHTML=''}
+function drawClear(){const m=$('#modal');if(!m)return;
+ if(clearStep===1){m.innerHTML=`<div class="modalMask" onclick="if(event.target===this)closeClear()"><div class="modal" role="dialog" aria-modal="true"><h3>清除数据？</h3><p>进度、复习记录、计时和设置都会删掉，不能恢复。</p><p class="muted">建议先导出备份。</p><div class="modalActions"><button onclick="closeClear()">取消</button><button class="primaryBtn" onclick="exportBackup()">导出备份</button><button class="dangerBtn" onclick="clearStep=2;drawClear()">继续清除</button></div></div></div>`}
+ else if(clearStep===2){m.innerHTML=`<div class="modalMask" onclick="if(event.target===this)closeClear()"><div class="modal" role="dialog" aria-modal="true"><h3>真的清除？</h3><p>这一步点了就删完了。</p><label class="confirmCheck"><input id="clearCheck" type="checkbox" onchange="document.querySelector('#finalClear').disabled=!this.checked"> 我知道不能恢复</label><div class="modalActions"><button onclick="closeClear()">取消</button><button id="finalClear" class="dangerBtn" disabled onclick="doClear()">清除全部数据</button></div></div></div>`}}
+function doClear(){const token=localStorage.getItem(CONFIG.gistTokenKey);localStorage.removeItem(CONFIG.storage);localStorage.removeItem(CONFIG.gistIdKey);
+ if(token)localStorage.setItem(CONFIG.gistTokenKey,token);
+ state=defaults();selected=null;view='home';clearStep=0;save();render();alert('数据已清除')}
 function exportBackup(){state.lastBackup=new Date().toLocaleString();save();const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='dan-ci-backup.json';a.click()}
-$('#file').onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());if(!data.cards||!data.settings)throw 0;
- if(confirm('导入备份并覆盖当前进度？')){state=data;localStorage.setItem('dan-ci-v1',JSON.stringify(state));location.reload()}}catch{alert('不是这个软件的备份文件')}};
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=CONFIG.backupName;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ if(view==='settings'&&clearStep===0)render()}
+document.addEventListener('DOMContentLoaded',()=>{const f=$('#file');if(!f)return;
+ f.onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());if(!data.cards||!data.settings)throw 0;
+  const count=Object.keys(data.done||{}).length;
+  if(confirm(`导入备份并覆盖当前进度？备份里已背完 ${count} 词。`)){state={...defaults(),...data,settings:{...defaults().settings,...data.settings}};save();view='home';render()}
+ }catch{alert('不是这个软件的备份文件')}finally{e.target.value=''}}});
 let syncTimer=null;function scheduleSync(now=false){clearTimeout(syncTimer);syncTimer=setTimeout(syncGist,now?100:3000)}
-async function syncGist(){const token=localStorage.getItem('gist-token');if(!token)return;const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','Content-Type':'application/json'};
- const body=JSON.stringify({description:'dan-ci backup',public:false,files:{'dan-ci-backup.json':{content:JSON.stringify(state)}}});
- try{let id=localStorage.getItem('gist-id'),r;
+async function syncGist(){const token=localStorage.getItem(CONFIG.gistTokenKey);if(!token)return;
+ const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','Content-Type':'application/json'};
+ const body=JSON.stringify({description:CONFIG.gistDescription,public:false,files:{[CONFIG.backupName]:{content:JSON.stringify(state)}}});
+ try{let id=localStorage.getItem(CONFIG.gistIdKey),r;
   if(id)r=await fetch('https://api.github.com/gists/'+id,{method:'PATCH',headers,body});
-  if(!id||!r.ok){r=await fetch('https://api.github.com/gists',{method:'POST',headers,body});const j=await r.json();if(j.id)localStorage.setItem('gist-id',j.id)}
-  if(r.ok){state.lastSync=new Date().toLocaleString();localStorage.setItem('dan-ci-v1',JSON.stringify(state));const el=$('#syncState');if(el)el.textContent='上次同步：'+state.lastSync}
+  if(!id||!r.ok){r=await fetch('https://api.github.com/gists',{method:'POST',headers,body});const j=await r.json();if(j.id)localStorage.setItem(CONFIG.gistIdKey,j.id)}
+  if(r.ok){state.lastSync=new Date().toLocaleString();localStorage.setItem(CONFIG.storage,JSON.stringify(state));const el=$('#syncState');if(el)el.textContent='上次同步：'+state.lastSync}
  }catch{}}
