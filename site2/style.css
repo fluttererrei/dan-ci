@@ -182,3 +182,20 @@ body.moji .posLine span,body.moji .posUnder{font-size:12.5px}
 body.moji .dots span{width:5px;height:5px}
 body.moji .opt{min-height:54px;border-radius:10px;font-size:15px}
 body.moji .viewDetail,body.moji .next{width:46%;min-width:150px;height:46px}
+
+body.moji .scope,body.moji .entry,body.moji .opt{background:#f5f5f5}
+body.moji .scope{border-radius:12px}
+body.moji .scope.sel{background:#e6f4f1;box-shadow:inset 0 0 0 1px #00a98f}
+body.moji .entry{height:auto;padding:20px 10px 18px;border-radius:12px}
+body.moji .entry b{font-size:15.5px;letter-spacing:0}
+body.moji .entry strong{font-size:24px;font-weight:400;margin-top:8px}
+body.moji .promptMeaning{font-size:19px}
+body.moji .posLine span,body.moji .posUnder{color:#00a98f}
+body.moji .speaker{color:#00a98f}
+body.moji .posChip{color:#00a98f}
+.mojiDetail{text-align:center}
+.mojiDetailWord{font-size:27px;line-height:1.35}
+.mojiDetailReading{color:#888;margin-top:2px}
+.mojiPos{margin-top:12px}
+.meaningBox{background:#f5f5f5;border-radius:12px;padding:14px 16px;margin-top:14px;text-align:left}
+.inlineSettings{flex:1;overflow:auto;padding:10px 0 20px}
