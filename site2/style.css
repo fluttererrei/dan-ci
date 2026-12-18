@@ -1,5 +1,5 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:#fff;color:#222;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans",sans-serif}
+html,body{margin:0;min-height:100%;background:#fff;color:#222;font-family:-apple-system,"PingFang SC","Hiragino Sans","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 input{font:inherit}
 #app{min-height:100dvh}
@@ -282,5 +282,15 @@ body.moji .promptWord{font-size:56px;font-weight:700;height:68px;line-height:68p
 body.moji .leftPrompt{padding-top:0}
 body.moji .promptMeaning{font-size:24px;line-height:1.45;min-height:68px}
 
-/* Chinese glyph top compensation: PingFang sits ~21 device px above Hiragino at 56px */
-body.white .promptSlot.meaningSlot{transform:translateY(7px)}
+
+/* Exact space big-word chain (dan-ci-shang-yi-ban source values) */
+body.white .studyTop{height:22px}
+body.white .whitePrompt,body.white .spellPrompt{margin-top:clamp(40px,8vh,68px);text-align:center;max-width:356px;width:100%;margin-left:auto;margin-right:auto}
+body.white .promptSlot{position:relative;height:58px;display:flex;align-items:center;justify-content:center;font-size:47px;line-height:1.2;font-weight:700;color:#161616;letter-spacing:.02em;white-space:nowrap;overflow:visible}
+body.white .detailWrap,body.white .detailWrap.revealed{padding-top:0;justify-content:flex-start}
+body.white .whiteDetail{max-width:356px;width:100%;margin:clamp(40px,8vh,68px) auto 0;text-align:center;position:relative}
+body.white .detailExact .detailWord{height:58px;display:flex;align-items:center;justify-content:center;font-size:47px;line-height:1.2;font-weight:700;color:#161616;letter-spacing:.02em;white-space:nowrap;margin-top:0;position:relative}
+body.white .pitch{position:absolute;left:100%;top:.12em;margin-left:4px;font-size:17px;color:#8a9490;font-weight:600;line-height:1;white-space:nowrap}
+body.white .answerTag{top:-46px}
+
+body.white .detailWordInner{position:relative;display:inline-block}

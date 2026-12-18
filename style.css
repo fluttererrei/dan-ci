@@ -1,5 +1,5 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:#fff;color:#222;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans",sans-serif}
+html,body{margin:0;min-height:100%;background:#fff;color:#222;font-family:-apple-system,"PingFang SC","Hiragino Sans","Noto Sans CJK SC","Noto Sans CJK JP",sans-serif}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 input{font:inherit}
 #app{min-height:100dvh}
@@ -283,4 +283,21 @@ body.moji .leftPrompt{padding-top:0}
 body.moji .promptMeaning{font-size:24px;line-height:1.45;min-height:68px}
 
 /* Chinese glyph top compensation: PingFang sits ~21 device px above Hiragino at 56px */
-body.white .promptSlot.meaningSlot{transform:translateY(7px)}
+
+/* Exact space big-word chain (dan-ci source values) */
+body.moji .studyScreen{padding-top:calc(12px + env(safe-area-inset-top));padding-left:calc(20px + env(safe-area-inset-left));padding-right:calc(20px + env(safe-area-inset-right))}
+body.moji .studyTop{height:40px}
+body.moji .mojiPrompt{min-height:0;margin-top:0;justify-content:flex-start}
+body.moji .centerPrompt{padding-top:0}
+body.moji .posLine{position:static;margin:58px 0 0;gap:14px;justify-content:center}
+body.moji .posLine span{font-size:12.5px;line-height:1.35;color:#00a98f;border-bottom:0;box-shadow:inset 0 -2px #00a98f;padding:0 0 2px}
+body.moji .promptWord{margin-top:30px;font-size:27px;line-height:1.35;font-weight:400;color:#222;text-align:center;white-space:nowrap;height:auto}
+body.moji .leftPrompt{padding-top:0}
+body.moji .spellPrompt{margin-top:26px}
+body.moji .wordPrompt{margin-top:44px}
+body.moji .promptMeaning{font-size:19px;line-height:1.45;font-weight:400;color:#222;text-align:left;min-height:0}
+body.moji .detailWrap,body.moji .detailWrap.revealed{padding-top:0;justify-content:flex-start}
+body.moji .whiteDetail{margin:26px 0 0;max-width:none;text-align:center}
+body.moji .detailExact .detailWord{height:auto;font-size:27px;line-height:1.35;font-weight:400;color:#222;text-align:center;white-space:nowrap;margin-top:0}
+body.moji .dots{margin-top:9px;height:8px;gap:7px;align-items:center}
+body.moji .dots span{width:5px;height:5px}

@@ -93,7 +93,7 @@ function study(){const s=state.session;if(!s){view='home';return render()}
  let promptHTML='';
  if(CONFIG.variant==='moji'){
   promptHTML=isWordPrompt?`<div class="mojiPrompt centerPrompt"><div class="posLine"><span>${esc(posLabel(w))}</span></div><div class="promptWord">${esc(prompt)}</div>${dotsHTML(w)}</div>`
-  :`<div class="mojiPrompt leftPrompt"><div class="promptMeaning">${esc(prompt)}</div>${dotsHTML(w)}</div>`;
+  :`<div class="mojiPrompt leftPrompt ${task.type}Prompt"><div class="promptMeaning">${esc(prompt)}</div>${dotsHTML(w)}</div>`;
  }else{
   promptHTML=`<div class="whitePrompt ${task.type==='spell'?'spellPrompt':''}"><div class="promptSlot ${isWordPrompt?'':'meaningSlot'}">${esc(prompt)}${isWordPrompt?`<span class="pitch">${esc(w.pitch)}</span>`:''}</div>${task.type==='spell'?`<div class="spellPos">${esc(w.pos)}</div>`:''}${dotsHTML(w)}</div>`;
  }
