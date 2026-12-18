@@ -113,7 +113,7 @@ function study(){const s=state.session;if(!s){view='home';return render()}
  if(task.type==='spell'){const inp=$('#spell');requestAnimationFrame(()=>inp.focus());inp.oninput=syncSpellSlots;inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();checkSpell()}}}}
 function nextPreview(){pendingAudio=null;state.session.preview.shift();state.session.presentation=(state.session.presentation||0)+1;persist();render()}
 function choose(btn){pendingAudio=null;const s=state.session;if(s.answer)return;const task=s.queue[0],w=wordById(task.id),selected=btn.dataset.v,ok=selected===valueFor(w,task.type);
- s.answer={selected,ok,revealed:false};grade(w,ok,false);persist();render();if(task.type!=='meaning')play(w.id,presentationKey('answer',w.id))}
+ s.answer={selected,ok,revealed:false};grade(w,ok,false);persist();render();if(ok||task.type!=='meaning')play(w.id,presentationKey('answer',w.id))}
 function revealDetail(){state.session.answer.revealed=true;persist();render()}
 function syncSpellSlots(){const inp=$('#spell');if(!inp)return;const chars=[...inp.value];document.querySelectorAll('.spellSlot').forEach((el,i)=>{el.querySelector('i').textContent=chars[i]||'○';el.classList.toggle('filled',!!chars[i]);el.classList.toggle('active',i===Math.min(chars.length,document.querySelectorAll('.spellSlot').length-1))})}
 function clearSpell(){const inp=$('#spell');inp.value='';syncSpellSlots();inp.focus()}
@@ -122,7 +122,7 @@ function checkSpell(){pendingAudio=null;const s=state.session,task=s.queue[0],w=
  const ok=v===w.word||toHira(v)===toHira(w.reading);
  if(!ok){grade(w,false,false);inp.classList.add('spellWrong');setTimeout(()=>{inp.value='';syncSpellSlots();inp.classList.remove('spellWrong');inp.focus()},350);persist();return}
  s.answer={selected:v,ok:true,revealed:true};grade(w,true,false);persist();render();play(w.id,presentationKey('answer',w.id))}
-function forget(){pendingAudio=null;const s=state.session,task=s.queue[0],w=wordById(task.id);s.answer={selected:null,ok:false,revealed:true};grade(w,false,true);persist();render();if(task.type!=='meaning')play(w.id,presentationKey('answer',w.id))}
+function forget(){pendingAudio=null;const s=state.session,task=s.queue[0],w=wordById(task.id);s.answer={selected:null,ok:false,revealed:true};grade(w,false,true);persist();render();if(ok||task.type!=='meaning')play(w.id,presentationKey('answer',w.id))}
 function nextTask(){pendingAudio=null;const s=state.session,task=s.queue.shift(),ok=s.answer?.ok;
  if(ok)s.doneTypes[task.id]=(s.doneTypes[task.id]||0)+1;
  else s.queue.splice(Math.min(s.queue.length,3+Math.floor(Math.random()*3)),0,task);
