@@ -344,3 +344,18 @@ body.white .detailMeaningRow{margin-top:14px}
 body.white .detailDivider{margin:12px 0 2px}
 body.white .detailExact .modules{margin-top:8px}
 body.white .module{margin-top:12px}
+
+/* Line colors exact space: divider grey, example underline blue-grey */
+body.white .detailDivider{background:#ededed}
+body.white .detailExact .moduleTitle{border-bottom:2px solid #b8c5d8!important}
+body.white .detailPosChip{background:#e8ebf2}
+
+/* Detail spacing measured vs space screenshot: speaker/dots/meaning/example aligned */
+body.white .speakerCircle{margin-top:7px}
+body.white .detailExact .dots{margin-top:9px}
+body.white .detailMeaningRow{margin-top:19px}
+body.white .detailDivider{margin:9px 0 2px;background:#ededed}
+body.white .detailExact .modules{margin-top:8px}
+body.white .detailExact .moduleTitle{margin-bottom:2px;border-bottom:2px solid #b8c5d8!important}
+body.white .detailExact .example{margin-top:2px}
+body.white .detailPosChip{background:#e5e8ef}
