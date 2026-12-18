@@ -245,3 +245,25 @@ body.white .spellSlots input{position:absolute;inset:0;width:100%;height:58px;op
 body.white .spellClear{position:absolute;right:0;top:-8px;width:44px;height:44px;border:1px solid #eee7da;border-radius:50%;background:#fbfaf7;color:#c9c1b2;font-size:20px;z-index:2}
 body.white .spellForget{margin-top:18px;color:#8a8172;letter-spacing:.18em}
 @media(max-width:380px){body.white .spellSlots{gap:9px;padding-right:52px}body.white .spellSlot{width:34px}}
+
+/* Exact space alignment audit */
+.pitch{color:#a8a29a;font-size:17px;font-weight:400;margin-left:3px}
+body.white .whitePrompt{margin-top:76px}
+body.white .spellPrompt{margin-top:76px}
+.detailWrap{padding-top:76px}
+.detailWrap.revealed{padding-top:45px}
+.detailWrap.browseDetail{padding-top:76px}
+.whiteDetail{max-width:none;width:100%}
+.detailMeaningRow{display:flex;align-items:center;gap:12px;text-align:left;margin-top:18px}
+body.moji .detailMeaningRow{flex-direction:column;gap:6px;text-align:center}
+.detailPosChip{flex:none;background:#edf0f3;border-radius:6px;padding:3px 8px;font-size:13px;font-weight:700;color:#555;line-height:1.5}
+body.moji .detailPosChip{background:none;color:#999;font-weight:400}
+.detailMeaningRow .detailMeaning{margin-top:0;text-align:left}
+body.moji .detailMeaningRow .detailMeaning{text-align:center}
+.detailDivider{margin:18px 0 4px}
+.detailExact .modules{text-align:left}
+body.white .opts{width:100%;margin-top:46px;gap:13px}
+body.white .opt{min-height:62px;font-size:19px;border-radius:16px;padding:16px}
+body.white .forget{margin-top:22px}
+body.white .spellSlots{gap:24px}
+@media(max-width:380px){body.white .spellSlots{gap:14px}}
