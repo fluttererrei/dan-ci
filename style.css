@@ -301,3 +301,7 @@ body.moji .whiteDetail{margin:26px 0 0;max-width:none;text-align:center}
 body.moji .detailExact .detailWord{height:auto;font-size:27px;line-height:1.35;font-weight:400;color:#222;text-align:center;white-space:nowrap;margin-top:0}
 body.moji .dots{margin-top:9px;height:8px;gap:7px;align-items:center}
 body.moji .dots span{width:5px;height:5px}
+
+/* Host offset: match space phone Y; top row moved up 6px relative */
+body.moji .screen{padding-top:calc(66px + env(safe-area-inset-top))}
+body.moji .top,body.moji .studyTop{margin-top:-6px}
