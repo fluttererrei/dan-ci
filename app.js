@@ -18,14 +18,14 @@ function backlogPaused(){return dueWords().length>state.settings.reviewCap}
 fetch(CONFIG.dataUrl).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{DATA=d;W=d.words;render()}).catch(()=>{$('#app').innerHTML='<div class="empty">词表加载失败，请刷新</div>'});
 function render(){clearStep=0;if(view==='home')home();else if(view==='browse')browse();else if(view==='stats')stats();else if(view==='settings')settings();else if(view==='study')study()}
 function topHome(){return `<div class="top"><div class="bookWrap"><button class="pill" onclick="showBook=!showBook;render()">N3 <span>⌄</span></button>${showBook?`<div class="bookMenu"><button class="bookRow" onclick="showBook=false;render()"><b>N3</b><span>${CONFIG.variant==='moji'?'✓ 已背完':'共'} ${doneCount()} / ${W.length}${CONFIG.variant==='white'?' · 当前':''}</span></button></div>`:''}</div><div class="links"><button onclick="view='stats';render()">统计</button><button onclick="view='browse';render()">浏览</button></div></div>`}
-function home(){const d=doneCount(),pool=W.filter(w=>(!selected||w.subgroup===selected)&&!state.done[w.id]);
+function home(){const d=doneCount(),pool=W.filter(w=>(!selected||w.subgroup===selected)&&!state.done[w.id]),reviewCount=Math.min(dueWords().length,state.settings.reviewCap);
  const progress=CONFIG.variant==='moji'
  ?`<div class="homeProgress mojiProgress"><div class="progressLine"><span>已背完</span><b>${d}</b><i>/ ${W.length}</i></div><div class="bar mainBar"><i style="width:${d/W.length*100}%"></i></div></div>`
  :`<div class="homeProgress whiteProgress"><div class="doneLabel">已背完</div><div class="doneNum"><b>${d}</b><span> / ${W.length}</span></div><div class="bar mainBar"><i style="width:${d/W.length*100}%"></i></div></div>`;
  $('#app').innerHTML=`<section class="screen homeScreen">${topHome()}<div class="homeMiddle">${progress}
  <div class="grid">${subgroups().map(g=>{const l=W.filter(w=>w.subgroup===g),c=doneCount(l);return `<button class="scope ${selected===g?'sel':''}" onclick="selected=selected==='${g}'?null:'${g}';render()"><b>${g}</b><span>${c} / ${l.length}</span><div class="bar"><i style="width:${c/l.length*100}%"></i></div></button>`}).join('')}</div>
  ${state.session?`<button class="continue" onclick="resume()">继续上次：${esc(state.session.label)}（${state.session.words.length}）</button>`:''}
- <div class="row"><button class="entry" onclick="startReview()"><b>复习</b><strong>${Math.min(dueWords().length,state.settings.reviewCap)}</strong></button><button class="entry" onclick="startNew()"><b>新学</b><strong>${pool.length}</strong></button></div></div>
+ <div class="row"><button class="entry" ${reviewCount?'':'disabled'} onclick="startReview()"><b>复习</b><strong>${reviewCount}</strong></button><button class="entry" onclick="startNew()"><b>新学</b><strong>${pool.length}</strong></button></div></div>
  ${CONFIG.variant==='moji'&&showSettings?settingsPanel():''}<button class="settingsLink" onclick="if(CONFIG.variant==='moji'){showSettings=!showSettings;render()}else{view='settings';render()}">设置</button></section>`}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function valueFor(w,type){return type==='meaning'?w.meaning:type==='kana'?w.reading:w.word}
@@ -47,12 +47,12 @@ function makeTasks(words,kind){let t=[];words.forEach(w=>{const types=kind==='re
 function repairQueue(){const s=state.session;if(!s||s.queue.length<2)return;
  if(s.answer)s.queue=[s.queue[0],...interleaveTasks(s.queue.slice(1),s.queue[0])];
  else s.queue=interleaveTasks(s.queue)}
-function startNew(){if(state.session)return resume();if(backlogPaused())return alert('复习积压，先复习');
+function startNew(){if(state.session)return state.session.kind==='new'?resume():undefined;if(backlogPaused())return alert('复习积压，先复习');
  const scope=selected,redo=introducedIncomplete(scope),allow=Math.max(0,state.settings.newCap-newToday());
  const fresh=newPool(scope).slice(0,Math.max(0,allow-redo.length)),words=[...redo,...fresh].slice(0,Math.max(allow,redo.length));
  if(!words.length)return alert('没有新词');
  state.session={kind:'new',label:scope||'N3',scope,words:words.map(w=>w.id),preview:fresh.map(w=>w.id),queue:makeTasks(words,'new'),doneTypes:{},elapsed:0,answer:null};save();resume()}
-function startReview(){if(state.session)return resume();const words=dueWords().slice(0,state.settings.reviewCap);if(!words.length)return alert('今天没有复习');
+function startReview(){if(state.session)return state.session.kind==='review'?resume():undefined;const words=dueWords().slice(0,state.settings.reviewCap);if(!words.length)return;
  state.session={kind:'review',label:'复习',scope:null,words:words.map(w=>w.id),preview:[],queue:makeTasks(words,'review'),doneTypes:{},elapsed:0,answer:null};save();resume()}
 function resume(){started=Date.now();view='study';repairQueue();preload();render()}
 function elapsed(){return(state.session?.elapsed||0)+Math.floor((Date.now()-started)/1000)}

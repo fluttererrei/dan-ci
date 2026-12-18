@@ -364,3 +364,5 @@ body.moji .pageTop{margin-bottom:50px}
 .studyType,.studyRight,.answerPill{white-space:nowrap}
 .studyType{overflow:hidden;text-overflow:ellipsis}
 .batchProgress,.timer{font-variant-numeric:tabular-nums}
+
+.entry:disabled{opacity:.45;cursor:default}
