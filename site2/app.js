@@ -1,6 +1,6 @@
 const CONFIG={variant:'white',storage:'dan-ci-2-v1',dataUrl:'../data.json',audioPrefix:'../',backupName:'dan-ci-2-backup.json',gistTokenKey:'gist-token-2',gistIdKey:'gist-id-2',gistDescription:'dan-ci-2 backup'};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-let DATA=null,W=[],state=loadState(),selected=null,view='home',started=0,answeredAt=0,statsRange=30,showBook=false,clearStep=0,showSettings=false,currentAudio=null,autoplayKey=null;
+let DATA=null,W=[],state=loadState(),selected=null,view='home',started=0,answeredAt=0,statsRange=30,showBook=false,clearStep=0,showSettings=false,audioEl=null,audioSeq=0,pendingAudio=null,playedAudioKeys=new Set(),audioRetryArmed=false;
 function defaults(){return{cards:{},done:{},settings:{newCap:30,reviewCap:120,retention:.9},timings:[],session:null,log:[],lastBackup:'',lastSync:''}}
 function loadState(){try{const s=JSON.parse(localStorage.getItem(CONFIG.storage)||'{}'),d=defaults();return{...d,...s,settings:{...d.settings,...(s.settings||{})}}}catch{return defaults()}}
 function save(){localStorage.setItem(CONFIG.storage,JSON.stringify(state));scheduleSync()}
@@ -54,15 +54,17 @@ function startNew(){if(state.session)return resume();if(backlogPaused())return a
  state.session={kind:'new',label:scope||'N3',scope,words:words.map(w=>w.id),preview:fresh.map(w=>w.id),queue:makeTasks(words,'new'),doneTypes:{},elapsed:0,answer:null};save();resume()}
 function startReview(){if(state.session)return resume();const words=dueWords().slice(0,state.settings.reviewCap);if(!words.length)return alert('今天没有复习');
  state.session={kind:'review',label:'复习',scope:null,words:words.map(w=>w.id),preview:[],queue:makeTasks(words,'review'),doneTypes:{},elapsed:0,answer:null};save();resume()}
-function resume(){started=Date.now();view='study';repairQueue();autoplayKey=null;preload();render()}
+function resume(){started=Date.now();view='study';repairQueue();preload();render()}
 function elapsed(){return(state.session?.elapsed||0)+Math.floor((Date.now()-started)/1000)}
 function persist(){if(state.session){state.session.elapsed=elapsed();started=Date.now();save()}}
 function exitStudy(){stopAudio();persist();view='home';render()}
 setInterval(()=>{const el=$('#timer');if(el&&view==='study')el.textContent=fmt(elapsed())},1000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&view==='study')persist();else if(view==='study')started=Date.now()});
-function preload(){state.session?.words.forEach(id=>{const w=wordById(id);if(w?.audio){const a=new Audio(CONFIG.audioPrefix+w.audio);a.preload='auto'}})}
-function stopAudio(){if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;currentAudio=null}}
-function play(id,key=null){if(key&&key===autoplayKey)return;if(key)autoplayKey=key;const w=wordById(id);if(!w?.audio)return;stopAudio();currentAudio=new Audio(CONFIG.audioPrefix+w.audio);currentAudio.play().catch(()=>{})}
+function ensureAudio(){if(!audioEl){audioEl=new Audio();audioEl.preload='auto';audioEl.playsInline=true}return audioEl}
+function armAudioRetry(){if(audioRetryArmed)return;audioRetryArmed=true;const retry=()=>{if(pendingAudio){const p=pendingAudio;pendingAudio=null;play(p.id,p.key,true)}};document.addEventListener('pointerdown',retry,{capture:true});document.addEventListener('keydown',retry,{capture:true})}
+function preload(){const s=state.session;if(!s)return;const ids=[s.preview?.[0],s.queue?.[0]?.id,s.preview?.[1],s.queue?.[1]?.id].filter(Boolean);ids.forEach(id=>{const w=wordById(id);if(w?.audio){const l=document.createElement('link');l.rel='preload';l.as='audio';l.href=CONFIG.audioPrefix+w.audio;document.head.appendChild(l);setTimeout(()=>l.remove(),30000)}})}
+function stopAudio(){audioSeq++;pendingAudio=null;if(audioEl){audioEl.pause();try{audioEl.currentTime=0}catch{}}}
+function play(id,key=null,retry=false){const w=wordById(id);if(!w?.audio)return;if(key&&playedAudioKeys.has(key))return;if(key&&pendingAudio?.key===key&&!retry)return;const seq=++audioSeq,a=ensureAudio();a.pause();a.src=CONFIG.audioPrefix+w.audio;a.load();let settled=false;const onPlaying=()=>{if(seq!==audioSeq)return;settled=true;if(key)playedAudioKeys.add(key);if(pendingAudio?.key===key)pendingAudio=null;a.removeEventListener('playing',onPlaying)};a.addEventListener('playing',onPlaying);const attempt=()=>{if(seq!==audioSeq||settled)return;a.play().catch(err=>{if(seq!==audioSeq||settled)return;if(err?.name==='NotAllowedError'){pendingAudio={id,key};armAudioRetry()}else if(!retry){a.addEventListener('canplay',()=>play(id,key,true),{once:true})}})};attempt()}
 function presentationKey(phase,id){return `${phase}:${state.session?.presentation||0}:${id}`}
 function speaker(w){return w.audio?`<button class="speaker" aria-label="发音" onclick="play(${w.id})"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 6.5c2.4 3.2 2.4 7.8 0 11"/></svg></button>`:''}
 function posLabel(w){return w.pos.replace(/它动([123])/g,'它动词·$1类').replace(/自动([123])/g,'自动词·$1类').replace(/自它动([123])/g,'自它动词·$1类').replace(/动([123])/g,'$1类动词').replace(/^名(?=·|$)/,'名词').replace(/·名(?=·|$)/g,'·名词').replace(/形（特别注意：ナ形）/,'形容词（ナ形）').replace(/^形(?=·|$)/,'形容词').replace(/·形(?=·|$)/g,'·形容词').replace(/^副(?=·|$)/,'副词').replace(/·副(?=·|$)/g,'·副词')}
@@ -91,13 +93,13 @@ function study(){const s=state.session;if(!s){view='home';return render()}
   promptHTML=isWordPrompt?`<div class="mojiPrompt centerPrompt"><div class="posLine"><span>${esc(posLabel(w))}</span></div><div class="promptWord">${esc(prompt)}</div>${dotsHTML(w)}</div>`
   :`<div class="mojiPrompt leftPrompt"><div class="promptMeaning">${esc(prompt)}</div>${dotsHTML(w)}</div>`;
  }else{
-  promptHTML=`<div class="whitePrompt"><div class="promptSlot">${esc(prompt)}${isWordPrompt?`<span class="pitch">${esc(w.pitch)}</span>`:''}</div>${dotsHTML(w)}</div>`;
+  promptHTML=`<div class="whitePrompt ${task.type==='spell'?'spellPrompt':''}"><div class="promptSlot">${esc(prompt)}${isWordPrompt?`<span class="pitch">${esc(w.pitch)}</span>`:''}</div>${task.type==='spell'?`<div class="spellPos">${esc(w.pos)}</div>`:''}${dotsHTML(w)}</div>`;
  }
  let body='';
  if(task.type==='spell'){
   body=CONFIG.variant==='moji'
   ?`<div class="spellWrap mojiSpell"><div class="spellBar"><input id="spell" type="text" autocomplete="off" autocapitalize="off" placeholder="${'○'.repeat(Math.max(2,w.reading.length))}"><button class="clearInput" onclick="clearSpell()" aria-label="清空">×</button></div><button class="forget" onclick="forget()">忘记</button><button class="confirmSpell" onclick="checkSpell()">确定</button></div>`
-  :`<div class="spellWrap whiteSpell"><div class="spellLine"><input id="spell" type="text" autocomplete="off" autocapitalize="off" placeholder="${'○'.repeat(Math.max(2,w.reading.length))}"><button class="clearInput" onclick="clearSpell()" aria-label="清空">×</button></div><button class="forget" onclick="forget()">忘记</button></div>`;
+  :`<div class="spellWrap whiteSpell"><div class="spellSlots" onclick="document.querySelector('#spell').focus()">${Array.from({length:Math.max(2,[...w.reading].length)},(_,i)=>`<span class="spellSlot ${i===0?'active':''}"><i>○</i></span>`).join('')}<input id="spell" type="text" autocomplete="off" autocapitalize="off" aria-label="拼写"><button class="clearInput spellClear" onclick="event.stopPropagation();clearSpell()" aria-label="清空">×</button></div><button class="forget spellForget" onclick="forget()">忘记</button></div>`;
  }else{
   const ans=s.answer;
   body=`<div class="opts">${task.options.map(o=>{let cls='opt';if(ans){if(o===valueFor(w,task.type))cls+=' correct';else if(o===ans.selected)cls+=' wrong';else cls+=' dim'}
@@ -106,19 +108,20 @@ function study(){const s=state.session;if(!s){view='home';return render()}
  }
  $('#app').innerHTML=`<section class="screen studyScreen">${studyTop(names[task.type])}${promptHTML}${body}</section>`;
  if(task.type==='meaning'&&!s.answer)play(w.id,presentationKey('front',w.id));
- if(task.type==='spell'){const inp=$('#spell');requestAnimationFrame(()=>inp.focus());inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();checkSpell()}}}}
-function nextPreview(){state.session.preview.shift();state.session.presentation=(state.session.presentation||0)+1;persist();render()}
-function choose(btn){const s=state.session;if(s.answer)return;const task=s.queue[0],w=wordById(task.id),selected=btn.dataset.v,ok=selected===valueFor(w,task.type);
+ if(task.type==='spell'){const inp=$('#spell');requestAnimationFrame(()=>inp.focus());inp.oninput=syncSpellSlots;inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();checkSpell()}}}}
+function nextPreview(){pendingAudio=null;state.session.preview.shift();state.session.presentation=(state.session.presentation||0)+1;persist();render()}
+function choose(btn){pendingAudio=null;const s=state.session;if(s.answer)return;const task=s.queue[0],w=wordById(task.id),selected=btn.dataset.v,ok=selected===valueFor(w,task.type);
  s.answer={selected,ok,revealed:false};grade(w,ok,false);persist();render();if(task.type!=='meaning')play(w.id,presentationKey('answer',w.id))}
 function revealDetail(){state.session.answer.revealed=true;persist();render()}
-function clearSpell(){const inp=$('#spell');inp.value='';inp.focus()}
+function syncSpellSlots(){const inp=$('#spell');if(!inp)return;const chars=[...inp.value];document.querySelectorAll('.spellSlot').forEach((el,i)=>{el.querySelector('i').textContent=chars[i]||'○';el.classList.toggle('filled',!!chars[i]);el.classList.toggle('active',i===Math.min(chars.length,document.querySelectorAll('.spellSlot').length-1))})}
+function clearSpell(){const inp=$('#spell');inp.value='';syncSpellSlots();inp.focus()}
 function toHira(s){return s.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60))}
-function checkSpell(){const s=state.session,task=s.queue[0],w=wordById(task.id),inp=$('#spell'),v=inp.value.trim();if(!v)return;
+function checkSpell(){pendingAudio=null;const s=state.session,task=s.queue[0],w=wordById(task.id),inp=$('#spell'),v=inp.value.trim();if(!v)return;
  const ok=v===w.word||toHira(v)===toHira(w.reading);
- if(!ok){grade(w,false,false);inp.classList.add('spellWrong');setTimeout(()=>{inp.value='';inp.classList.remove('spellWrong');inp.focus()},350);persist();return}
+ if(!ok){grade(w,false,false);inp.classList.add('spellWrong');setTimeout(()=>{inp.value='';syncSpellSlots();inp.classList.remove('spellWrong');inp.focus()},350);persist();return}
  s.answer={selected:v,ok:true,revealed:true};grade(w,true,false);persist();render();play(w.id,presentationKey('answer',w.id))}
-function forget(){const s=state.session,task=s.queue[0],w=wordById(task.id);s.answer={selected:null,ok:false,revealed:true};grade(w,false,true);persist();render();if(task.type!=='meaning')play(w.id,presentationKey('answer',w.id))}
-function nextTask(){const s=state.session,task=s.queue.shift(),ok=s.answer?.ok;
+function forget(){pendingAudio=null;const s=state.session,task=s.queue[0],w=wordById(task.id);s.answer={selected:null,ok:false,revealed:true};grade(w,false,true);persist();render();if(task.type!=='meaning')play(w.id,presentationKey('answer',w.id))}
+function nextTask(){pendingAudio=null;const s=state.session,task=s.queue.shift(),ok=s.answer?.ok;
  if(ok)s.doneTypes[task.id]=(s.doneTypes[task.id]||0)+1;
  else s.queue.splice(Math.min(s.queue.length,3+Math.floor(Math.random()*3)),0,task);
  s.queue=interleaveTasks(s.queue,task);s.presentation=(s.presentation||0)+1;s.answer=null;persist();render()}
