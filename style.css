@@ -305,3 +305,6 @@ body.moji .dots span{width:5px;height:5px}
 /* Host offset: match space phone Y; top row moved up 6px relative */
 body.moji .screen{padding-top:calc(66px + env(safe-area-inset-top))}
 body.moji .top,body.moji .studyTop{margin-top:-6px}
+
+/* Top row up noticeably; transform keeps rest of layout in place */
+body.moji .studyTop{transform:translateY(-42px)}
