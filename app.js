@@ -1,6 +1,6 @@
 const CONFIG={variant:'moji',storage:'dan-ci-v1',dataUrl:'data.json',audioPrefix:'',backupName:'dan-ci-backup.json',gistTokenKey:'gist-token',gistIdKey:'gist-id',gistDescription:'dan-ci backup'};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-let DATA=null,W=[],state=loadState(),selected=null,view='home',started=0,answeredAt=0,statsRange=30,showBook=false,clearStep=0,showSettings=false;
+let DATA=null,W=[],state=loadState(),selected=null,view='home',started=0,answeredAt=0,statsRange=30,showBook=false,clearStep=0,showSettings=false,currentAudio=null,autoplayKey=null;
 function defaults(){return{cards:{},done:{},settings:{newCap:30,reviewCap:120,retention:.9},timings:[],session:null,log:[],lastBackup:'',lastSync:''}}
 function loadState(){try{const s=JSON.parse(localStorage.getItem(CONFIG.storage)||'{}'),d=defaults();return{...d,...s,settings:{...d.settings,...(s.settings||{})}}}catch{return defaults()}}
 function save(){localStorage.setItem(CONFIG.storage,JSON.stringify(state));scheduleSync()}
@@ -32,9 +32,21 @@ function valueFor(w,type){return type==='meaning'?w.meaning:type==='kana'?w.read
 function makeOptions(w,type){const val=valueFor(w,type);let pool=W.filter(x=>x.id!==w.id&&valueFor(x,type)!==val);
  const same=shuffle(pool.filter(x=>x.subgroup===w.subgroup)),rest=shuffle(pool.filter(x=>x.subgroup!==w.subgroup));
  return shuffle([val,...[...same,...rest].slice(0,3).map(x=>valueFor(x,type))])}
+function interleaveTasks(tasks,previous=null){let pool=shuffle(tasks),out=[],prev=previous;
+ while(pool.length){let candidates=pool.filter(t=>!prev||t.id!==prev.id);
+  const differentType=candidates.filter(t=>!prev||t.type!==prev.type);
+  if(differentType.length)candidates=differentType;
+  if(!candidates.length)candidates=pool;
+  const remaining={},wordRemaining={};pool.forEach(t=>{remaining[t.type]=(remaining[t.type]||0)+1;wordRemaining[t.id]=(wordRemaining[t.id]||0)+1});
+  candidates.sort((a,b)=>(remaining[b.type]+wordRemaining[b.id]*2+Math.random()*1.5)-(remaining[a.type]+wordRemaining[a.id]*2+Math.random()*1.5));
+  const next=candidates[0];out.push(next);pool.splice(pool.indexOf(next),1);prev=next}
+ return out}
 function makeTasks(words,kind){let t=[];words.forEach(w=>{const types=kind==='review'?['meaning','kana','word']:['meaning','kana','word','spell'];
  types.forEach(type=>{if(type==='kana'&&!/[\u3400-\u9fff]/.test(w.word))return;t.push({id:w.id,type,options:type==='spell'?null:makeOptions(w,type)})})});
- t=shuffle(t);for(let i=1;i<t.length;i++){if(t[i].id===t[i-1].id||(i>1&&t[i].type===t[i-1].type&&t[i].type===t[i-2].type)){const j=t.findIndex((x,k)=>k>i&&x.id!==t[i-1].id&&!(i>1&&x.type===t[i-1].type&&x.type===t[i-2].type));if(j>0)[t[i],t[j]]=[t[j],t[i]]}}return t}
+ return interleaveTasks(t)}
+function repairQueue(){const s=state.session;if(!s||s.queue.length<2)return;
+ if(s.answer)s.queue=[s.queue[0],...interleaveTasks(s.queue.slice(1),s.queue[0])];
+ else s.queue=interleaveTasks(s.queue)}
 function startNew(){if(state.session)return resume();if(backlogPaused())return alert('复习积压，先复习');
  const scope=selected,redo=introducedIncomplete(scope),allow=Math.max(0,state.settings.newCap-newToday());
  const fresh=newPool(scope).slice(0,Math.max(0,allow-redo.length)),words=[...redo,...fresh].slice(0,Math.max(allow,redo.length));
@@ -42,14 +54,16 @@ function startNew(){if(state.session)return resume();if(backlogPaused())return a
  state.session={kind:'new',label:scope||'N3',scope,words:words.map(w=>w.id),preview:fresh.map(w=>w.id),queue:makeTasks(words,'new'),doneTypes:{},elapsed:0,answer:null};save();resume()}
 function startReview(){if(state.session)return resume();const words=dueWords().slice(0,state.settings.reviewCap);if(!words.length)return alert('今天没有复习');
  state.session={kind:'review',label:'复习',scope:null,words:words.map(w=>w.id),preview:[],queue:makeTasks(words,'review'),doneTypes:{},elapsed:0,answer:null};save();resume()}
-function resume(){started=Date.now();view='study';preload();render()}
+function resume(){started=Date.now();view='study';repairQueue();autoplayKey=null;preload();render()}
 function elapsed(){return(state.session?.elapsed||0)+Math.floor((Date.now()-started)/1000)}
 function persist(){if(state.session){state.session.elapsed=elapsed();started=Date.now();save()}}
-function exitStudy(){persist();view='home';render()}
+function exitStudy(){stopAudio();persist();view='home';render()}
 setInterval(()=>{const el=$('#timer');if(el&&view==='study')el.textContent=fmt(elapsed())},1000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&view==='study')persist();else if(view==='study')started=Date.now()});
 function preload(){state.session?.words.forEach(id=>{const w=wordById(id);if(w?.audio){const a=new Audio(CONFIG.audioPrefix+w.audio);a.preload='auto'}})}
-function play(id){const w=wordById(id);if(w?.audio)new Audio(CONFIG.audioPrefix+w.audio).play().catch(()=>{})}
+function stopAudio(){if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;currentAudio=null}}
+function play(id,key=null){if(key&&key===autoplayKey)return;if(key)autoplayKey=key;const w=wordById(id);if(!w?.audio)return;stopAudio();currentAudio=new Audio(CONFIG.audioPrefix+w.audio);currentAudio.play().catch(()=>{})}
+function presentationKey(phase,id){return `${phase}:${state.session?.presentation||0}:${id}`}
 function speaker(w){return w.audio?`<button class="speaker" aria-label="发音" onclick="play(${w.id})"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 6.5c2.4 3.2 2.4 7.8 0 11"/></svg></button>`:''}
 function posLabel(w){return w.pos.replace(/它动([123])/g,'它动词·$1类').replace(/自动([123])/g,'自动词·$1类').replace(/自它动([123])/g,'自它动词·$1类').replace(/动([123])/g,'$1类动词').replace(/^名(?=·|$)/,'名词').replace(/·名(?=·|$)/g,'·名词').replace(/形（特别注意：ナ形）/,'形容词（ナ形）').replace(/^形(?=·|$)/,'形容词').replace(/·形(?=·|$)/g,'·形容词').replace(/^副(?=·|$)/,'副词').replace(/·副(?=·|$)/g,'·副词')}
 function synonymItems(w){let items=[];(w.synonyms||[]).forEach(s=>{if(!s.includes('：')&&s.includes('、')&&s.length<40)items.push(...s.split('、'));else items.push(s)});return items}
@@ -66,7 +80,7 @@ function studyTop(label=''){const s=state.session,done=s?s.words.filter(id=>{con
 function dotsHTML(w){const s=state.session,total=!s?4:s.kind==='review'?3:(/[\u3400-\u9fff]/.test(w.word)?4:3),done=Math.min(total,s?(s.doneTypes[w.id]||0):0);
  return `<div class="dots">${Array.from({length:total},(_,i)=>`<span class="${i<done?'on':''}"></span>`).join('')}</div>`}
 function study(){const s=state.session;if(!s){view='home';return render()}
- if(s.preview.length){const w=wordById(s.preview[0]);$('#app').innerHTML=`<section class="screen studyScreen">${studyTop('预习')}<div class="detailWrap">${detailHTML(w)}</div><button class="next" onclick="nextPreview()">下一个 →</button></section>`;play(w.id);return}
+ if(s.preview.length){const w=wordById(s.preview[0]);$('#app').innerHTML=`<section class="screen studyScreen">${studyTop('预习')}<div class="detailWrap">${detailHTML(w)}</div><button class="next" onclick="nextPreview()">下一个 →</button></section>`;play(w.id,presentationKey('preview',w.id));return}
  if(!s.queue.length)return finish();
  const task=s.queue[0],w=wordById(task.id),names={meaning:'看单词选释义',kana:'看单词选假名',word:'看释义选单词',spell:'看释义拼单词'};
  if(s.answer?.revealed){$('#app').innerHTML=`<section class="screen studyScreen">${studyTop(names[task.type])}<div class="detailWrap revealed">${detailHTML(w,s.answer.ok?'<span class="okText">回答正确</span>':'<span class="badText">回答错误</span>')}</div><button class="next ${s.answer.ok?'':'badNext'}" onclick="nextTask()">下一个 →</button></section>`;return}
@@ -91,23 +105,23 @@ function study(){const s=state.session;if(!s){view='home';return render()}
    ${ans?`<button class="viewDetail ${ans.ok?'':'badView'}" onclick="revealDetail()">${CONFIG.variant==='moji'?'→':'查看释义'}</button>`:`<button class="forget" onclick="forget()">忘记</button>`}`;
  }
  $('#app').innerHTML=`<section class="screen studyScreen">${studyTop(names[task.type])}${promptHTML}${body}</section>`;
- if(task.type==='meaning'&&!s.answer)play(w.id);
+ if(task.type==='meaning'&&!s.answer)play(w.id,presentationKey('front',w.id));
  if(task.type==='spell'){const inp=$('#spell');requestAnimationFrame(()=>inp.focus());inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();checkSpell()}}}}
-function nextPreview(){state.session.preview.shift();persist();render()}
+function nextPreview(){state.session.preview.shift();state.session.presentation=(state.session.presentation||0)+1;persist();render()}
 function choose(btn){const s=state.session;if(s.answer)return;const task=s.queue[0],w=wordById(task.id),selected=btn.dataset.v,ok=selected===valueFor(w,task.type);
- s.answer={selected,ok,revealed:false};grade(w,ok,false);persist();render();play(w.id)}
-function revealDetail(){state.session.answer.revealed=true;persist();render();play(state.session.queue[0].id)}
+ s.answer={selected,ok,revealed:false};grade(w,ok,false);persist();render();if(task.type!=='meaning')play(w.id,presentationKey('answer',w.id))}
+function revealDetail(){state.session.answer.revealed=true;persist();render()}
 function clearSpell(){const inp=$('#spell');inp.value='';inp.focus()}
 function toHira(s){return s.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60))}
 function checkSpell(){const s=state.session,task=s.queue[0],w=wordById(task.id),inp=$('#spell'),v=inp.value.trim();if(!v)return;
  const ok=v===w.word||toHira(v)===toHira(w.reading);
  if(!ok){grade(w,false,false);inp.classList.add('spellWrong');setTimeout(()=>{inp.value='';inp.classList.remove('spellWrong');inp.focus()},350);persist();return}
- s.answer={selected:v,ok:true,revealed:true};grade(w,true,false);persist();render();play(w.id)}
-function forget(){const s=state.session,task=s.queue[0],w=wordById(task.id);s.answer={selected:null,ok:false,revealed:true};grade(w,false,true);persist();render();play(w.id)}
+ s.answer={selected:v,ok:true,revealed:true};grade(w,true,false);persist();render();play(w.id,presentationKey('answer',w.id))}
+function forget(){const s=state.session,task=s.queue[0],w=wordById(task.id);s.answer={selected:null,ok:false,revealed:true};grade(w,false,true);persist();render();if(task.type!=='meaning')play(w.id,presentationKey('answer',w.id))}
 function nextTask(){const s=state.session,task=s.queue.shift(),ok=s.answer?.ok;
  if(ok)s.doneTypes[task.id]=(s.doneTypes[task.id]||0)+1;
  else s.queue.splice(Math.min(s.queue.length,3+Math.floor(Math.random()*3)),0,task);
- s.answer=null;persist();render()}
+ s.queue=interleaveTasks(s.queue,task);s.presentation=(s.presentation||0)+1;s.answer=null;persist();render()}
 const FSRS_W=[0.212,1.2931,2.3065,8.2956,6.4133,0.8334,3.0194,0.001,1.8722,0.1666,0.796,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542];
 function grade(w,ok,forgot){const now=Date.now(),seconds=Math.max(0,(now-answeredAt)/1000);
  const c=state.cards[w.id]||{stability:0,difficulty:5,reps:0,lapses:0,learnedDay:today(),state:'new'};
