@@ -60,18 +60,16 @@ function detailModules(w,showMeaning=true){const ex=w.examples||[],col=w.colloca
  ${col.length?`<div class="module inlineModule"><span class="moduleLabel">搭配</span><span class="collocation">${col.map(esc).join('　')}</span></div>`:''}
  ${syn.length?`<div class="module inlineModule"><span class="moduleLabel">近义</span><span class="synonym">${syn.map((s,i)=>`${i+1}、${esc(s)}`).join('　')}</span></div>`:''}
  </div>`}
-function detailHTML(w,tag=''){if(CONFIG.variant==='moji')return `<div class="mojiDetail">${tag?`<div class="answerTag">${tag}</div>`:''}<div class="mojiDetailWord">${esc(w.word)}<span class="pitch">${esc(w.pitch)}</span></div><div class="mojiDetailReading">${esc(w.reading)} ${speaker(w)}</div><div class="mojiPos"><span class="posUnder">${esc(posLabel(w))}</span></div><div class="meaningBox">${esc(w.meaning)}</div>${detailModules(w,false)}</div>`;
- return `<div class="whiteDetail">${tag?`<div class="answerTag">${tag}</div>`:''}<div class="detailWord">${esc(w.word)}<span class="pitch">${esc(w.pitch)}</span></div><div class="reading">${esc(w.reading)} ${speaker(w)}</div>${detailModules(w)}</div>`}
-function studyTop(){const s=state.session,done=s.words.filter(id=>{const need=s.kind==='review'?3:(/[\u3400-\u9fff]/.test(wordById(id).word)?4:3);return(s.doneTypes[id]||0)>=need}).length;
- if(CONFIG.variant==='moji')return `<div class="studyTop"><button class="iconBtn" onclick="exitStudy()">×</button><div class="batchProgress">${done} <span>/ ${s.words.length}</span></div><button class="iconBtn dotsBtn" onclick="view='settings';persist();render()">⋮</button><div class="timer" id="timer">${fmt(elapsed())}</div></div>`;
- return `<div class="studyTop whiteTop"><button class="iconBtn" onclick="exitStudy()">×</button><div class="timer" id="timer">${fmt(elapsed())}</div></div>`}
-function dotsHTML(w){const s=state.session,total=s.kind==='review'?3:(/[\u3400-\u9fff]/.test(w.word)?4:3),done=Math.min(total,s.doneTypes[w.id]||0);
+function detailHTML(w,tag=''){return `<div class="whiteDetail detailExact">${tag?`<div class="answerTag">${tag}</div>`:''}<div class="detailWord">${esc(w.word)}<span class="pitch">${esc(w.pitch)}</span></div><div class="reading">${esc(w.reading)}</div><div class="speakerCircle">${speaker(w)}</div>${dotsHTML(w)}<div class="detailPos">${esc(w.pos)}</div><div class="detailMeaning">${esc(w.meaning)}</div><div class="detailDivider"></div>${detailModules(w,false)}</div>`}
+function studyTop(label=''){const s=state.session,done=s?s.words.filter(id=>{const need=s.kind==='review'?3:(/[\u3400-\u9fff]/.test(wordById(id).word)?4:3);return(s.doneTypes[id]||0)>=need}).length:0;
+ return `<div class="studyTop exactTop"><div class="studyType">${esc(label)}</div><div class="batchProgress">${done} / ${s?s.words.length:0}</div><div class="studyRight"><span class="timer" id="timer">${fmt(elapsed())}</span><button class="exitBtn" onclick="exitStudy()">退出</button></div></div>`}
+function dotsHTML(w){const s=state.session,total=!s?4:s.kind==='review'?3:(/[\u3400-\u9fff]/.test(w.word)?4:3),done=Math.min(total,s?(s.doneTypes[w.id]||0):0);
  return `<div class="dots">${Array.from({length:total},(_,i)=>`<span class="${i<done?'on':''}"></span>`).join('')}</div>`}
 function study(){const s=state.session;if(!s){view='home';return render()}
- if(s.preview.length){const w=wordById(s.preview[0]);$('#app').innerHTML=`<section class="screen studyScreen">${studyTop()}<div class="previewLabel">预习</div><div class="detailWrap">${detailHTML(w)}</div><button class="next" onclick="nextPreview()">${CONFIG.variant==='moji'?'→':'下一个'}</button></section>`;play(w.id);return}
+ if(s.preview.length){const w=wordById(s.preview[0]);$('#app').innerHTML=`<section class="screen studyScreen">${studyTop('预习')}<div class="detailWrap">${detailHTML(w)}</div><button class="next" onclick="nextPreview()">下一个 →</button></section>`;play(w.id);return}
  if(!s.queue.length)return finish();
  const task=s.queue[0],w=wordById(task.id),names={meaning:'看单词选释义',kana:'看单词选假名',word:'看释义选单词',spell:'看释义拼单词'};
- if(s.answer?.revealed){$('#app').innerHTML=`<section class="screen studyScreen">${studyTop()}<div class="qtype">${names[task.type]}</div><div class="detailWrap revealed">${detailHTML(w,s.answer.ok?'<span class="okText">回答正确</span>':'<span class="badText">回答错误</span>')}</div><button class="next ${s.answer.ok?'':'badNext'}" onclick="nextTask()">${CONFIG.variant==='moji'?'→':'下一个'}</button></section>`;return}
+ if(s.answer?.revealed){$('#app').innerHTML=`<section class="screen studyScreen">${studyTop(names[task.type])}<div class="detailWrap revealed">${detailHTML(w,s.answer.ok?'<span class="okText">回答正确</span>':'<span class="badText">回答错误</span>')}</div><button class="next ${s.answer.ok?'':'badNext'}" onclick="nextTask()">下一个 →</button></section>`;return}
  answeredAt=Date.now();
  const isWordPrompt=task.type==='meaning'||task.type==='kana',prompt=isWordPrompt?w.word:w.meaning;
  let promptHTML='';
@@ -92,7 +90,7 @@ function study(){const s=state.session;if(!s){view='home';return render()}
    return `<button class="${cls}" data-v="${esc(o)}" onclick="choose(this)">${esc(o)}</button>`}).join('')}</div>
    ${ans?`<button class="viewDetail ${ans.ok?'':'badView'}" onclick="revealDetail()">${CONFIG.variant==='moji'?'→':'查看释义'}</button>`:`<button class="forget" onclick="forget()">忘记</button>`}`;
  }
- $('#app').innerHTML=`<section class="screen studyScreen">${studyTop()}<div class="qtype">${names[task.type]}</div>${promptHTML}${body}</section>`;
+ $('#app').innerHTML=`<section class="screen studyScreen">${studyTop(names[task.type])}${promptHTML}${body}</section>`;
  if(task.type==='meaning'&&!s.answer)play(w.id);
  if(task.type==='spell'){const inp=$('#spell');requestAnimationFrame(()=>inp.focus());inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();checkSpell()}}}}
 function nextPreview(){state.session.preview.shift();persist();render()}
