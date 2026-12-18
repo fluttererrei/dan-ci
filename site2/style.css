@@ -267,3 +267,17 @@ body.white .opt{min-height:62px;font-size:19px;border-radius:16px;padding:16px}
 body.white .forget{margin-top:22px}
 body.white .spellSlots{gap:24px}
 @media(max-width:380px){body.white .spellSlots{gap:14px}}
+
+/* Big word Y lock: identical slot top on question, preview, answered detail, browse */
+body.white .whitePrompt,body.white .spellPrompt{margin-top:76px}
+.detailWrap,.detailWrap.revealed{padding-top:76px}
+.detailWrap.browseDetail{padding-top:72px}
+.detailExact{position:relative}
+.detailExact .detailWord{height:68px;line-height:68px}
+.answerTag{position:absolute;left:0;right:0;top:-46px;margin:0}
+body.moji .mojiPrompt{min-height:0;margin-top:76px;justify-content:flex-start;position:relative}
+body.moji .centerPrompt{padding-top:0}
+body.moji .posLine{position:absolute;left:0;right:0;top:-46px;margin:0}
+body.moji .promptWord{font-size:56px;font-weight:700;height:68px;line-height:68px}
+body.moji .leftPrompt{padding-top:0}
+body.moji .promptMeaning{font-size:24px;line-height:1.45;min-height:68px}
