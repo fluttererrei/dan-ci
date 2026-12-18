@@ -319,9 +319,3 @@ body.white .spellForget{margin-top:8px}
 body.white .detailMeaningRow{margin-top:24px}
 body.white .detailExact .modules{margin-top:14px}
 
-/* Home spacing audit vs space screenshot relative gaps */
-body.white .whiteProgress{margin-top:35px}
-body.white .grid{margin-top:53px}
-body.white .continue{margin-top:51px}
-body.white .continue+.row{margin-top:45px}
-body.white .settingsLink{margin-top:39px}
