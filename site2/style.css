@@ -326,3 +326,6 @@ body.white .spellForget{margin-top:8px}
 body.white .detailMeaningRow{margin-top:24px}
 body.white .detailExact .modules{margin-top:14px}
 
+
+/* Home top row up only */
+body.white .top{transform:translateY(-42px)}
