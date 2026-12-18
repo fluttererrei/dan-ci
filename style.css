@@ -331,3 +331,9 @@ body.white .top{transform:translateY(-42px)}
 .okPill{background:#e3f4e7;color:#2e9e4f}
 .badPill{background:#fde8e0;color:#d9534f}
 .studyRight{display:flex;align-items:center;gap:10px}
+
+/* Detail spacing match space: tighten below dots */
+body.white .detailMeaningRow{margin-top:14px}
+body.white .detailDivider{margin:12px 0 2px}
+body.white .detailExact .modules{margin-top:8px}
+body.white .module{margin-top:12px}
