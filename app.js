@@ -1,4 +1,4 @@
-const CONFIG={variant:'moji',storage:'dan-ci-v1',dataUrl:'data.json',audioPrefix:'',backupName:'dan-ci-backup.json',gistTokenKey:'gist-token',gistIdKey:'gist-id',gistDescription:'dan-ci backup'};
+const CONFIG={variant:'white',storage:'dan-ci-2-v1',dataUrl:'data.json',audioPrefix:'',backupName:'dan-ci-2-backup.json',gistTokenKey:'gist-token-2',gistIdKey:'gist-id-2',gistDescription:'dan-ci-2 backup'};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let DATA=null,W=[],state=loadState(),selected=null,view='home',started=0,answeredAt=0,statsRange=30,showBook=false,clearStep=0,showSettings=false,audioEl=null,audioBlobs=new Map(),audioLoading=new Map(),audioSeq=0,pendingAudio=null,playedAudioKeys=new Set(),audioRetryArmed=false,audioUnlocked=false;
 function defaults(){return{cards:{},done:{},settings:{newCap:30,reviewCap:120,retention:.9},timings:[],session:null,log:[],lastBackup:'',lastSync:''}}
@@ -79,7 +79,7 @@ function detailModules(w,showMeaning=true){const ex=w.examples||[],col=w.colloca
  ${col.length?`<div class="module inlineModule"><span class="moduleLabel">搭配</span><span class="collocation">${col.map(esc).join('　')}</span></div>`:''}
  ${syn.length?`<div class="module inlineModule"><span class="moduleLabel">近义</span><span class="synonym">${syn.map((s,i)=>`${i+1}、${esc(s)}`).join('　')}</span></div>`:''}
  </div>`}
-function detailHTML(w,tag=''){return `<div class="whiteDetail detailExact">${tag?`<div class="answerTag">${tag}</div>`:''}<div class="detailWord">${esc(w.word)}<span class="pitch">${esc(w.pitch)}</span></div><div class="reading">${esc(w.reading)}</div><div class="speakerCircle">${speaker(w)}</div>${dotsHTML(w)}<div class="detailMeaningRow"><span class="detailPosChip">${esc(w.pos)}</span><span class="detailMeaning">${esc(w.meaning)}</span></div><div class="detailDivider"></div>${detailModules(w,false)}</div>`}
+function detailHTML(w,tag=''){return `<div class="whiteDetail detailExact">${tag?`<div class="answerTag">${tag}</div>`:''}<div class="detailWord"><span class="detailWordInner">${esc(w.word)}<span class="pitch">${esc(w.pitch)}</span></span></div><div class="reading">${esc(w.reading)}</div><div class="speakerCircle">${speaker(w)}</div>${dotsHTML(w)}<div class="detailMeaningRow"><span class="detailPosChip">${esc(w.pos)}</span><span class="detailMeaning">${esc(w.meaning)}</span></div><div class="detailDivider"></div>${detailModules(w,false)}</div>`}
 function studyTop(label='',tag=''){const s=state.session,done=s?s.words.filter(id=>{const need=s.kind==='review'?3:(/[\u3400-\u9fff]/.test(wordById(id).word)?4:3);return(s.doneTypes[id]||0)>=need}).length:0;
  return `<div class="studyTop exactTop"><div class="studyType">${esc(label)}</div><div class="batchProgress">${done} / ${s?s.words.length:0}</div><div class="studyRight"><span class="timer" id="timer">${fmt(elapsed())}</span>${tag||'<button class="exitBtn" onclick="exitStudy()">退出</button>'}</div></div>`}
 function dotsHTML(w){const s=state.session,total=!s?4:s.kind==='review'?3:(/[\u3400-\u9fff]/.test(w.word)?4:3),done=Math.min(total,s?(s.doneTypes[w.id]||0):0);
@@ -94,9 +94,9 @@ function study(){const s=state.session;if(!s){view='home';return render()}
  let promptHTML='';
  if(CONFIG.variant==='moji'){
   promptHTML=isWordPrompt?`<div class="mojiPrompt centerPrompt"><div class="posLine"><span>${esc(posLabel(w))}</span></div><div class="promptWord">${esc(prompt)}</div>${dotsHTML(w)}</div>`
-  :`<div class="mojiPrompt leftPrompt ${task.type}Prompt"><div class="promptMeaning">${esc(prompt)}</div>${dotsHTML(w)}</div>`;
+  :`<div class="mojiPrompt leftPrompt"><div class="promptMeaning">${esc(prompt)}</div>${dotsHTML(w)}</div>`;
  }else{
-  promptHTML=`<div class="whitePrompt ${task.type==='spell'?'spellPrompt':''}"><div class="promptSlot ${isWordPrompt?'':'meaningSlot'}">${esc(prompt)}${isWordPrompt?`<span class="pitch">${esc(w.pitch)}</span>`:''}</div>${task.type==='spell'?`<div class="spellPos">${esc(w.pos)}</div>`:''}${dotsHTML(w)}</div>`;
+  promptHTML=`<div class="whitePrompt ${task.type==='spell'?'spellPrompt':''}"><div class="promptSlot ${isWordPrompt?'':'meaningSlot'}"><span class="detailWordInner">${esc(prompt)}${isWordPrompt?`<span class="pitch">${esc(w.pitch)}</span>`:''}</span></div>${task.type==='spell'?`<div class="spellPos">${esc(w.pos)}</div>`:''}${dotsHTML(w)}</div>`;
  }
  let body='';
  if(task.type==='spell'){
