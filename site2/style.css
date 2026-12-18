@@ -359,3 +359,15 @@ body.white .detailExact .modules{margin-top:8px}
 body.white .detailExact .moduleTitle{margin-bottom:2px;border-bottom:2px solid #b8c5d8!important}
 body.white .detailExact .example{margin-top:2px}
 body.white .detailPosChip{background:#e5e8ef}
+
+/* Fixed top row: same Y/centre on every screen, no shift when switching or scrolling */
+html,body{overscroll-behavior:none}
+body.white .screen{padding-top:calc(19px + env(safe-area-inset-top))}
+body.white .top,body.white .studyTop,body.white .pageTop{position:sticky;top:calc(19px + env(safe-area-inset-top));z-index:20;height:38px;min-height:38px;margin-top:0;transform:none;background:#fff;align-items:center}
+body.white .studyTop{margin-bottom:34px}
+body.white .top{margin-bottom:50px}
+body.white .pageTop{margin-bottom:60px}
+.exactTop{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.studyType,.studyRight,.answerPill{white-space:nowrap}
+.studyType{overflow:hidden;text-overflow:ellipsis}
+.batchProgress,.timer{font-variant-numeric:tabular-nums}

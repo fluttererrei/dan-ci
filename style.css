@@ -352,3 +352,15 @@ body.white .detailExact .modules{margin-top:8px}
 body.white .detailExact .moduleTitle{margin-bottom:2px;border-bottom:2px solid #b8c5d8!important}
 body.white .detailExact .example{margin-top:2px}
 body.white .detailPosChip{background:#e5e8ef}
+
+/* Fixed top row: same Y/centre on every screen, no shift when switching or scrolling */
+html,body{overscroll-behavior:none}
+body.moji .screen{padding-top:calc(18px + env(safe-area-inset-top))}
+body.moji .top,body.moji .studyTop,body.moji .pageTop{position:sticky;top:calc(18px + env(safe-area-inset-top));z-index:20;height:40px;min-height:40px;margin-top:0;transform:none;background:#fff;align-items:center}
+body.moji .studyTop{margin-bottom:42px}
+body.moji .top{margin-bottom:40px}
+body.moji .pageTop{margin-bottom:50px}
+.exactTop{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.studyType,.studyRight,.answerPill{white-space:nowrap}
+.studyType{overflow:hidden;text-overflow:ellipsis}
+.batchProgress,.timer{font-variant-numeric:tabular-nums}
