@@ -281,3 +281,6 @@ body.moji .posLine{position:absolute;left:0;right:0;top:-46px;margin:0}
 body.moji .promptWord{font-size:56px;font-weight:700;height:68px;line-height:68px}
 body.moji .leftPrompt{padding-top:0}
 body.moji .promptMeaning{font-size:24px;line-height:1.45;min-height:68px}
+
+/* Chinese glyph top compensation: PingFang sits ~21 device px above Hiragino at 56px */
+body.white .promptSlot.meaningSlot{transform:translateY(7px)}
