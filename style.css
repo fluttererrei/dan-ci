@@ -1,0 +1,31 @@
+
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC",sans-serif;background:#fff;color:#222}
+#app{max-width:520px;margin:auto;min-height:100dvh;padding:18px 18px 28px}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.top{display:flex;justify-content:space-between;align-items:center}.pill{border:1px solid #ddd;border-radius:999px;padding:7px 14px}
+.links button{color:#8a8175;margin-left:18px}.center{text-align:center}.muted{color:#8a8175}.small{font-size:13px}
+.big{font-size:44px;font-weight:700}.big span{font-size:24px;color:#8a8175;font-weight:500}
+.bar{height:5px;background:#eee7da;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#4a6fa5}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.card{border:1px solid #e6dfd2;border-radius:16px;padding:14px 6px;text-align:center;background:#fff;min-height:87px}
+.card.sel{border-color:#4a6fa5;background:#eef3fa}.card b{display:block;font-size:16px;margin-bottom:8px}.card .bar{margin-top:12px}
+.continue{width:100%;background:#4a6fa5;color:#fff;border-radius:999px;padding:15px;font-size:17px;margin:4px 0 14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.entry{border:1px solid #e6dfd2;border-radius:16px;padding:16px;text-align:center}
+.entry b{display:block;color:#8a8175;letter-spacing:.3em;margin-bottom:8px}.entry strong{font-size:34px;color:#4a6fa5}
+.settings{display:block;margin:22px auto;color:#8a8175}.styleSwitch{text-align:center;margin-top:6px}.styleSwitch button{color:#8a8175;padding:6px 10px}.styleSwitch button.on{color:#222;font-weight:700}
+.word{font-family:"Hiragino Mincho ProN","Songti SC",serif;font-size:47px;text-align:center;margin:34px 0 4px}
+.reading{text-align:center;color:#777}.pitch{font-size:20px;vertical-align:super}
+.detail{margin-top:22px;line-height:1.65}.label{font-weight:700;margin-right:10px}.ex{margin:8px 0}.zh{color:#777}
+.next{position:sticky;bottom:18px;display:block;margin:24px 0 0 auto;background:#4a6fa5;color:#fff;border-radius:999px;padding:12px 28px}
+.qtype{color:#999;font-size:13px}.prompt{text-align:center;font-size:34px;margin:54px 0 28px;font-family:"Hiragino Mincho ProN","Songti SC",serif}
+.opts{display:grid;gap:10px}.opt{border-radius:14px;padding:14px;text-align:center;background:#f2f5fa;font-size:18px}
+.opt:nth-child(even){background:#faf5ec}.opt.correct{background:#dff2df}.opt.wrong{background:#f8dddd}.opt.dim{opacity:.35}
+.dots{text-align:center;color:#bbb;letter-spacing:6px}.dots .on{color:#4a6fa5}
+.forget{display:block;margin:18px auto;color:#999}.view{display:block;margin:18px auto;color:#4a6fa5;font-weight:700}
+input[type=text],input[type=number],input[type=password]{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;font-size:18px;text-align:center}
+.list button{display:flex;justify-content:space-between;width:100%;padding:12px 4px;border-bottom:1px solid #eee;text-align:left}
+.setrow{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #eee}.setrow input{width:90px}
+.speaker{font-size:20px;color:#4a6fa5}.timer{text-align:right;color:#999;font-size:13px}
+body.mo .card,body.mo .entry{border-color:#eee;background:#fafafa}body.mo .continue,body.mo .next{background:#15917b}
+body.mo .entry strong{color:#15917b}body.mo .opt{background:#f1f1f1}body.mo .prompt{text-align:left;font-size:26px;margin:70px 0 30px}
+body.mo .word{text-align:center}body.mo .bar i{background:#15917b}
