@@ -5,70 +5,76 @@
 <title>月经记录</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#fdf6f3;color:#3d2c33;font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif}
-.wrap{max-width:520px;margin:0 auto;padding:8px 14px 40px}
-.top{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 4px}
-.top h1{font-size:17px;font-weight:600;margin:0}
-.iconbtn{width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:19px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)}
-h2.sec{font-size:20px;font-weight:700;margin:14px 2px 8px}
-.card{background:#fff;border-radius:20px;padding:14px 16px;margin-bottom:10px}
-.label{color:#c4557a;font-size:14px;font-weight:600;margin-bottom:4px}
-.big{font-size:26px;font-weight:700;line-height:1.25}.big .days{color:#c4557a;font-size:17px;font-weight:600;margin-left:8px}
-.sub{color:#9a858e;font-size:13px;margin-top:4px}
-table.cal{width:100%;border-collapse:collapse;margin-top:6px}
-.cal th{color:#9a858e;font-weight:400;font-size:12px;padding:3px 0}
-.cal td{text-align:center;padding:2px 0;font-size:15px;vertical-align:top}
-.mon{color:#9a858e;font-size:11px;height:13px;line-height:13px;text-align:left}
-.dot{width:34px;height:34px;line-height:34px;border-radius:50%;margin:0 auto;position:relative}.dot.period{background:#c4557a;color:#fff;font-weight:700}.dot.today{box-shadow:inset 0 0 0 2px #3d2c33;font-weight:700}.legend{display:flex;gap:14px;justify-content:center;color:#9a858e;font-size:12px;margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}.calhead{display:flex;align-items:center;justify-content:space-between}.calhead b{font-size:16px}.calhead button{border:0;background:none;color:#c4557a;font-size:18px;cursor:pointer;padding:2px 10px}
-.hatch{background:repeating-linear-gradient(45deg,#e8b3c2 0 4px,#fdeef2 4px 8px);color:#2b2126;font-weight:700}
-.hatch.deep{background:repeating-linear-gradient(45deg,#a84a66 0 4px,#c06a84 4px 8px);color:#fff;font-weight:700}
-.predcard{padding:18px 16px 12px}
-.predcard .big{font-size:min(25px,5.8vw);font-weight:700;line-height:1.35;white-space:nowrap}
-.predcard .sub{color:#8a6b76;font-size:13.5px;font-weight:500;margin-top:6px}
-#predCal table.cal{table-layout:fixed;border-collapse:collapse;margin-top:14px;border-top:1px solid #e6c9d2}
-#predCal .cal th{font-size:13px;font-weight:600;color:#8a6b76;padding:8px 0;border-bottom:1px solid #e6c9d2}
-#predCal .cal td{position:relative;height:56px;padding:15px 0 3px;vertical-align:top;font-size:17px}
-#predCal .mon{position:absolute;top:1px;left:50%;transform:translateX(-19px);height:14px;line-height:14px;font-size:11.5px;font-weight:700;color:#a84a66;text-align:left}
-#predCal .dot{width:38px;height:38px;line-height:38px;font-size:17px;font-weight:700;color:#2b2126}
-#predCal .dot.hatch.deep{color:#fff}
-.ov::after{content:"";position:absolute;left:50%;bottom:2px;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:#7a9e7e}
-.hist{border-bottom:1px solid #f3e2e6;padding:10px 0}.yr{font-size:20px;font-weight:700;margin:18px 0 4px}
-.hist:last-child{border:0}
-.hist .t{font-size:18px}.hist .t b{font-weight:700}
-.hist .d{color:#9a858e;font-size:14px;margin:3px 0 8px}
-.pills{display:flex;gap:3px;flex-wrap:wrap}
-.pill{width:13px;height:22px;border-radius:7px;background:#fbeef0;position:relative}
-.pill i{position:absolute;top:3px;left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:#c4557a}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stat .n{font-size:24px;font-weight:700}.stat .l{color:#9a858e;font-size:13px;margin-top:2px}
-button.act{width:100%;padding:14px;border:0;border-radius:14px;background:#fbeef0;color:#a83a5e;font-weight:600;font-size:16px;margin-top:10px;cursor:pointer}
-input[type=text],input[type=password]{width:100%;padding:12px;border:1px solid #f3e2e6;border-radius:12px;font-size:15px;margin-top:8px}
+body{margin:0;background:#fdf6f3;color:#3d2c33;font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:480px;margin:0 auto;padding:4px 12px 28px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 6px}
+.top h1{font-size:15px;font-weight:600;margin:0}
+.iconbtn{width:32px;height:32px;border-radius:50%;border:0;background:#fff;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;padding:0}
+.card{background:#fff;border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.label{color:#c4557a;font-size:13px;font-weight:600;margin-bottom:2px}
+.big{font-size:20px;font-weight:700;line-height:1.2}
+.sub{color:#9a858e;font-size:11.5px;margin-top:3px}
+table.cal{width:100%;table-layout:fixed;border-collapse:collapse}
+.cal th{color:#9a858e;font-weight:400;font-size:11px;padding:2px 0 4px}
+.cal td{text-align:center;padding:1px 0;font-size:13px;vertical-align:top;height:29px}
+.mon{color:#9a858e;font-size:11px}
+.dot{width:27px;height:27px;display:flex;align-items:center;justify-content:center;border-radius:50%;margin:0 auto;position:relative}
+.dot.period{background:#c4557a;color:#fff;font-weight:700}
+.dot.today{box-shadow:inset 0 0 0 1.5px #3d2c33;font-weight:700}
+.legend{display:flex;gap:12px;justify-content:center;color:#9a858e;font-size:10px;margin-top:5px;line-height:1}
+.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px;vertical-align:0}
+.calhead{display:flex;align-items:center;justify-content:space-between;min-height:20px}
+.calhead b{font-size:14px}
+.calhead button{border:0;background:none;color:#c4557a;font-size:17px;line-height:1;cursor:pointer;padding:1px 8px}
+.hatch{background:repeating-linear-gradient(45deg,#e8b3c2 0 3px,#fdeef2 3px 6px);color:#2b2126;font-weight:600}
+.hatch.deep{background:repeating-linear-gradient(45deg,#a84a66 0 3px,#c06a84 3px 6px);color:#fff;font-weight:700}
+.predcard{padding:10px 12px 8px}
+#predCal table.cal{margin-top:6px;border-top:1px solid #e6c9d2}
+#predCal .cal th{font-size:11px;color:#8a6b76;padding:5px 0 1px}
+#predCal .cal td{position:relative;height:39px;padding:12px 0 1px;font-size:13px}
+#predCal .mon{position:absolute;top:1px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;color:#a84a66;line-height:11px;white-space:nowrap}
+#predCal .dot{width:26px;height:26px;font-size:13px}
+.ov::after{content:"";position:absolute;left:50%;bottom:1px;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#7a9e7e}
+.hist{border-bottom:1px solid #f3e2e6;padding:7px 0}
+.hist:last-child{border:0;padding-bottom:2px}
+.yr{font-size:16px;font-weight:700;margin:14px 0 2px}
+.hist .t{font-size:13.5px;line-height:1.3}
+.hist .mut{color:#9a858e;font-size:12px}
+.pills{display:flex;gap:2px;margin-top:5px}
+.pill{flex:1 1 0;max-width:9px;height:14px;border-radius:5px;background:#fbeef0;position:relative}
+.pill i{position:absolute;top:2px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:#c4557a}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}
+.stat .n{font-size:15px;white-space:nowrap;font-weight:700;line-height:1.2}
+.stat .l{color:#9a858e;font-size:10px;white-space:nowrap}
+button.act{width:100%;padding:10px;border:0;border-radius:11px;background:#fbeef0;color:#a83a5e;font-weight:600;font-size:14px;margin-top:7px;cursor:pointer}
+input[type=text],input[type=password]{width:100%;padding:9px 11px;border:1px solid #f3e2e6;border-radius:10px;font-size:14px;margin-top:6px}
 .sheet{position:fixed;inset:0;background:#fdf6f3;z-index:10;overflow:auto;display:none}
 .sheet.open{display:block}
-.sheet .bar{position:sticky;top:0;background:#fdf6f3;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #f3e2e6}
-.sheet .bar b{font-size:17px}
-.sheet .bar button{width:38px;height:38px;border-radius:50%;border:0;background:#fdf6f3;font-size:17px;cursor:pointer}
-.selwrap{max-width:520px;margin:0 auto;padding:8px 16px 60px}
-.sel td button{width:42px;height:42px;border-radius:50%;border:0;background:none;font-size:16px;cursor:pointer}
+.sheet .bar{position:sticky;top:0;background:#fdf6f3;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #f3e2e6}
+.sheet .bar b{font-size:15px}
+.sheet .bar button{width:32px;height:32px;border-radius:50%;border:0;background:#fdf6f3;font-size:16px;cursor:pointer}
+.selwrap{max-width:480px;margin:0 auto;padding:6px 14px 40px}
+.sel td{height:37px}
+.sel td.mon{height:auto;text-align:left;font-size:12.5px;font-weight:600;color:#3d2c33;padding:10px 2px 3px}
+.sel td button{width:34px;height:34px;border-radius:50%;border:0;background:none;font-size:14px;cursor:pointer;padding:0}
 .sel td button.on{background:#c4557a;color:#fff;font-weight:700}
 .sel td button:disabled{color:#d8c6cc}
-.lock{padding:60px 24px;text-align:center;color:#9a858e;line-height:1.7}
+.lock{padding:48px 20px;text-align:center;color:#9a858e;line-height:1.6;font-size:14px}
 </style></head><body>
 <div class="wrap" id="app" style="display:none">
- <div class="top"><span style="width:40px"></span><h1>经期追踪</h1>
- <button class="iconbtn" id="addBtn" aria-label="选择月经日"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3d2c33" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></button></div>
+ <div class="top"><span style="width:32px"></span><h1>经期追踪</h1>
+ <button class="iconbtn" id="addBtn" aria-label="选择月经日"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3d2c33" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></button></div>
  <div class="card"><div class="calhead"><button id="prevM">‹</button><b id="calTitle"></b><button id="nextM">›</button></div>
  <div id="mainCal"></div>
- <div class="legend"><span><i style="background:#c4557a"></i>经期</span><span><i style="background:repeating-linear-gradient(45deg,#e8a7ba 0 2px,#fbeef0 2px 4px)"></i>预测经期</span><span><i style="background:#7a9e7e"></i>排卵日</span></div></div>
+ <div class="legend"><span><i style="background:#c4557a"></i>经期</span><span><i style="background:repeating-linear-gradient(45deg,#e8a7ba 0 2px,#fbeef0 2px 4px)"></i>预测</span><span><i style="background:#7a9e7e"></i>排卵日</span></div></div>
  <div class="card predcard" style="background:#fbeef0"><div class="big" id="predBig"></div>
- <div class="sub" id="predSub"></div><div id="predCal"></div></div>
- <h2 class="sec">你的周期</h2>
+<div id="predCal"></div></div>
  <div class="card"><div class="calhead"><div class="label" style="margin:0">经期历史</div><button id="histAll" aria-label="全部历史">›</button></div><div id="hist"></div></div>
  <div class="card"><div class="label">统计</div><div class="stats" id="stats"></div>
  <div class="sub" id="backtest"></div></div>
  <div class="card"><div class="label">数据</div>
  <div class="sub" id="syncState"></div>
- <input type="password" id="gistToken" placeholder="GitHub Gist token（可选，填了自动同步）">
+ <input type="password" id="gistToken" placeholder="Gist token（可选，填了自动同步）">
  <button class="act" id="saveToken">保存并同步</button>
  <button class="act" id="exportBtn">导出备份</button>
  <button class="act" id="importBtn">导入备份</button>
@@ -76,7 +82,7 @@ input[type=text],input[type=password]{width:100%;padding:12px;border:1px solid #
  </div>
 </div>
 <div class="lock" id="lock">这个页面需要带钥匙的链接打开。<br>请用 Muse 发给你的完整链接。</div>
-<div class="sheet" id="histSheet"><div class="bar"><button id="histBack">‹</button><b>经期历史</b><span style="width:38px"></span></div><div class="selwrap" id="histFull"></div></div>
+<div class="sheet" id="histSheet"><div class="bar"><button id="histBack">‹</button><b>经期历史</b><span style="width:32px"></span></div><div class="selwrap" id="histFull"></div></div>
 <div class="sheet" id="sheet"><div class="bar">
  <button id="cancelBtn">✕</button><b>选择月经日</b><button id="okBtn">✓</button></div>
  <div class="selwrap" id="selWrap"></div></div>
@@ -132,7 +138,7 @@ function predict(){
 }
 function calHTML(center,probs,max,ov){
  const start=addD(center,-16);start.setDate(start.getDate()-start.getDay());
- let h='<table class="cal"><tr>'+["周日","周一","周二","周三","周四","周五","周六"].map(w=>`<th>${w}</th>`).join("")+"</tr>";
+ let h='<table class="cal"><tr>'+["日","一","二","三","四","五","六"].map(w=>`<th>${w}</th>`).join("")+"</tr>";
  let lastMon=-1;
  for(let r=0;r<4;r++){h+="<tr>";
   for(let i=0;i<7;i++){const d=addD(start,r*7+i),s=fmt(d),p=(probs[s]||0)/max;
@@ -168,20 +174,19 @@ function render(){
  renderMainCal(pr);
  if(pr){
   const today0=new Date();today0.setHours(12,0,0,0);
-  $("predBig").textContent=`你可能在${pr.center.getMonth()+1}月${pr.center.getDate()}日左右来月经。`;
+  $("predBig").textContent=`${pr.center.getMonth()+1}月${pr.center.getDate()}日左右`;
   $("predCal").innerHTML=calHTML(pr.center,pr.probs,pr.max,pr.ov);
-  const f=s=>{const d=parse(s);return `${d.getMonth()+1}月${d.getDate()}日`};
-  $("predSub").textContent=`还有${diff(fmt(pr.center),fmt(today0))}天 · ${f(pr.lo)}–${f(pr.hi)} · 排卵日${pr.ov.getMonth()+1}月${pr.ov.getDate()}日`;
  }
  let h="";
  const rev=[...p].reverse();
  rev.forEach((per,i)=>{
   const next=rev[i-1];
-  const title=i===0?`当前经期：开始于 ${parse(per.start).getMonth()+1}月${parse(per.start).getDate()}日`
-    :`${diff(next.start,per.start)}天：${parse(per.start).getMonth()+1}月${parse(per.start).getDate()}日 – ${addD(parse(next.start),-1).getMonth()+1}月${addD(parse(next.start),-1).getDate()}日`;
+  const sd=parse(per.start), ed=next?addD(parse(next.start),-1):null;
+  const title=i===0?`<b>当前</b> ${sd.getMonth()+1}月${sd.getDate()}日开始`
+    :`<b>${diff(next.start,per.start)}天</b> ${sd.getMonth()+1}月${sd.getDate()}日–${ed.getMonth()+1}月${ed.getDate()}日`;
   const total=i===0?per.n:diff(next.start,per.start);
   let pills="";for(let j=0;j<Math.min(total,60);j++)pills+=`<span class="pill">${j<per.n?"<i></i>":""}</span>`;
-  h+=`<div class="hist"><div class="t"><b>${title.split("：")[0]}：</b>${title.split("：")[1]||""}</div><div class="d">${per.n}天月经</div><div class="pills">${pills}</div></div>`;
+  h+=`<div class="hist"><div class="t">${title} <span class="mut">· 经期${per.n}天</span></div><div class="pills">${pills}</div></div>`;
  });
  const entries=h.split('<div class="hist">').filter(Boolean).map(x=>'<div class="hist">'+x);
  $("hist").innerHTML=entries.slice(0,3).join("");
@@ -204,8 +209,8 @@ function render(){
   const t=[...hist.slice(-10)].sort((a,b)=>a-b).slice(1,-1);
   const pred=(mean(hist)+mean(hist.slice(-8))+ew+mean(t))/4;
   errs.push(Math.abs(pred-c[i]))}
- $("backtest").textContent=`过去 ${errs.length} 次预测，平均差 ${mean(errs).toFixed(1)} 天`;
- $("syncState").textContent=localStorage.getItem(LS_T)?"已开启 Gist 自动同步，换设备填同一个 token 即可。":"记录保存在这台手机里。填 Gist token 可换设备同步。";
+ $("backtest").textContent=`预测平均误差 ${mean(errs).toFixed(1)} 天`;
+ $("syncState").textContent=localStorage.getItem(LS_T)?"已开启自动同步。":"记录保存在这台手机里。";
 }
 function openSheet(){
  draft=new Set(days);
