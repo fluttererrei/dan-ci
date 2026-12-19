@@ -33,7 +33,7 @@ function home(){const d=doneCount(),pool=W.filter(w=>(!selected||w.subgroup===se
  <div class="grid">${subgroups().map(g=>{const l=W.filter(w=>w.subgroup===g),c=doneCount(l);return `<button class="scope ${selected===g?'sel':''}" onclick="selected=selected==='${g}'?null:'${g}';render()"><b>${g}</b><span>${c} / ${l.length}</span><div class="bar"><i style="width:${c/l.length*100}%"></i></div></button>`}).join('')}</div>
  ${state.session?`<button class="continue" onclick="resume()">继续上次：${esc(state.session.label)}（${state.session.words.length}）</button>`:''}
  <div class="row"><button class="entry" ${reviewCount?'':'disabled'} onclick="startReview()"><b>复习</b><strong>${reviewCount}</strong></button><button class="entry" onclick="startNew()"><b>新学</b><strong>${pool.length}</strong></button></div></div>
- ${CONFIG.variant==='moji'&&showSettings?settingsPanel():''}<button class="settingsLink" onclick="if(CONFIG.variant==='moji'){showSettings=!showSettings;render()}else{view='settings';render()}">设置</button></section>`}
+ <button class="settingsLink" onclick="openStudySettings()">设置</button></section>`}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function valueFor(w,type){return type==='meaning'?w.meaning:type==='kana'?w.reading:w.word}
 function makeOptions(w,type){const val=valueFor(w,type);let pool=W.filter(x=>x.id!==w.id&&valueFor(x,type)!==val);
