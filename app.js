@@ -5,6 +5,7 @@ function defaults(){return{cards:{},done:{},settings:{newCap:30,reviewCap:300,re
 function normCaps(st){st.newCap=Math.max(1,+st.newCap||30);st.reviewCap=Math.max(st.newCap*10,+st.reviewCap||300);return st}
 function syncCapInputs(){document.querySelectorAll('[data-cap=new]').forEach(e=>e.value=state.settings.newCap);document.querySelectorAll('[data-cap=review]').forEach(e=>e.value=state.settings.reviewCap)}
 function setNewCap(v){const old=state.settings.newCap;state.settings.newCap=Math.max(1,+v||30);if(state.settings.reviewCap<=old*10)state.settings.reviewCap=state.settings.newCap*10;else state.settings.reviewCap=Math.max(state.settings.reviewCap,state.settings.newCap*10);save();syncCapInputs()}
+function setNewCapLive(el){const v=el.value.replace(/[^0-9]/g,'');document.querySelectorAll('[data-cap=review]').forEach(e=>e.value=v?String(+v*10):'');if(v&&+v>=1){state.settings.newCap=+v;state.settings.reviewCap=+v*10;save()}}
 function setReviewCap(v){state.settings.reviewCap=Math.max(state.settings.newCap*10,+v||state.settings.newCap*10);save();syncCapInputs()}
 function loadState(){try{const s=JSON.parse(localStorage.getItem(CONFIG.storage)||'{}'),d=defaults();return{...d,...s,settings:normCaps({...d.settings,...(s.settings||{})})}}catch{return defaults()}}
 function save(){localStorage.setItem(CONFIG.storage,JSON.stringify(state));scheduleSync()}
@@ -220,7 +221,7 @@ function closeStudySettings(){studySettings=false;started=Date.now();const o=$('
 function mountStudySettings(){const old=$('#studySettingsOverlay');if(old)old.remove();const d=document.createElement('div');d.id='studySettingsOverlay';d.innerHTML=settingsOverlayHTML();document.body.appendChild(d)}
 function settingsOverlayHTML(){return `<div class="settingsMask" onclick="if(event.target===this)closeStudySettings()"><section class="settingsSheet" role="dialog" aria-modal="true" aria-label="设置"><div class="settingsSheetHead"><button class="settingsBack" aria-label="返回继续背词" onclick="closeStudySettings()">‹ 返回</button><h2>设置</h2><span></span></div>${settingsPanel(true)}</section></div>`}
 function settingsPanel(inStudy=false){return `<div class="hairline settingsPanel"><div class="settingsRows">
- <label class="setRow">每日新词上限（个）<input class="setting-input" type="number" min="1" aria-label="每日新词上限个数" value="${state.settings.newCap}" data-cap="new" onchange="setNewCap(this.value)"></label>
+ <label class="setRow">每日新词上限（个）<input class="setting-input" type="number" min="1" aria-label="每日新词上限个数" value="${state.settings.newCap}" data-cap="new" oninput="setNewCapLive(this)" onchange="setNewCap(this.value)"></label>
  <label class="setRow">每日复习上限（个）<input class="setting-input" type="number" min="1" aria-label="每日复习上限个数" value="${state.settings.reviewCap}" data-cap="review" onchange="setReviewCap(this.value)"></label>
  <label class="setRow">目标记忆率（%）<input class="setting-input" type="number" min="70" max="99" aria-label="目标记忆率百分比" value="${Math.round(state.settings.retention*100)}" onchange="state.settings.retention=Math.min(.99,Math.max(.7,(+this.value||90)/100));save();if(!studySettings)render()"></label>
  <div class="clearRow"><button class="forgot-btn" aria-label="清除全部数据" onclick="openClear()">清除全部数据</button><button class="pill-btn pill-black savePill" onclick="if(studySettings)closeStudySettings();else{showSettings=false;render()}">保存</button></div>
