@@ -11,7 +11,7 @@ const subgroups=()=>Object.keys(DATA.subgroups);
 const wordById=id=>W.find(w=>w.id===id);
 const doneCount=(list=W)=>list.filter(w=>state.done[w.id]).length;
 const fmt=sec=>String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
-function dueWords(){const t=today();return W.filter(w=>state.done[w.id]&&state.cards[w.id]&&state.cards[w.id].due<=t&&state.cards[w.id].learnedDay!==t)}
+function dueWords(){const t=today();return W.filter(w=>state.done[w.id]&&state.cards[w.id]&&state.cards[w.id].due<=t&&state.cards[w.id].learnedDay!==t).sort((a,b)=>state.cards[a.id].due<state.cards[b.id].due?-1:state.cards[a.id].due>state.cards[b.id].due?1:(state.cards[b.id].difficulty||0)-(state.cards[a.id].difficulty||0))}
 function introducedIncomplete(scope){return W.filter(w=>(!scope||w.subgroup===scope)&&!state.done[w.id]&&state.cards[w.id])}
 function newToday(){const t=today();return W.filter(w=>state.cards[w.id]?.learnedDay===t).length}
 function newPool(scope=selected){return W.filter(w=>(!scope||w.subgroup===scope)&&!state.done[w.id]&&!state.cards[w.id])}
@@ -119,30 +119,56 @@ function study(){const s=state.session;if(!s){view='home';return render()}
   inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(e.isComposing||e.keyCode===229){enterPending=true}else checkSpell()}}}}
 function nextPreview(){pendingAudio=null;state.session.preview.shift();state.session.presentation=(state.session.presentation||0)+1;persist();render()}
 function choose(btn){pendingAudio=null;const s=state.session;if(s.answer)return;const task=s.queue[0],w=wordById(task.id),selected=btn.dataset.v,ok=selected===valueFor(w,task.type);
- s.answer={selected,ok,revealed:false};grade(w,ok,false);persist();render();play(w.id,presentationKey('answer',w.id))}
+ s.answer={selected,ok,revealed:false};recordPerf(w,ok,false);persist();render();play(w.id,presentationKey('answer',w.id))}
 function revealDetail(){state.session.answer.revealed=true;persist();render()}
 function syncSpellSlots(){const inp=$('#spell');if(!inp)return;const chars=[...inp.value];document.querySelectorAll('.spellSlot').forEach((el,i)=>{el.querySelector('i').textContent=chars[i]||'○';el.classList.toggle('filled',!!chars[i]);el.classList.toggle('active',i===Math.min(chars.length,document.querySelectorAll('.spellSlot').length-1))})}
 function clearSpell(){const inp=$('#spell');inp.value='';syncSpellSlots();inp.focus()}
 function toHira(s){return s.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60))}
 function checkSpell(){pendingAudio=null;const s=state.session,task=s.queue[0],w=wordById(task.id),inp=$('#spell'),v=inp.value.trim();if(!v)return;
  const ok=v===w.word||toHira(v)===toHira(w.reading);
- if(!ok){grade(w,false,false);inp.classList.add('spellWrong');setTimeout(()=>{inp.value='';syncSpellSlots();inp.classList.remove('spellWrong');inp.focus()},350);persist();return}
- s.answer={selected:v,ok:true,revealed:true};grade(w,true,false);persist();render();play(w.id,presentationKey('answer',w.id))}
-function forget(){pendingAudio=null;const s=state.session,task=s.queue[0],w=wordById(task.id);s.answer={selected:null,ok:false,forgot:true,revealed:true};grade(w,false,true);persist();render();play(w.id,presentationKey('answer',w.id))}
+ if(!ok){recordPerf(w,false,false);inp.classList.add('spellWrong');setTimeout(()=>{inp.value='';syncSpellSlots();inp.classList.remove('spellWrong');inp.focus()},350);persist();return}
+ s.answer={selected:v,ok:true,revealed:true};recordPerf(w,true,false);persist();render();play(w.id,presentationKey('answer',w.id))}
+function forget(){pendingAudio=null;const s=state.session,task=s.queue[0],w=wordById(task.id);s.answer={selected:null,ok:false,forgot:true,revealed:true};recordPerf(w,false,true);persist();render();play(w.id,presentationKey('answer',w.id))}
 function nextTask(){pendingAudio=null;const s=state.session,task=s.queue.shift(),ok=s.answer?.ok;
- if(ok)s.doneTypes[task.id]=(s.doneTypes[task.id]||0)+1;
+ if(ok){s.doneTypes[task.id]=(s.doneTypes[task.id]||0)+1;const need=s.kind==='review'?3:(/[\u3400-\u9fff]/.test(wordById(task.id).word)?4:3);if(s.doneTypes[task.id]>=need&&!(s.graded||{})[task.id]){s.graded=s.graded||{};s.graded[task.id]=1;applyGrade(wordById(task.id))}}
  else s.queue.splice(Math.min(s.queue.length,3+Math.floor(Math.random()*3)),0,task);
  s.queue=interleaveTasks(s.queue,task);s.presentation=(s.presentation||0)+1;s.answer=null;persist();render()}
 const FSRS_W=[0.212,1.2931,2.3065,8.2956,6.4133,0.8334,3.0194,0.001,1.8722,0.1666,0.796,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542];
-function grade(w,ok,forgot){const now=Date.now(),seconds=Math.max(0,(now-answeredAt)/1000);
- const c=state.cards[w.id]||{stability:0,difficulty:5,reps:0,lapses:0,learnedDay:today(),state:'new'};
- c.reps++;let gradeName;
- if(ok){gradeName=seconds<3?'easy':seconds>12?'hard':'good';c.stability=c.stability?c.stability*(1+FSRS_W[8]/10):FSRS_W[gradeName==='easy'?3:2];c.difficulty=Math.max(1,c.difficulty-(gradeName==='easy'?.4:.2))}
- else{gradeName='again';c.lapses++;c.stability=Math.max(.1,(c.stability||FSRS_W[0])*.4);c.difficulty=Math.min(10,c.difficulty+.5)}
- const interval=Math.max(1,Math.round(c.stability*Math.log(state.settings.retention)/Math.log(.9)));
- c.due=new Date(now+interval*864e5).toLocaleDateString('sv-SE');if(c.due<=today())c.due=new Date(now+864e5).toLocaleDateString('sv-SE');
- c.lastReview=now;c.interval=interval;state.cards[w.id]=c;
- state.log.push({id:w.id,ok,forgot:!!forgot,grade:gradeName,seconds:Math.round(seconds*10)/10,at:now});save()}
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function recordPerf(w,ok,forgot){const s=state.session;if(!s)return;const seconds=Math.max(0,(Date.now()-answeredAt)/1000);
+ s.perf=s.perf||{};const p=s.perf[w.id]=s.perf[w.id]||{wrong:0,forgot:0,seconds:[],attempts:0};
+ p.attempts++;if(!ok)p.wrong++;if(forgot)p.forgot++;if(ok)p.seconds.push(seconds);
+ const c=state.cards[w.id];if(!c)state.cards[w.id]={stability:0,difficulty:0,reps:0,lapses:0,learnedDay:today(),state:'new'};
+ state.log.push({id:w.id,ok,forgot:!!forgot,grade:ok?'good':'again',seconds:Math.round(seconds*10)/10,at:Date.now()});save()}
+function fsrsInterval(S){const decay=-FSRS_W[20],factor=Math.pow(.9,1/decay)-1;
+ let ivl=S/factor*(Math.pow(state.settings.retention,1/decay)-1);
+ if(ivl>=2.5){const fuzz=ivl<7?.15:ivl<20?.1:.05;ivl*=1+(Math.random()*2-1)*fuzz}
+ return clamp(Math.round(ivl),1,36500)}
+function applyGrade(w){const s=state.session,p=(s.perf||{})[w.id]||{wrong:0,forgot:0,seconds:[]};
+ const avg=p.seconds.length?p.seconds.reduce((a,b)=>a+b,0)/p.seconds.length:5;
+ const isNew=!state.cards[w.id]||!state.cards[w.id].reps;
+ let G; // 1 again 2 hard 3 good 4 easy, one grade per word per session like Anki one card
+ if(isNew)G=p.wrong||p.forgot?2:(avg<3?4:3);
+ else G=(p.wrong||p.forgot)?1:(avg>12?2:avg<3?4:3);
+ const now=Date.now(),c=state.cards[w.id]||{stability:0,difficulty:0,reps:0,lapses:0,learnedDay:today()};
+ const decay=-FSRS_W[20],factor=Math.pow(.9,1/decay)-1;
+ const D0=g=>clamp(FSRS_W[4]-Math.exp(FSRS_W[5]*(g-1))+1,1,10);
+ if(isNew){c.stability=FSRS_W[G-1];c.difficulty=D0(G);c.learnedDay=c.learnedDay||today()}
+ else{const elapsed=Math.max(0,(now-(c.lastReview||now))/864e5);
+  const R=Math.pow(1+factor*elapsed/Math.max(c.stability,.01),decay);
+  const dD=-FSRS_W[6]*(G-3);let D=c.difficulty+dD*(10-c.difficulty)/9;
+  D=clamp(FSRS_W[7]*D0(4)+(1-FSRS_W[7])*D,1,10);
+  if(elapsed<1){c.stability=c.stability*Math.exp(FSRS_W[17]*(G-3+FSRS_W[18]))*Math.pow(c.stability,-FSRS_W[19]);
+   if(G>=2)c.stability=Math.max(c.stability,FSRS_W[0])}
+  else if(G===1){c.lapses++;
+   const Sf=FSRS_W[11]*Math.pow(D,-FSRS_W[12])*(Math.pow(c.stability+1,FSRS_W[13])-1)*Math.exp(FSRS_W[14]*(1-R));
+   c.stability=Math.min(Sf,c.stability/Math.exp(FSRS_W[17]*FSRS_W[18]))}
+  else{c.stability=c.stability*(1+Math.exp(FSRS_W[8])*(11-D)*Math.pow(c.stability,-FSRS_W[9])*(Math.exp(FSRS_W[10]*(1-R))-1)*(G===2?FSRS_W[15]:1)*(G===4?FSRS_W[16]:1))}
+  c.difficulty=D;c.stability=Math.max(c.stability,.01)}
+ c.reps++;const interval=fsrsInterval(c.stability);
+ c.due=new Date(now+interval*864e5).toLocaleDateString('sv-SE');
+ c.lastReview=now;c.interval=interval;c.state=G===1?'relearning':'review';c.lastGrade=G;
+ state.cards[w.id]=c;save()}
 function finish(){const s=state.session,sec=elapsed();s.words.forEach(id=>state.done[id]=true);
  state.timings.push({id:Date.now()+'-'+Math.random(),date:today(),kind:s.kind,count:s.words.length,seconds:sec,at:Date.now()});
  state.session=null;save();
