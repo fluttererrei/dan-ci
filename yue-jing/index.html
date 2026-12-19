@@ -30,12 +30,15 @@ table.cal{width:100%;table-layout:fixed;border-collapse:collapse}
 .calhead{display:flex;align-items:center;justify-content:space-between;min-height:24px}
 .calhead b{font-size:16px}
 .calhead button{border:0;background:none;color:#c4557a;font-size:19px;line-height:1;cursor:pointer;padding:1px 8px}
-.hatch{background:repeating-linear-gradient(45deg,#e8b3c2 0 3px,#fdeef2 3px 6px);color:#2b2126;font-weight:600}
-.hatch.deep{background:repeating-linear-gradient(45deg,#a84a66 0 3px,#c06a84 3px 6px);color:#fff;font-weight:700}
+.hatch{background:repeating-linear-gradient(45deg,#e8a7ba 0 3px,#fbeef0 3px 6px);color:#3d2c33;font-weight:600}
+.hatch.deep{background:repeating-linear-gradient(45deg,#a83a5e 0 3px,#c4557a 3px 6px);color:#fff;font-weight:700}
+.tabs{display:flex;background:#fbeef0;border-radius:999px;padding:3px;margin-bottom:12px}
+.tabs button{flex:1;border:0;background:none;padding:8px 0;border-radius:999px;font-size:14px;color:#9a858e;cursor:pointer}
+.tabs button.on{background:#fff;color:#a83a5e;font-weight:600;box-shadow:0 1px 4px rgba(61,44,51,.08)}
 .predcard{padding:18px}
 .predcard .big{font-size:17px;font-weight:600}
-#predCal table.cal{margin-top:14px;border-top:1px solid #f3e0e5}
-#predCal .cal th{font-size:13px;color:#9a858e;padding:10px 0;border-bottom:1px solid #f3e0e5}
+#predCal table.cal{margin-top:14px;border-top:1px solid #f3e2e6}
+#predCal .cal th{font-size:13px;color:#9a858e;padding:10px 0;border-bottom:1px solid #f3e2e6}
 #predCal .cal td{height:47px;padding:0;font-size:16px;vertical-align:middle}
 #predCal .cal tr.monrow td{height:24px;padding:8px 0 0;text-align:left;vertical-align:bottom}
 #predCal .cal tr.monrow .mon{margin-left:9px}
@@ -71,21 +74,28 @@ input[type=text],input[type=password]{width:100%;padding:9px 11px;border:1px sol
 <div class="wrap" id="app" style="display:none">
  <div class="top"><span style="width:32px"></span><h1>经期追踪</h1>
  <button class="iconbtn" id="addBtn" aria-label="选择月经日"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3d2c33" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></button></div>
+ <div class="tabs"><button class="on" data-tab="cal">日历</button><button data-tab="stats">统计</button><button data-tab="io">导入导出</button></div>
+ <div id="tab-cal">
  <div class="card"><div class="calhead"><button id="prevM">‹</button><b id="calTitle"></b><button id="nextM">›</button></div>
  <div id="mainCal"></div>
  <div class="legend"><span><i style="background:#c4557a"></i>经期</span><span><i style="background:repeating-linear-gradient(45deg,#e8a7ba 0 2px,#fbeef0 2px 4px)"></i>预测</span><span><i style="background:#7a9e7e"></i>排卵日</span></div></div>
  <div class="card predcard"><div class="big" id="predBig"></div>
 <div id="predCal"></div></div>
  <div class="card"><div class="calhead"><div class="label" style="margin:0">经期历史</div><button id="histAll" aria-label="全部历史">›</button></div><div id="hist"></div></div>
+ </div>
+ <div id="tab-stats" style="display:none">
  <div class="card"><div class="label">统计</div><div class="stats" id="stats"></div>
  <div class="sub" id="backtest"></div></div>
- <div class="card"><div class="label">数据</div>
+ </div>
+ <div id="tab-io" style="display:none">
+ <div class="card"><div class="label">导入导出</div>
  <div class="sub" id="syncState"></div>
  <input type="password" id="gistToken" placeholder="Gist token（可选，填了自动同步）">
  <button class="act" id="saveToken">保存并同步</button>
  <button class="act" id="exportBtn">导出备份</button>
  <button class="act" id="importBtn">导入备份</button>
  <input type="file" id="importFile" accept=".json" style="display:none">
+ </div>
  </div>
 </div>
 <div class="lock" id="lock">这个页面需要带钥匙的链接打开。<br>请用 Muse 发给你的完整链接。</div>
@@ -279,4 +289,5 @@ $("saveToken").onclick=async()=>{
 (async()=>{
  if(await decrypt()){$("lock").style.display="none";$("app").style.display="block";render();gistPull()}
 })();
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));["cal","stats","io"].forEach(t=>$("tab-"+t).style.display=t===b.dataset.tab?"":"none")});
 </script></body></html>
