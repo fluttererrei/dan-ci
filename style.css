@@ -123,16 +123,17 @@ input{font-family:inherit}
 
 /* 首页 */
 .homeScreen{overflow-y:auto;justify-content:space-between;gap:24px;padding:calc(12px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
-.homeTop{display:flex;align-items:center;gap:8px;height:40px;flex:none}
+.homeTop{display:flex;align-items:center;gap:8px;height:40px;flex:none;position:relative;z-index:20}
+.bookWrap{position:relative}
 .homeLinks{margin-left:auto;display:flex;align-items:center;gap:4px}
 .list-switch{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--surface);
   box-shadow:var(--shadow-card),inset 0 0 0 1px var(--border);border-radius:999px;
   padding:7px 14px;font-size:14px;font-weight:600;color:var(--ink)}
 .list-switch svg{display:block}
-.bookMenu{margin-top:8px}
+.bookMenu{position:absolute;top:calc(100% + 8px);left:0;width:240px;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 14px 36px rgb(34 56 79 / .16);padding:6px 14px;z-index:30}
 .list-option{display:flex;width:100%;align-items:center;justify-content:space-between;border:0;
   background:none;padding:13px 2px;font-size:15px;color:var(--ink);text-align:left;
-  border-bottom:1px solid #e6edf4}
+  }
 .list-option.selected{font-weight:600}
 .bookCheck{margin-left:8px;font-size:13px;color:var(--violet)}
 .bookMeta{font-size:12.5px;color:var(--ink-dim)}
