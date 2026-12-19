@@ -1,6 +1,6 @@
 const CONFIG={variant:'white',storage:'dan-ci-2-v1',dataUrl:'../data.json',audioPrefix:'../',backupName:'dan-ci-2-backup.json',gistTokenKey:'gist-token-2',gistIdKey:'gist-id-2',gistDescription:'dan-ci-2 backup'};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-let DATA=null,W=[],state=loadState(),selected=null,view='home',started=0,answeredAt=0,statsRange=30,showBook=false,clearStep=0,showSettings=false,audioBlobs=new Map(),audioLoading=new Map(),audioSeq=0,pendingAudio=null,playedAudioKeys=new Set(),audioRetryArmed=false,audioUnlocked=false;
+let DATA=null,W=[],state=loadState(),selected=null,view='home',started=0,answeredAt=0,statsRange=30,showBook=false,clearStep=0,showSettings=false,studySettings=false,audioBlobs=new Map(),audioLoading=new Map(),audioSeq=0,pendingAudio=null,playedAudioKeys=new Set(),audioRetryArmed=false,audioUnlocked=false;
 function defaults(){return{cards:{},done:{},settings:{newCap:30,reviewCap:120,retention:.9},timings:[],session:null,log:[],lastBackup:'',lastSync:''}}
 function loadState(){try{const s=JSON.parse(localStorage.getItem(CONFIG.storage)||'{}'),d=defaults();return{...d,...s,settings:{...d.settings,...(s.settings||{})}}}catch{return defaults()}}
 function save(){localStorage.setItem(CONFIG.storage,JSON.stringify(state));scheduleSync()}
@@ -16,7 +16,7 @@ function newToday(){const t=today();return W.filter(w=>state.cards[w.id]?.learne
 function newPool(scope=selected){return W.filter(w=>(!scope||w.subgroup===scope)&&!state.done[w.id]&&!state.cards[w.id])}
 function backlogPaused(){return dueWords().length>state.settings.reviewCap}
 fetch(CONFIG.dataUrl).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{DATA=d;W=d.words;render()}).catch(()=>{$('#app').innerHTML='<div class="empty">加载失败</div>'});
-function render(){clearStep=0;if(view==='home')home();else if(view==='browse')browse();else if(view==='stats')stats();else if(view==='settings')settings();else if(view==='study')study()}
+function render(){clearStep=0;if(view==='home')home();else if(view==='browse')browse();else if(view==='stats')stats();else if(view==='settings')settings();else if(view==='study')study();if(studySettings)mountStudySettings()}
 function topHome(){return `<div class="top"><div class="bookWrap"><button class="pill" onclick="showBook=!showBook;render()">N3 <span>⌄</span></button>${showBook?`<div class="bookMenu"><button class="bookRow" onclick="showBook=false;render()"><b>N3</b><span>${CONFIG.variant==='moji'?'✓ 已背完':'共'} ${doneCount()} / ${W.length}${CONFIG.variant==='white'?' · 当前':''}</span></button></div>`:''}</div><div class="links"><button onclick="view='stats';render()">统计</button><button onclick="view='browse';render()">浏览</button></div></div>`}
 function home(){const d=doneCount(),pool=W.filter(w=>(!selected||w.subgroup===selected)&&!state.done[w.id]),reviewCount=Math.min(dueWords().length,state.settings.reviewCap);
  const progress=CONFIG.variant==='moji'
@@ -55,7 +55,7 @@ function startNew(){if(state.session)return state.session.kind==='new'?resume():
 function startReview(){if(state.session)return state.session.kind==='review'?resume():undefined;const words=dueWords().slice(0,state.settings.reviewCap);if(!words.length)return;
  state.session={kind:'review',label:'复习',scope:null,words:words.map(w=>w.id),preview:[],queue:makeTasks(words,'review'),doneTypes:{},elapsed:0,answer:null};save();resume()}
 function resume(){started=Date.now();view='study';repairQueue();preload();render()}
-function elapsed(){return(state.session?.elapsed||0)+Math.floor((Date.now()-started)/1000)}
+function elapsed(){return studySettings?(state.session?.elapsed||0):(state.session?.elapsed||0)+Math.floor((Date.now()-started)/1000)}
 function persist(){if(state.session){state.session.elapsed=elapsed();started=Date.now();save()}}
 function exitStudy(){stopAudio();persist();view='home';render()}
 setInterval(()=>{const el=$('#timer');if(el&&view==='study')el.textContent=fmt(elapsed())},1000);
@@ -83,7 +83,7 @@ function detailModules(w,showMeaning=true){const ex=w.examples||[],col=w.colloca
  </div>`}
 function detailHTML(w,tag=''){return `<div class="whiteDetail detailExact">${tag?`<div class="answerTag">${tag}</div>`:''}<div class="detailWord"><span class="detailWordInner">${esc(w.word)}<span class="pitch">${esc(w.pitch)}</span></span></div><div class="reading">${esc(w.reading)}</div><div class="speakerCircle">${speaker(w)}</div>${dotsHTML(w)}<div class="detailMeaningRow"><span class="detailPosChip">${esc(w.pos)}</span><span class="detailMeaning">${esc(w.meaning)}</span></div><div class="detailDivider"></div>${detailModules(w,false)}</div>`}
 function studyTop(label='',tag=''){const s=state.session,done=s?s.words.filter(id=>{const need=s.kind==='review'?3:(/[\u3400-\u9fff]/.test(wordById(id).word)?4:3);return(s.doneTypes[id]||0)>=need}).length:0;
- return `<div class="studyTop exactTop"><div class="studyType">${esc(label)}</div><div class="batchProgress">${done} / ${s?s.words.length:0}</div><div class="studyRight"><span class="timer" id="timer">${fmt(elapsed())}</span>${tag||'<button class="exitBtn" onclick="exitStudy()">退出</button>'}</div></div>`}
+ return `<div class="studyTop exactTop"><div class="studyType">${esc(label)}</div><div class="batchProgress">${done} / ${s?s.words.length:0}</div><div class="studyRight"><span class="timer" id="timer">${fmt(elapsed())}</span>${tag||'<button class="exitBtn" onclick="exitStudy()">退出</button>'}<button class="exitBtn menuBtn" aria-label="设置" onclick="openStudySettings()">⋮</button></div></div>`}
 function dotsHTML(w){const s=state.session,total=!s?4:s.kind==='review'?3:(/[\u3400-\u9fff]/.test(w.word)?4:3),done=Math.min(total,s?(s.doneTypes[w.id]||0):0);
  return `<div class="dots">${Array.from({length:total},(_,i)=>`<span class="${i<done?'on':''}"></span>`).join('')}</div>`}
 function study(){const s=state.session;if(!s){view='home';return render()}
@@ -169,10 +169,14 @@ function stats(){const now=Date.now(),from=now-statsRange*864e5,logs=state.log.f
  <h3>回答分布</h3><div class="miniGrid">${grades.map(x=>`<div><span>${{again:'忘记',hard:'困难',good:'良好',easy:'简单'}[x.g]}</span><b>${x.count}</b></div>`).join('')}</div>
  <h3>每组计时</h3>${Object.keys(byDate).sort().reverse().map(d=>{const rows=byDate[d];return `<div class="timingDay"><b>${d}</b><span>共 ${fmt(rows.reduce((a,t)=>a+t.seconds,0))}</span></div>${rows.map((t,i)=>`<div class="timingRow"><span>第${i+1}组</span><span>${t.kind==='new'?'新学':'复习'}</span><span>${t.count}词</span><b>${fmt(t.seconds)}</b><span>每词 ${Math.round(t.seconds/t.count)}秒</span></div>`).join('')}`}).join('')||'<p class="muted">暂无</p>'}
  </section>`}
-function settingsPanel(){return `<div class="inlineSettings">
- <div class="setRow"><span>每日新词</span><input type="number" min="1" value="${state.settings.newCap}" onchange="state.settings.newCap=Math.max(1,+this.value||30);save();render()"></div>
- <div class="setRow"><span>每日复习上限</span><input type="number" min="1" value="${state.settings.reviewCap}" onchange="state.settings.reviewCap=Math.max(1,+this.value||120);save();render()"></div>
- <div class="setRow"><span>目标记忆率</span><input type="number" step="0.01" min="0.7" max="0.97" value="${state.settings.retention}" onchange="state.settings.retention=Math.min(.97,Math.max(.7,+this.value||.9));save();render()"></div>
+function openStudySettings(){if(view==='study')persist();stopAudio();studySettings=true;mountStudySettings()}
+function closeStudySettings(){studySettings=false;started=Date.now();const o=$('#studySettingsOverlay');if(o)o.remove();const t=$('#timer');if(t)t.textContent=fmt(elapsed())}
+function mountStudySettings(){const old=$('#studySettingsOverlay');if(old)old.remove();const d=document.createElement('div');d.id='studySettingsOverlay';d.innerHTML=settingsOverlayHTML();document.body.appendChild(d)}
+function settingsOverlayHTML(){return `<div class="settingsMask" onclick="if(event.target===this)closeStudySettings()"><section class="settingsSheet" role="dialog" aria-modal="true" aria-label="设置"><div class="settingsSheetHead"><button class="settingsBack" aria-label="返回继续背词" onclick="closeStudySettings()">‹ 返回</button><h2>设置</h2><span></span></div>${settingsPanel(true)}</section></div>`}
+function settingsPanel(inStudy=false){return `<div class="inlineSettings">
+ <div class="setRow"><span>每日新词</span><input type="number" min="1" value="${state.settings.newCap}" onchange="state.settings.newCap=Math.max(1,+this.value||30);save();if(!studySettings)render()"></div>
+ <div class="setRow"><span>每日复习上限</span><input type="number" min="1" value="${state.settings.reviewCap}" onchange="state.settings.reviewCap=Math.max(1,+this.value||120);save();if(!studySettings)render()"></div>
+ <div class="setRow"><span>目标记忆率</span><input type="number" step="0.01" min="0.7" max="0.97" value="${state.settings.retention}" onchange="state.settings.retention=Math.min(.97,Math.max(.7,+this.value||.9));save();if(!studySettings)render()"></div>
  <div class="setRow"><span>备份</span><span class="buttonPair"><button onclick="exportBackup()">导出备份</button><button onclick="document.querySelector('#file').click()">导入备份</button></span></div>
  <p class="muted small">上次备份：${state.lastBackup||'未备份'}</p>
  <h3>自动备份</h3><p class="muted small">同步到私有 Gist。Token 仅存本机。</p>
@@ -180,9 +184,9 @@ function settingsPanel(){return `<div class="inlineSettings">
  <p class="muted small" id="syncState">${state.lastSync?'上次同步：'+state.lastSync:''}</p>
  <div class="dangerZone"><button class="clearData" onclick="openClear()">清除全部数据</button></div><div id="modal"></div></div>`}
 function settings(){$('#app').innerHTML=`<section class="screen listScreen"><div class="pageTop"><button onclick="view='home';render()">‹ 返回</button><h2>设置</h2><span></span></div>
- <div class="setRow"><span>每日新词</span><input type="number" min="1" value="${state.settings.newCap}" onchange="state.settings.newCap=Math.max(1,+this.value||30);save();render()"></div>
- <div class="setRow"><span>每日复习上限</span><input type="number" min="1" value="${state.settings.reviewCap}" onchange="state.settings.reviewCap=Math.max(1,+this.value||120);save();render()"></div>
- <div class="setRow"><span>目标记忆率</span><input type="number" step="0.01" min="0.7" max="0.97" value="${state.settings.retention}" onchange="state.settings.retention=Math.min(.97,Math.max(.7,+this.value||.9));save();render()"></div>
+ <div class="setRow"><span>每日新词</span><input type="number" min="1" value="${state.settings.newCap}" onchange="state.settings.newCap=Math.max(1,+this.value||30);save();if(!studySettings)render()"></div>
+ <div class="setRow"><span>每日复习上限</span><input type="number" min="1" value="${state.settings.reviewCap}" onchange="state.settings.reviewCap=Math.max(1,+this.value||120);save();if(!studySettings)render()"></div>
+ <div class="setRow"><span>目标记忆率</span><input type="number" step="0.01" min="0.7" max="0.97" value="${state.settings.retention}" onchange="state.settings.retention=Math.min(.97,Math.max(.7,+this.value||.9));save();if(!studySettings)render()"></div>
  <div class="setRow"><span>备份</span><span class="buttonPair"><button onclick="exportBackup()">导出备份</button><button onclick="document.querySelector('#file').click()">导入备份</button></span></div>
  <p class="muted small">上次备份：${state.lastBackup||'未备份'}</p>
  <h3>自动备份</h3><p class="muted small">同步到私有 Gist。Token 仅存本机。</p>
@@ -196,7 +200,7 @@ function drawClear(){const m=$('#modal');if(!m)return;
  if(clearStep>=1){m.innerHTML=`<div class="modalMask" onclick="if(event.target===this)closeClear()"><div class="modal" role="dialog" aria-modal="true"><h3>清除全部数据？</h3><p>无法恢复。</p><div class="modalActions"><button onclick="closeClear()">取消</button><button class="dangerBtn" onclick="doClear()">清除</button></div></div></div>`}}
 function doClear(){const token=localStorage.getItem(CONFIG.gistTokenKey);localStorage.removeItem(CONFIG.storage);localStorage.removeItem(CONFIG.gistIdKey);
  if(token)localStorage.setItem(CONFIG.gistTokenKey,token);
- state=defaults();selected=null;view='home';clearStep=0;showSettings=false;save();render();alert('已清除')}
+ state=defaults();selected=null;view='home';clearStep=0;showSettings=false;studySettings=false;save();render();alert('已清除')}
 function exportBackup(){state.lastBackup=new Date().toLocaleString();save();const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=CONFIG.backupName;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  if(view==='settings'&&clearStep===0)render()}
