@@ -279,3 +279,8 @@ input{font-family:inherit}
 .settingsSheetHead{display:grid;grid-template-columns:76px 1fr 76px;align-items:center;min-height:42px}
 .settingsSheetHead h2{text-align:center;font-size:19px;margin:0}
 .settingsBack{text-align:left;background:none;border:0;color:inherit;font-size:16px;padding:8px 0}
+
+/* 隐藏滚动条：统计页右边滑条遮挡数字（2026-12-19） */
+html,body,.homeScreen,.studyScreen,.browseList,.statsScroll,.settingsSheet{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar,.homeScreen::-webkit-scrollbar,.studyScreen::-webkit-scrollbar,.browseList::-webkit-scrollbar,.statsScroll::-webkit-scrollbar,.settingsSheet::-webkit-scrollbar{display:none;width:0;height:0}
+.statsScroll{padding-right:2px}
