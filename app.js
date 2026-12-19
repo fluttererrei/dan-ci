@@ -5,7 +5,7 @@ function defaults(){return{cards:{},done:{},settings:{newCap:30,reviewCap:300,re
 function normCaps(st){st.newCap=Math.max(1,+st.newCap||30);st.reviewCap=Math.max(st.newCap*10,+st.reviewCap||300);return st}
 function loadState(){try{const s=JSON.parse(localStorage.getItem(CONFIG.storage)||'{}'),d=defaults();return{...d,...s,settings:normCaps({...d.settings,...(s.settings||{})})}}catch{return defaults()}}
 function save(){localStorage.setItem(CONFIG.storage,JSON.stringify(state));scheduleSync()}
-const today=()=>new Date().toLocaleDateString('sv-SE');
+const dayStr=t=>new Date(t-4*36e5).toLocaleDateString('sv-SE');const today=()=>dayStr(Date.now());
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const subgroups=()=>Object.keys(DATA.subgroups);
 const wordById=id=>W.find(w=>w.id===id);
@@ -171,7 +171,7 @@ function applyGrade(w){const s=state.session,p=(s.perf||{})[w.id]||{wrong:0,forg
   else{c.stability=c.stability*(1+Math.exp(FSRS_W[8])*(11-D)*Math.pow(c.stability,-FSRS_W[9])*(Math.exp(FSRS_W[10]*(1-R))-1)*(G===2?FSRS_W[15]:1)*(G===4?FSRS_W[16]:1))}
   c.difficulty=D;c.stability=Math.max(c.stability,.01)}
  c.reps++;const interval=fsrsInterval(c.stability);
- c.due=new Date(now+interval*864e5).toLocaleDateString('sv-SE');
+ c.due=dayStr(now+interval*864e5);
  c.lastReview=now;c.interval=interval;c.state=G===1?'relearning':'review';c.lastGrade=G;
  state.cards[w.id]=c;save()}
 function finish(){const s=state.session,sec=elapsed(),kind=s.kind,count=s.words.length;s.words.forEach(id=>state.done[id]=true);
@@ -186,7 +186,7 @@ function showWord(id){const w=wordById(id);$('#app').innerHTML=`<section class="
 function stats(){const now=Date.now(),from=now-statsRange*864e5,logs=state.log.filter(x=>x.at>=from),timings=state.timings.filter(x=>x.at>=from);
  const ok=logs.filter(x=>x.ok).length,retention=logs.length?Math.round(ok/logs.length*100):0;
  const byDate={};state.timings.forEach(t=>{(byDate[t.date]??=[]).push(t)});
- const forecast=Array.from({length:7},(_,i)=>{const d=new Date(now+i*864e5).toLocaleDateString('sv-SE');return{label:i===0?'今天':d.slice(5),count:W.filter(w=>state.cards[w.id]?.due===d).length}});
+ const forecast=Array.from({length:7},(_,i)=>{const d=dayStr(now+i*864e5);return{label:i===0?'今天':d.slice(5),count:W.filter(w=>state.cards[w.id]?.due===d).length}});
  const maxF=Math.max(1,...forecast.map(x=>x.count));
  const grades=['again','hard','good','easy'].map(g=>({g,count:logs.filter(x=>x.grade===g).length}));
  const intervals=[1,3,7,14,30,90].map((n,i,a)=>({label:i===0?'1天':n+'天',count:Object.values(state.cards).filter(c=>(c.interval||0)<=n&&(i===0||(c.interval||0)>a[i-1])).length}));
