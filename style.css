@@ -11,8 +11,8 @@
   --wrong-bg:#fbe3e6;--wrong-ring:#d6455b;--wrong-text:#a83246;--wrong-solid:#c93a52;
   --shadow-card:0 1px 2px rgb(34 56 79/.05),0 4px 14px rgb(34 56 79/.05);
 }
-html{height:100%;background:var(--paper)}
-html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);overscroll-behavior:none;
+html{height:100%;background:linear-gradient(180deg,#e3edf6 0%,#eef2f8 150px,var(--paper) 300px)}
+html,body{margin:0;padding:0;background:transparent;color:var(--ink);overscroll-behavior:none;
   font-family:"Hiragino Sans",-apple-system,"PingFang SC","Noto Sans CJK JP","Noto Sans CJK SC",sans-serif}
 html,body{height:100%;overflow:hidden}body{height:100vh;height:100dvh}
 /* 背景固定铺满整屏含安全区，底部不露底色 */
