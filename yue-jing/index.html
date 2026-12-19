@@ -32,12 +32,15 @@ table.cal{width:100%;table-layout:fixed;border-collapse:collapse}
 .calhead button{border:0;background:none;color:#c4557a;font-size:19px;line-height:1;cursor:pointer;padding:1px 8px}
 .hatch{background:repeating-linear-gradient(45deg,#e8b3c2 0 3px,#fdeef2 3px 6px);color:#2b2126;font-weight:600}
 .hatch.deep{background:repeating-linear-gradient(45deg,#a84a66 0 3px,#c06a84 3px 6px);color:#fff;font-weight:700}
-.predcard{padding:16px}
-#predCal table.cal{margin-top:12px;border-top:1px solid #f3e0e5}
-#predCal .cal th{font-size:13px;color:#9a858e;padding:8px 0;border-bottom:1px solid #f3e0e5}
-#predCal .cal td{position:relative;height:45px;padding:11px 0 0;font-size:15px;vertical-align:top}
-#predCal .mon{position:absolute;top:1px;left:6px;font-size:11px;font-weight:400;color:#9a858e;line-height:1;white-space:nowrap}
-#predCal .dot{width:33px;height:33px;font-size:15px}
+.predcard{padding:18px}
+.predcard .big{font-size:17px;font-weight:600}
+#predCal table.cal{margin-top:14px;border-top:1px solid #f3e0e5}
+#predCal .cal th{font-size:13px;color:#9a858e;padding:10px 0;border-bottom:1px solid #f3e0e5}
+#predCal .cal td{height:47px;padding:0;font-size:16px;vertical-align:middle}
+#predCal .cal tr.monrow td{height:24px;padding:8px 0 0;text-align:left;vertical-align:bottom}
+#predCal .cal tr.monrow .mon{margin-left:9px}
+#predCal .mon{font-size:12px;font-weight:400;color:#9a858e;line-height:1;white-space:nowrap}
+#predCal .dot{width:32px;height:32px;font-size:16px}
 .ov::after{content:"";position:absolute;left:50%;bottom:1px;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#7a9e7e}
 .hist{border-bottom:1px solid #f3e2e6;padding:12px 0}
 .hist:last-child{border:0;padding-bottom:2px}
@@ -144,12 +147,14 @@ function calHTML(center,probs,max,ov){
  const start=addD(center,-16);start.setDate(start.getDate()-start.getDay());
  let h='<table class="cal"><tr>'+["周日","周一","周二","周三","周四","周五","周六"].map(w=>`<th>${w}</th>`).join("")+"</tr>";
  let lastMon=-1;
- for(let r=0;r<4;r++){h+="<tr>";
+ for(let r=0;r<4;r++){
+  for(let i=0;i<7;i++){const d=addD(start,r*7+i);
+   if(d.getMonth()!==lastMon){h+='<tr class="monrow">'+Array.from({length:7},(_,j)=>j===i?`<td><span class="mon">${d.getMonth()+1}月</span></td>`:"<td></td>").join("")+"</tr>";lastMon=d.getMonth()}}
+  h+="<tr>";
   for(let i=0;i<7;i++){const d=addD(start,r*7+i),s=fmt(d),p=(probs[s]||0)/max;
    const cls=p>.85?"dot hatch deep":p>.28?"dot hatch":"dot";
    const ovCls=s===fmt(ov)?" ov":"";
-   const mon=d.getMonth()!==lastMon?`<span class="mon">${d.getMonth()+1}月</span>`:"";lastMon=d.getMonth();
-   h+=`<td>${mon}<div class="${cls}${ovCls}">${d.getDate()}</div></td>`}
+   h+=`<td><div class="${cls}${ovCls}">${d.getDate()}</div></td>`}
   h+="</tr>"}
  return h+"</table>";
 }
