@@ -298,9 +298,11 @@ html,body{height:100dvh;overflow:hidden;background:linear-gradient(180deg,#e3edf
 
 /* 底部白块修复 2026-12-19：100dvh 在主屏幕打开时不含底部安全区，
    用 100lvh 整屏高 + 固定渐变层铺满到底，overflow hidden 保证不滑动。 */
-html{height:100lvh;background:#f7f9fc}body{height:100lvh;background:transparent}
-body::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;
+/* 位置恢复 2026-12-19：布局高回 100dvh（20:22 位置），只有背景层铺 100lvh 到底，
+   底部纸色连上不白；space-between 不再被多出的安全区高度撑开下移。 */
+html{height:100dvh;background:#f7f9fc}body{height:100dvh;background:transparent}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:100lvh;z-index:-1;
   background:linear-gradient(180deg,#e3edf6 0%,#eef2f8 150px,#f7f9fc 300px,#f7f9fc 100%)}
-#app{height:100lvh}
-.screen{height:100lvh}
-.settingsSheet{min-height:100lvh}
+#app{height:100dvh}
+.screen{height:100dvh}
+.settingsSheet{min-height:100dvh}
