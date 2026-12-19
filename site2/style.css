@@ -8,7 +8,7 @@ input{font:inherit}
 .top{display:flex;justify-content:space-between;align-items:center;min-height:38px;position:relative;z-index:5}
 .bookWrap{position:relative}.pill{height:38px;padding:0 16px;border-radius:999px;font-size:17px;display:flex;align-items:center;gap:7px}
 .links{display:flex;gap:34px}.links button{font-size:17px;color:#999}
-.bookMenu{position:absolute;top:44px;left:0;width:230px;background:#fff;border:1px solid #e8e4da;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px}
+.bookMenu{z-index:30;position:absolute;top:44px;left:0;width:230px;background:#fff;border:1px solid #e8e4da;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px}
 .bookRow{width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:10px;text-align:left}.bookRow span{color:#999;font-size:13px}
 .homeMiddle{flex:none;display:flex;flex-direction:column;justify-content:flex-start;padding:10px 0 8px}
 .bar{height:5px;background:#eee;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#bbb;border-radius:99px}
