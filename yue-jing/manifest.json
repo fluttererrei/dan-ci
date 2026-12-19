@@ -1,6 +1,6 @@
 {
-  "name": "月经记录",
-  "short_name": "月经记录",
+  "name": "潮汐",
+  "short_name": "潮汐",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#fdf6f3",
