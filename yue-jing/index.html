@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>月经记录</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#f2f2f7;color:#000;font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif}
+.wrap{max-width:520px;margin:0 auto;padding:12px 16px 48px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 4px}
+.top h1{font-size:17px;font-weight:600;margin:0}
+.iconbtn{width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:19px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+h2.sec{font-size:22px;font-weight:700;margin:22px 2px 10px}
+.card{background:#fff;border-radius:20px;padding:18px;margin-bottom:14px}
+.label{color:#6c5ce7;font-size:15px;font-weight:600;margin-bottom:8px}
+.big{font-size:21px;font-weight:700;line-height:1.35}
+.sub{color:#8e8e93;font-size:14px;margin-top:6px}
+table.cal{width:100%;border-collapse:collapse;margin-top:14px}
+.cal th{color:#8e8e93;font-weight:400;font-size:13px;padding:6px 0;border-bottom:1px solid #e5e5ea}
+.cal td{text-align:center;padding:5px 0;font-size:16px}
+.mon{color:#8e8e93;font-size:13px;text-align:left!important;padding-top:10px!important}
+.dot{width:38px;height:38px;line-height:38px;border-radius:50%;margin:0 auto;position:relative}
+.hatch{background:repeating-linear-gradient(45deg,#ffd9d4 0 4px,#fff0ee 4px 8px);color:#1c1c1e;font-weight:600}
+.hatch.deep{background:repeating-linear-gradient(45deg,#ff6b5e 0 4px,#ff8a7d 4px 8px);color:#fff;font-weight:700}
+.ov::after{content:"";position:absolute;left:50%;bottom:2px;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:#7a8b3d}
+.hist{border-bottom:1px solid #e5e5ea;padding:14px 0}
+.hist:last-child{border:0}
+.hist .t{font-size:17px}.hist .t b{font-weight:700}
+.hist .d{color:#8e8e93;font-size:14px;margin:3px 0 8px}
+.pills{display:flex;gap:3px;flex-wrap:wrap}
+.pill{width:13px;height:22px;border-radius:7px;background:#f0f0f5;position:relative}
+.pill i{position:absolute;top:3px;left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:#ff5a4e}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat .n{font-size:24px;font-weight:700}.stat .l{color:#8e8e93;font-size:13px;margin-top:2px}
+button.act{width:100%;padding:14px;border:0;border-radius:14px;background:#f2f2f7;font-size:16px;margin-top:10px;cursor:pointer}
+input[type=text],input[type=password]{width:100%;padding:12px;border:1px solid #e5e5ea;border-radius:12px;font-size:15px;margin-top:8px}
+.sheet{position:fixed;inset:0;background:#fff;z-index:10;overflow:auto;display:none}
+.sheet.open{display:block}
+.sheet .bar{position:sticky;top:0;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #e5e5ea}
+.sheet .bar b{font-size:17px}
+.sheet .bar button{width:38px;height:38px;border-radius:50%;border:0;background:#f2f2f7;font-size:17px;cursor:pointer}
+.selwrap{max-width:520px;margin:0 auto;padding:8px 16px 60px}
+.sel td button{width:42px;height:42px;border-radius:50%;border:0;background:none;font-size:16px;cursor:pointer}
+.sel td button.on{background:#ff3b30;color:#fff;font-weight:700}
+.sel td button:disabled{color:#c7c7cc}
+.lock{padding:60px 24px;text-align:center;color:#8e8e93;line-height:1.7}
+</style></head><body>
+<div class="wrap" id="app" style="display:none">
+ <div class="top"><span style="width:40px"></span><h1>经期追踪</h1>
+ <button class="iconbtn" id="addBtn" aria-label="选择月经日">🗓</button></div>
+ <h2 class="sec">提要</h2>
+ <div class="card"><div class="label">✿ 月经预测</div><div class="big" id="predBig"></div>
+ <div id="predCal"></div><div class="sub" id="predSub"></div></div>
+ <h2 class="sec">你的周期</h2>
+ <div class="card"><div class="label">经期历史</div><div id="hist"></div></div>
+ <div class="card"><div class="label">统计</div><div class="stats" id="stats"></div>
+ <div class="sub" id="backtest"></div></div>
+ <div class="card"><div class="label">数据</div>
+ <div class="sub" id="syncState"></div>
+ <input type="password" id="gistToken" placeholder="GitHub Gist token（可选，填了自动同步）">
+ <button class="act" id="saveToken">保存并同步</button>
+ <button class="act" id="exportBtn">导出备份</button>
+ <button class="act" id="importBtn">导入备份</button>
+ <input type="file" id="importFile" accept=".json" style="display:none">
+ </div>
+</div>
+<div class="lock" id="lock">这个页面需要带钥匙的链接打开。<br>请用 Muse 发给你的完整链接。</div>
+<div class="sheet" id="sheet"><div class="bar">
+ <button id="cancelBtn">✕</button><b>选择月经日</b><button id="okBtn">✓</button></div>
+ <div class="selwrap" id="selWrap"></div></div>
+<script>
+const ENC="PJcU_kFNrks86gNRpAissB9XumZi_eCmKUIyZd9ZgVRMXrdw0Kd03mjQguKXcETIDYi2QFKO81Oh0JJgXwLF3yvk8Urx9n_vogMeJs29piJdOs5OnQQwdm14REgU1eKpFHKYytq1jp-sPaPkTSuTcFka7AHqMQ5p_B_5_h6U_UUesf-AyROrle-6jZ80f8n0ksrPtpZQugPt5fWrtW0VX-b5YJ8UFXCGi_BV290CwY7k9dTWBHSax7TmVLFFR-CuhMekKa84_2XLaBoGI0XzHkeiTB0-KxjyzSiGhNBtzjSCshHQZgdjX7Mn3BRpCOHQxfUMKSLAQpDSktX7p2Dhizbu7YIYkjCmeBMfPr8SfTWssmRdPxZnrtGyIu6GORx4do3wvDXz4oxccRc9EK9_dhwjfXg8Epzo9wnIlYetbdUSbpNBEE9aNjwErbPO1PJLd5uB8amzwRJ08QAOKeagjLq-WxYqM9CPLVpItPz9xlKri2-35lLNFPynkJkv-cc2zkPSuQQL5C5xo6mFM8OXiAjPfdDPlHr2vAGiBb4qIGUPCC2u3u0n_ihF9na3R16IbBnI3D-1vYzoSnPyfmEUSmMHlUhxFny_h9t8-FB1cAbNKRuJoQQJao9KFCFvInD9PeqnK-OgcdPH8IFBYttBIFK1020Zi8SolR527FvH4jkhTfleP-gqiTpDnQ-ExxC2FaT5HOMPTAM-eExApD_eqq5sEqI3oXCiH7C7vwnPlg-EfrmJEFHJPQJKuUIiTtFRVMYjLz4NKWqbxYMtkLY0wh-SQ1IOCf5BBvYwgqZNAYfqULLs1H8TtQQD27fjok_HYPYJ8yQTy9wTP9G1sJeEboHTKXB8T_3q4X6yCh6KykYJYIfgWwh_k9JAoN2T87k7r0ILPypBYv-UP7mGgmVUVDxtq2MaiTG5gfMQp_P8H9sqFv3JGQqVAzTjlMU8GMjvZQNW4rM2r8un91YWafmQH08DYB7wcz-Jhm8bKnldMs8i92fNtfbCbIXldChMJRWWomHZP3fpBLbrWPAk_RSiqWwEYywF6sImYjgEdNIdRELFfZnUQ1EBUbqk8_UNbhmqzc6IMmO5_DVnOygJtPVxfxvRyEJgYOxsYEu6ld9eQfQiaBm8yWhMexfBYm5mAu5iMG5uYrhzPxnHc0JBNWCcl15cEDoICOX1PNTYjvceffucrc2_kA__0eOj_CyweGR3JPupFQJnLRp96xzkEC2Gaaw0hbV-Bot-kQPgSO_aIQ8Rg7CwUexjjsjkPfo7IXCynTQh-I4t5QxmH5yCDdRuvVNuzSJSFcS79iiWmJZ4IQl7AMxVSo69u3dwQ64FbdK5yKW6pAtUdd81GyIFWZACEQFH5WiImai8coMMXCE66YIx7MAGlwLJk0WTRYid3cROJ0e8MtIeTHcClO3E8z4Vd5ibr1tuCj8mskFGnft2wPHOmJOa5lKpn3nw7ZckGJQA38S0lydKUN5hhpy4mO-ofkVrrgYfqfdjF20SMoYUDQurfhPUU352K_f-Ib5SfyygYYXRaKwUSt5SEHPxlP_rWRcr4wH9XxA9BBgOsI2e-oRyHBKH3xiOsoKK1KxWAUoioubzF8t8sD4kcIHw1yUDpwxD70E9B-fheI68wb8Rk1QXzQPATMwaXuLrorMxNwvyKZ2wlr4lC7pGaB6K9YBAnRpi5BWgEZ69jsDihG3DgVPz-Gg4qqFzANp9D_oZCERg6iHeX3M5NnhbOJgWPZ1osLSJHTpprMZUjl1FLdJu1leIWiQ3HRILLejuf_dE82qMJEj3fn7TWe20uMih5O6r299tv-PdgbADgx_RNSkkKRyEoyKBH2pyBB4trMr7b4I0xg4L9bjPdek_t5c64Vfovx23YRzFSOZsdC1z47B_1SiWTTZBLhPm4TaszlEim7w-nBeQXy99yQiVAQm-1Y8O41W5YqeTLGXLbgJAuzzlxz9Udz49Bl84KE2to8lZhbD9KnkcpD3Lug8sON2U2gK8H-AG5EMAQFAhcnBZtyXIQV5FAcyitz5dt-Tnmrh1tJa88arLO4y-iybaeMMgmYfDIEHw50SvWB8Vy7BOsaIgkbPyTUMsyvq4JmHGhCZKy90g3TyU0NU-u1ZLPg4ybGgwajvUygGU3UJmL-OWyRb2rb9fwkTyqG3XeuH_KvKP_VIMipxE2hpMkBRUHt4ZvscjEc6UPCtOKnNv72VZVHCC94JOBCwNDqH5uT1aQ6EV3QXLQoukSiYuwGc-1uDzXuHFEQPyginbO3L0-1DiPJ6POPw8P3zsgZvMB_UZoGhLjSYvYGjXAWlzSiGheA320hkpYmwYyo8A1KTIegYmusRdkgLaHZjw15BAwjYzFyql-EkorHaRNl-Xu8pLf8hY1SQmAGPYygtsf9BX69lAIycBXZvOOh_kW-aYEPGZ1jYDdM1wmvImmIkfe96RLKAP5yFshXKQln6Bn812753vo83IAKOVMXijR6dsMl9mehY6U2IbF2GkQOiinbLxWHN8YDKJeW49UEz909l41HU2tr0gzGEmNoMrvkSLn_yMwdlxwYfByKlb6TETbT7ChND2--5dLVNu-Vu102WrybIpnl9EbmDPgbYbBQX9hWjlqaaMmJ3in-cSsLQXTnL_tW9zNhXzpGwCX6gtGS_ZteeIJfXlj1aurY2IKbGTpux_60SxteDurGiqtCxKsIa4IoepAT6RGecpT9P-D4b-6MUvWZYxsB9Z2emnRzXl5vI10B3SwdcOs-V0RRdFwaHIJfm7PVgeOBDwyr1Gy5XhDRh4thft_G3vjL_MbyTlsgpEsmyfaTGoEmNCeGljqIXdeHuJHdHPPPRZNkM5RPF0xUsYGWjg5GDcJ7_A8DZHIkqsQ7aJjQYO21DbDf122-25BiXGbkmLghf-u0iOBZeaZGbyjRKPY0vKKCmXbeC-9Mk5458MiXH9bP0rtSIoFh9rQHCAjBtRwf5OTWgllCsXj9tPJRgF9wt7otYXxwfXisNYc-x-cjI_5l51qJOgocg2aJMDQMz4pMKQjk5ly5jpANMMUGg3a0fobf_5yWT2xUZrgpOqXpbqIUsvHYlK2VR7ek7pzK0z2miJhzNNmc_v_s5WqKX5Fu9BwzWnwhSvY9PNyGhFqtHr4MAMusem_VGOFgJndLBPJDH27DYdixBfqzBc2D750p8C-KBdfq85Z5cr4HX2g5O8sUx7jhiEHFKQrA9FzucJ4M98nSF5dHPcSS3G_CHtYmHJnU3imBnT4yEF5DPDhxSfmX4_xcNrFrmdhnlUppXAVxU5aQe6ROp0xAe8LwrBl4LSlF9FYe7SJAzA1MY7s6i7yF2vbshtQv5nbUO-DgFDlP0yM3f6s3VGhXZ2hYCjd9TuT2RgwEDw60J_Bl797i1INtchf-U0IohM7_0Ga0TRWU5_p4If", IV="FLAjunPoJCJSkLX7";
+const LS="yue-jing-v1", LS_T="yue-jing-gist-token", LS_G="yue-jing-gist-id";
+let days=new Set(), draft=new Set();
+const $=id=>document.getElementById(id);
+const fmt=d=>d.toISOString().slice(0,10);
+const parse=s=>new Date(s+"T12:00:00");
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const diff=(a,b)=>Math.round((parse(a)-parse(b))/864e5);
+function b64u(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function decrypt(){
+ const k=new URLSearchParams(location.hash.slice(1)).get("k");
+ const saved=localStorage.getItem(LS);
+ if(saved){days=new Set(JSON.parse(saved));return true}
+ if(!k)return false;
+ try{
+  const key=await crypto.subtle.importKey("raw",b64u(k),"AES-GCM",false,["decrypt"]);
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64u(IV)},key,b64u(ENC));
+  days=new Set(JSON.parse(new TextDecoder().decode(pt)));
+  persist(false);return true;
+ }catch(e){return false}
+}
+function persist(sync=true){localStorage.setItem(LS,JSON.stringify([...days].sort()));if(sync)gistSync()}
+function periods(){
+ const s=[...days].sort(),out=[];let cur=null;
+ for(const d of s){if(cur&&diff(d,cur.end)===1){cur.end=d;cur.n++}else{cur={start:d,end:d,n:1};out.push(cur)}}
+ return out;
+}
+function cycles(){const p=periods(),c=[];for(let i=1;i<p.length;i++)c.push(diff(p[i].start,p[i-1].start));return c}
+function predict(){
+ const c=cycles();if(c.length<3)return null;
+ const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ const ewma=c.reduce((a,x)=>a+.15*(x-a),c[0]);
+ const last10=[...c.slice(-10)].sort((a,b)=>a-b).slice(1,-1);
+ const len=(mean(c)+mean(c.slice(-8))+ewma+mean(last10))/4;
+ const last=periods().at(-1).start, center=addD(parse(last),Math.round(len));
+ // 每日概率：历史周期长度核密度
+ const probs={};
+ for(let off=-20;off<=25;off++){
+   const L=len+off;let p=0;
+   for(const x of c)p+=Math.exp(-((x-L)**2)/(2*16));
+   probs[fmt(addD(center,off))]=p;
+ }
+ const max=Math.max(...Object.values(probs));
+ const byDate=Object.entries(probs).sort((a,b)=>a[0]<b[0]?-1:1);
+ const tot=byDate.reduce((s,e)=>s+e[1],0);let acc=0,lo=null,hi=null;
+ for(const [d,p] of byDate){acc+=p;if(!lo&&acc/tot>=.1)lo=d;if(acc/tot<=.9)hi=d}
+ const ov=addD(center,-14);
+ return {len,center,probs,max,lo,hi,ov};
+}
+function calHTML(center,probs,max,ov){
+ const start=addD(center,-16);start.setDate(start.getDate()-start.getDay());
+ let h='<table class="cal"><tr>'+["周日","周一","周二","周三","周四","周五","周六"].map(w=>`<th>${w}</th>`).join("")+"</tr>";
+ let lastMon=-1;
+ for(let r=0;r<4;r++){h+="<tr>";
+  for(let i=0;i<7;i++){const d=addD(start,r*7+i),s=fmt(d),p=(probs[s]||0)/max;
+   const cls=p>.85?"dot hatch deep":p>.28?"dot hatch":"dot";
+   const ovCls=s===fmt(ov)?" ov":"";
+   const mon=d.getMonth()!==lastMon?`<div class="mon">${d.getMonth()+1}月</div>`:"";lastMon=d.getMonth();
+   h+=`<td>${mon}<div class="${cls}${ovCls}">${d.getDate()}</div></td>`}
+  h+="</tr>"}
+ return h+"</table>";
+}
+function render(){
+ const p=periods(),pr=predict(),c=cycles();
+ if(pr){
+  $("predBig").textContent=`你可能在${pr.center.getMonth()+1}月${pr.center.getDate()}日左右来月经。`;
+  $("predCal").innerHTML=calHTML(pr.center,pr.probs,pr.max,pr.ov);
+  const f=s=>{const d=parse(s);return `${d.getMonth()+1}月${d.getDate()}日`};
+  $("predSub").textContent=`80% 把握在 ${f(pr.lo)} – ${f(pr.hi)} 之间 · 排卵日预计 ${pr.ov.getMonth()+1}月${pr.ov.getDate()}日`;
+ }
+ let h="";
+ const rev=[...p].reverse();
+ rev.forEach((per,i)=>{
+  const next=rev[i-1];
+  const title=i===0?`当前经期：开始于 ${parse(per.start).getMonth()+1}月${parse(per.start).getDate()}日`
+    :`${diff(next.start,per.start)}天：${parse(per.start).getMonth()+1}月${parse(per.start).getDate()}日 – ${addD(parse(next.start),-1).getMonth()+1}月${addD(parse(next.start),-1).getDate()}日`;
+  const total=i===0?per.n:diff(next.start,per.start);
+  let pills="";for(let j=0;j<Math.min(total,60);j++)pills+=`<span class="pill">${j<per.n?"<i></i>":""}</span>`;
+  h+=`<div class="hist"><div class="t"><b>${title.split("：")[0]}：</b>${title.split("：")[1]||""}</div><div class="d">${per.n}天月经</div><div class="pills">${pills}</div></div>`;
+ });
+ $("hist").innerHTML=h;
+ const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ const med=[...c].sort((a,b)=>a-b)[Math.floor(c.length/2)];
+ $("stats").innerHTML=
+  `<div class="stat"><div class="n">${p.length} 次</div><div class="l">已记录</div></div>
+   <div class="stat"><div class="n">${mean(c).toFixed(1)} 天</div><div class="l">平均周期</div></div>
+   <div class="stat"><div class="n">${med} 天</div><div class="l">中位周期</div></div>
+   <div class="stat"><div class="n">${Math.min(...c)}–${Math.max(...c)} 天</div><div class="l">最短–最长</div></div>`;
+ // 留一回测
+ let errs=[];
+ for(let i=6;i<c.length;i++){const hist=c.slice(0,i);
+  const ew=hist.reduce((a,x)=>a+.15*(x-a),hist[0]);
+  const t=[...hist.slice(-10)].sort((a,b)=>a-b).slice(1,-1);
+  const pred=(mean(hist)+mean(hist.slice(-8))+ew+mean(t))/4;
+  errs.push(Math.abs(pred-c[i]))}
+ $("backtest").textContent=`过去 ${errs.length} 次预测，平均差 ${mean(errs).toFixed(1)} 天`;
+ $("syncState").textContent=localStorage.getItem(LS_T)?"已开启 Gist 自动同步，换设备填同一个 token 即可。":"记录保存在这台手机里。填 Gist token 可换设备同步。";
+}
+function openSheet(){
+ draft=new Set(days);
+ const today=new Date();today.setHours(12,0,0,0);
+ let h='<table class="cal sel"><tr>'+["周日","周一","周二","周三","周四","周五","周六"].map(w=>`<th>${w}</th>`).join("")+"</tr>";
+ for(let m=2;m>=-1;m--){
+  const base=new Date(today.getFullYear(),today.getMonth()-m,1,12);
+  h+=`<tr><td class="mon" colspan="7">${base.getFullYear()}年${base.getMonth()+1}月</td></tr>`;
+  let d=addD(base,-base.getDay());
+  while(d.getMonth()===base.getMonth()||d<base){
+   h+="<tr>";
+   for(let i=0;i<7;i++){const s=fmt(d),inM=d.getMonth()===base.getMonth();
+    h+=`<td>${inM?`<button data-d="${s}" class="${draft.has(s)?"on":""}" ${d>today?"disabled":""}>${d.getDate()}</button>`:""}</td>`;
+    d=addD(d,1)}
+   h+="</tr>";if(d.getMonth()!==base.getMonth()&&d>base)break;
+  }
+ }
+ $("selWrap").innerHTML=h+"</table>";
+ $("selWrap").querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>{
+  const s=b.dataset.d;draft.has(s)?draft.delete(s):draft.add(s);b.classList.toggle("on")});
+ $("sheet").classList.add("open");
+}
+$("addBtn").onclick=openSheet;
+$("cancelBtn").onclick=()=>$("sheet").classList.remove("open");
+$("okBtn").onclick=()=>{days=new Set(draft);persist();render();$("sheet").classList.remove("open")};
+$("exportBtn").onclick=()=>{
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([JSON.stringify([...days].sort())],{type:"application/json"}));
+ a.download="yue-jing-backup.json";a.click()};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;
+ f.text().then(t=>{try{days=new Set(JSON.parse(t));persist();render()}catch(_){alert("文件不对")}})};
+// Gist 同步（和单词站一样：token 只存在自己浏览器）
+async function gistSync(){
+ const t=localStorage.getItem(LS_T);if(!t)return;
+ const body={description:"yue-jing-sync",public:false,files:{"yue-jing.json":{content:JSON.stringify([...days].sort())}}};
+ const id=localStorage.getItem(LS_G);
+ const r=await fetch(id?`https://api.github.com/gists/${id}`:"https://api.github.com/gists",
+  {method:id?"PATCH":"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(body)});
+ if(r.ok){const j=await r.json();localStorage.setItem(LS_G,j.id)}
+}
+async function gistPull(){
+ const t=localStorage.getItem(LS_T),id=localStorage.getItem(LS_G);
+ if(!t||!id)return;
+ const r=await fetch(`https://api.github.com/gists/${id}`,{headers:{Authorization:"Bearer "+t}});
+ if(r.ok){const j=await r.json();const c=j.files["yue-jing.json"]?.content;
+  if(c){days=new Set(JSON.parse(c));persist(false);render()}}
+}
+$("saveToken").onclick=async()=>{
+ const t=$("gistToken").value.trim();if(!t)return;
+ localStorage.setItem(LS_T,t);await gistPull();await gistSync();render();
+ $("syncState").textContent="同步完成。"};
+(async()=>{
+ if(await decrypt()){$("lock").style.display="none";$("app").style.display="block";render();gistPull()}
+})();
+</script></body></html>
