@@ -295,3 +295,12 @@ html,body{height:100dvh;overflow:hidden;background:linear-gradient(180deg,#e3edf
 .settingsMask{position:fixed;inset:0;z-index:60;display:block;padding:0;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#e3edf6 0%,#eef2f8 150px,var(--paper) 300px)}
 .settingsSheet{width:min(560px,100%);max-width:560px;margin:0 auto;min-height:100dvh;max-height:none;overflow:visible;background:transparent;border-radius:0;box-shadow:none;padding:calc(12px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
 .settingsReturn{margin-top:24px}
+
+/* 底部白块修复 2026-12-19：100dvh 在主屏幕打开时不含底部安全区，
+   用 100lvh 整屏高 + 固定渐变层铺满到底，overflow hidden 保证不滑动。 */
+html{height:100lvh;background:#f7f9fc}body{height:100lvh;background:transparent}
+body::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;
+  background:linear-gradient(180deg,#e3edf6 0%,#eef2f8 150px,#f7f9fc 300px,#f7f9fc 100%)}
+#app{height:100lvh}
+.screen{height:100lvh}
+.settingsSheet{min-height:100lvh}
