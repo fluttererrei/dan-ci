@@ -165,7 +165,7 @@ body.white .grid{margin-top:clamp(24px,4vh,40px)}body.white .row{margin-top:clam
 
 /* dan-ci exact metrics from inspection */
 body.moji .screen{padding-top:calc(12px + env(safe-area-inset-top));padding-left:calc(20px + env(safe-area-inset-left));padding-right:calc(20px + env(safe-area-inset-right))}
-body.moji .homeMiddle{justify-content:space-between;gap:24px}
+body.moji .homeMiddle{justify-content:flex-start;gap:28px}
 body.moji .mojiProgress{margin-top:42px}
 body.moji .progressLine{font-size:23px}
 body.moji .progressLine b{font-size:23px;font-weight:600}
