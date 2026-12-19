@@ -401,7 +401,8 @@ html,body{height:100dvh;overflow:hidden;background:#fff}
 .pill-black{background:#2e4a67}
 
 /* 底部铺满修复 2026-12-19：整屏高含底部安全区，不滑动。 */
-html,body{height:100lvh;background:#fff}
-#app{height:100lvh}
-.screen{height:100lvh;max-height:100lvh}
-.settingsSheet{min-height:100lvh}
+html,body{height:100dvh;background:#fff}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:100lvh;z-index:-1;background:#fff}
+#app{height:100dvh}
+.screen{height:100dvh;max-height:100dvh}
+.settingsSheet{min-height:100dvh}
