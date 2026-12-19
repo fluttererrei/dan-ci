@@ -30,7 +30,7 @@ function home(){const d=doneCount(),pool=W.filter(w=>(!selected||w.subgroup===se
  <div class="scopeGrid">${subgroups().map(g=>{const l=W.filter(w=>w.subgroup===g),c=doneCount(l),col=subgroupColor(g),sel=selected===g;return `<button class="scopeBtn" style="background:${col.tint};box-shadow:${sel?`inset 0 0 0 2px ${col.deep}`:'inset 0 0 0 1px rgb(34 56 79 / .06)'}" aria-label="分组 ${g}，已背完 ${c} / ${l.length}，点击单独背这个分组" aria-pressed="${sel}" onclick="selected=selected==='${g}'?null:'${g}';render()"><span class="scopeName" style="color:${col.deep};font-weight:${sel?600:500}">${g}</span><span class="scopeCount">${c} / ${l.length}</span><span class="scopeBar"><i style="width:${c/l.length*100}%;background:${col.deep}"></i></span></button>`}).join('')}</div>
  <div class="homeActions">${state.session?`<div class="continueWrap"><button class="pill-btn pill-black pill-wide" onclick="resume()">继续上次${state.session.label==='N3'?'':'：'+esc(state.session.label)}（${state.session.words.length}）</button></div>`:''}
  <div class="entryRow${state.session?' withContinue':''}"><button class="entry-card" aria-label="复习，需要复习 ${reviewCount} 个词" ${reviewCount?'':'disabled'} onclick="startReview()"><span class="entry-title">复习</span><span class="entry-count">${reviewCount}</span></button><button class="entry-card entry-new" aria-label="新学${selected?' '+selected:''}，还有 ${pool.length} 个词没背完" onclick="startNew()"><span class="entry-title">新学${selected?' · '+esc(selected):''}</span><span class="entry-count">${pool.length}</span></button></div></div>
- <div class="settingsBlock"><button class="forgot-btn settingsToggle" aria-expanded="${showSettings}" onclick="showSettings=!showSettings;render()">设置</button>${showSettings?settingsPanel():''}</div></section>`}
+ <div class="settingsBlock"><button class="forgot-btn settingsToggle" aria-expanded="${showSettings}" onclick="openStudySettings()">设置</button></div></section>`}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function valueFor(w,type){return type==='meaning'?w.meaning:type==='kana'?w.reading:w.word}
 function makeOptions(w,type){const val=valueFor(w,type);let pool=W.filter(x=>x.id!==w.id&&valueFor(x,type)!==val);
@@ -229,7 +229,7 @@ function settingsPanel(inStudy=false){return `<div class="hairline settingsPanel
  <div class="setRow"><span>Gist token</span><input class="setting-input token-input" type="password" aria-label="Gist token" value="${esc(localStorage.getItem(CONFIG.gistTokenKey)||'')}" onchange="localStorage.setItem('${CONFIG.gistTokenKey}',this.value.trim());scheduleSync(true)"></div>
  <p class="muted small" id="syncState">${state.lastSync?'上次同步：'+esc(state.lastSync):''}</p></div>
  <div id="modal"></div></div></div>`}
-function settings(){showSettings=true;view='home';home()}
+function settings(){view='home';home();openStudySettings()}
 function openClear(){clearStep=1;drawClear()}
 function closeClear(){clearStep=0;const m=$('#modal');if(m)m.innerHTML=''}
 function drawClear(){const m=$('#modal');if(!m)return;
