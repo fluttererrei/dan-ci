@@ -285,3 +285,13 @@ input{font-family:inherit}
 html,body,.homeScreen,.studyScreen,.browseList,.statsScroll,.settingsSheet{scrollbar-width:none;-ms-overflow-style:none}
 html::-webkit-scrollbar,body::-webkit-scrollbar,.homeScreen::-webkit-scrollbar,.studyScreen::-webkit-scrollbar,.browseList::-webkit-scrollbar,.statsScroll::-webkit-scrollbar,.settingsSheet::-webkit-scrollbar{display:none;width:0;height:0}
 .statsScroll{padding-right:2px}
+
+/* 照空间 dan-ci-xin-ban：页面永不滑动，主页一屏 overflow hidden，
+   设置整屏覆盖层内部滚动；渐变铺满含顶部，底部纸色不蓝。 */
+html,body{height:100dvh;overflow:hidden;background:linear-gradient(180deg,#e3edf6 0%,#eef2f8 150px,var(--paper) 300px)}
+#app{height:100dvh;overflow:hidden}
+.screen{height:100dvh;overflow:hidden}
+.homeScreen{overflow:hidden}
+.settingsMask{position:fixed;inset:0;z-index:60;display:block;padding:0;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#e3edf6 0%,#eef2f8 150px,var(--paper) 300px)}
+.settingsSheet{width:min(560px,100%);max-width:560px;margin:0 auto;min-height:100dvh;max-height:none;overflow:visible;background:transparent;border-radius:0;box-shadow:none;padding:calc(12px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
+.settingsReturn{margin-top:24px}
