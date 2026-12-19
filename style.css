@@ -11,7 +11,8 @@
   --wrong-bg:#fbe3e6;--wrong-ring:#d6455b;--wrong-text:#a83246;--wrong-solid:#c93a52;
   --shadow-card:0 1px 2px rgb(34 56 79/.05),0 4px 14px rgb(34 56 79/.05);
 }
-html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);overscroll-behavior:none;
+html{background:#e3edf6}
+html,body{margin:0;padding:0;background:linear-gradient(180deg,#e3edf6 0%,#eef2f8 150px,var(--paper) 300px);color:var(--ink);overscroll-behavior:none;
   font-family:"Hiragino Sans",-apple-system,"PingFang SC","Noto Sans CJK JP","Noto Sans CJK SC",sans-serif}
 button{font-family:inherit;cursor:pointer}
 input{font-family:inherit}
