@@ -11,13 +11,17 @@
   --wrong-bg:#fbe3e6;--wrong-ring:#d6455b;--wrong-text:#a83246;--wrong-solid:#c93a52;
   --shadow-card:0 1px 2px rgb(34 56 79/.05),0 4px 14px rgb(34 56 79/.05);
 }
-html{background:#e3edf6}
-html,body{margin:0;padding:0;background:linear-gradient(180deg,#e3edf6 0%,#eef2f8 150px,var(--paper) 300px);color:var(--ink);overscroll-behavior:none;
+html{height:100%;background:var(--paper)}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);overscroll-behavior:none;
   font-family:"Hiragino Sans",-apple-system,"PingFang SC","Noto Sans CJK JP","Noto Sans CJK SC",sans-serif}
+body{min-height:-webkit-fill-available;min-height:100vh;min-height:100dvh;min-height:100lvh}
+/* 背景固定铺满整屏含安全区，底部不露底色 */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,#e3edf6 0%,#eef2f8 150px,var(--paper) 300px)}
 button{font-family:inherit;cursor:pointer}
 input{font-family:inherit}
-#app{min-height:100dvh}
-.screen{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;
+#app{position:relative;min-height:100vh;min-height:100dvh;min-height:100lvh}
+.screen{height:100vh;height:100dvh;height:100lvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;
   padding:calc(12px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
 .moji-page{background:linear-gradient(180deg,#e3edf6 0%,#eef2f8 150px,var(--paper) 300px)}
 .empty{padding:40vh 20px;text-align:center;color:var(--ink-dim);font-size:15px}
