@@ -37,6 +37,7 @@ table.cal{width:100%;table-layout:fixed;border-collapse:collapse}
 .tabs button{flex:1;border:0;background:none;padding:8px 0;border-radius:999px;font-size:14px;color:#9a858e;cursor:pointer}
 .tabs button.on{background:#fff;color:#a83a5e;font-weight:600;box-shadow:0 1px 4px rgba(61,44,51,.08)}
 .predcard{padding:16px 17px 14px}
+.predlabel{display:flex;align-items:center;gap:5px;color:#655ae5;font-size:15px;font-weight:600;line-height:1;margin-bottom:14px}
 .predcard .big{font-size:17px;font-weight:700;line-height:1.3}
 #predCal table.cal{margin:6px -9px 0;width:calc(100% + 18px);border-top:.5px solid #e7e7e7}
 #predCal .cal th{font-size:13px;font-weight:400;color:#8e8e93;height:40px;padding:0;text-align:center;vertical-align:middle;border-bottom:.5px solid #e7e7e7}
@@ -82,7 +83,7 @@ input[type=text],input[type=password]{width:100%;padding:9px 11px;border:1px sol
  <div class="card"><div class="calhead" style="justify-content:flex-start;gap:2px"><button id="prevM">‹</button><b id="calTitle"></b><button id="nextM">›</button></div>
  <div id="mainCal"></div>
  <div class="legend"><span><i style="background:#c4557a"></i>经期</span><span><i style="background:repeating-linear-gradient(45deg,#e8a7ba 0 2px,#fbeef0 2px 4px)"></i>预测</span><span><i style="background:#7a9e7e"></i>排卵日</span></div></div>
- <div class="card predcard"><div class="big" id="predBig"></div>
+ <div class="card predcard"><div class="predlabel"><svg width="18" height="18" viewBox="0 0 24 24" fill="#655ae5"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/><circle cx="19" cy="17" r="1.6"/><circle cx="5" cy="18" r="1.3"/><circle cx="18" cy="4" r="1.2"/></svg>月经预测</div><div class="big" id="predBig"></div>
 <div id="predCal"></div></div>
  <div class="card"><div class="calhead"><div class="label" style="margin:0">经期历史</div><button id="histAll" aria-label="全部历史">›</button></div><div id="hist"></div></div>
  </div>
