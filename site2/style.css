@@ -380,3 +380,7 @@ body.white .pageTop{margin-bottom:60px}
 .settingsSheetHead h2{text-align:center;font-size:19px;margin:0}
 .settingsBack{text-align:left;background:none;border:0;color:inherit;font-size:16px;padding:8px 0}
 .menuBtn{font-size:18px;line-height:1}
+
+/* 隐藏滚动条：统计页右边滑条遮挡数字（2026-12-19） */
+html,body,.screen,.listScreen,.wordList,.inlineSettings,.settingsSheet{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar,.screen::-webkit-scrollbar,.listScreen::-webkit-scrollbar,.wordList::-webkit-scrollbar,.inlineSettings::-webkit-scrollbar,.settingsSheet::-webkit-scrollbar{display:none;width:0;height:0}
