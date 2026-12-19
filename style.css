@@ -121,7 +121,7 @@ input{font-family:inherit}
 .labels-section{margin-top:14px}
 
 /* 首页 */
-.homeScreen{overflow-y:auto}
+.homeScreen{overflow-y:auto;justify-content:space-between;gap:24px;padding:calc(12px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
 .homeTop{display:flex;align-items:center;gap:8px;height:40px;flex:none}
 .homeLinks{margin-left:auto;display:flex;align-items:center;gap:4px}
 .list-switch{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--surface);
@@ -135,20 +135,19 @@ input{font-family:inherit}
 .list-option.selected{font-weight:600}
 .bookCheck{margin-left:8px;font-size:13px;color:var(--violet)}
 .bookMeta{font-size:12.5px;color:var(--ink-dim)}
-.homeProgress{text-align:center;margin-top:8px}
+.homeProgress{text-align:center}
 .progressText{font-size:23px;font-weight:500;color:var(--ink)}
 .progressTotal{color:var(--ink-faint)}
 .mainBar{margin:14px auto 0;height:6px;width:240px;overflow:hidden;border-radius:999px;background:var(--mist-deep)}
 .mainBar i{display:block;height:100%;border-radius:999px;background:var(--primary)}
-.scopeGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:clamp(24px,4vh,40px)}
+.scopeGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
 .scopeBtn{border:0;border-radius:14px;padding:13px 8px;text-align:center}
 .scopeName{display:block;font-size:14px}
 .scopeCount{margin-top:3px;display:block;font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-dim)}
 .scopeBar{margin:7px auto 0;display:block;height:4px;width:72%;overflow:hidden;border-radius:999px;background:rgb(255 255 255/.7)}
 .scopeBar i{display:block;height:100%;border-radius:999px}
-.continueWrap{margin-top:clamp(28px,5vh,48px)}
-.entryRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:clamp(28px,5vh,48px)}
-.entryRow.withContinue{margin-top:12px}
+.homeActions{display:flex;flex-direction:column;gap:12px}
+.entryRow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .entry-card{display:block;width:100%;text-align:center;border:0;background:var(--surface);
   box-shadow:var(--shadow-card),inset 0 0 0 1px var(--border);border-radius:18px;
   padding:20px 12px 18px}
@@ -161,7 +160,7 @@ input{font-family:inherit}
 .entry-count{display:block;margin-top:6px;font-size:30px;font-weight:600;color:var(--ink);
   line-height:1.15;font-variant-numeric:tabular-nums}
 .homeNotice{margin-top:16px;text-align:center;font-size:13.5px;color:var(--wrong-text)}
-.settingsBlock{margin-top:26px}
+.settingsBlock{}
 .settingsToggle{display:block;margin:0 auto}
 .settingsPanel{margin-top:4px;padding-top:12px}
 .settingsRows{display:flex;flex-direction:column;gap:12px;font-size:14.5px}
