@@ -122,7 +122,7 @@ input{font-family:inherit}
 .labels-section{margin-top:14px}
 
 /* 首页 */
-.homeScreen{overflow-y:auto;justify-content:flex-start;gap:28px;padding:calc(12px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
+.homeScreen{overflow-y:auto;justify-content:space-between;gap:24px;padding:calc(12px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
 .homeTop{display:flex;align-items:center;gap:8px;height:40px;flex:none;position:relative;z-index:20}
 .bookWrap{position:relative}
 .homeLinks{margin-left:auto;display:flex;align-items:center;gap:4px}
@@ -162,7 +162,7 @@ input{font-family:inherit}
 .entry-count{display:block;margin-top:6px;font-size:30px;font-weight:600;color:var(--ink);
   line-height:1.15;font-variant-numeric:tabular-nums}
 .homeNotice{margin-top:16px;text-align:center;font-size:13.5px;color:var(--wrong-text)}
-.settingsBlock{margin-top:auto}
+.settingsBlock{}
 .settingsToggle{display:block;margin:0 auto}
 .settingsPanel{margin-top:4px;padding-top:12px}
 .settingsRows{display:flex;flex-direction:column;gap:12px;font-size:14.5px}
