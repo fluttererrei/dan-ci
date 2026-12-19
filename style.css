@@ -306,3 +306,10 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:100lvh;z-inde
 #app{height:100dvh}
 .screen{height:100dvh}
 .settingsSheet{min-height:100dvh}
+
+/* 主屏幕底部白条修复 2026-12-19：iOS standalone 启动时视口比整屏矮一个顶部安全区，
+   底部那条由系统用 html 根背景色绘制，任何元素都画不到那里。
+   html 必须有实色 background-color（纸色，和页面渐变收尾同色），
+   只挂渐变时那条透明露白。布局高仍 100dvh，位置不下移。 */
+html{background-color:#f7f9fc;background-image:none}
+@media (display-mode:standalone){html,body{background-color:#f7f9fc}}
