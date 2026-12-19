@@ -3,6 +3,9 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let DATA=null,W=[],state=loadState(),selected=null,view='home',started=0,answeredAt=0,statsRange=30,showBook=false,clearStep=0,showSettings=false,studySettings=false,audioBlobs=new Map(),audioLoading=new Map(),audioSeq=0,pendingAudio=null,playedAudioKeys=new Set(),audioRetryArmed=false,audioUnlocked=false;
 function defaults(){return{cards:{},done:{},settings:{newCap:30,reviewCap:300,retention:.9},timings:[],session:null,log:[],lastBackup:'',lastSync:''}}
 function normCaps(st){st.newCap=Math.max(1,+st.newCap||30);st.reviewCap=Math.max(st.newCap*10,+st.reviewCap||300);return st}
+function syncCapInputs(){document.querySelectorAll('[data-cap=new]').forEach(e=>e.value=state.settings.newCap);document.querySelectorAll('[data-cap=review]').forEach(e=>e.value=state.settings.reviewCap)}
+function setNewCap(v){const old=state.settings.newCap;state.settings.newCap=Math.max(1,+v||30);if(state.settings.reviewCap<=old*10)state.settings.reviewCap=state.settings.newCap*10;else state.settings.reviewCap=Math.max(state.settings.reviewCap,state.settings.newCap*10);save();syncCapInputs()}
+function setReviewCap(v){state.settings.reviewCap=Math.max(state.settings.newCap*10,+v||state.settings.newCap*10);save();syncCapInputs()}
 function loadState(){try{const s=JSON.parse(localStorage.getItem(CONFIG.storage)||'{}'),d=defaults();return{...d,...s,settings:normCaps({...d.settings,...(s.settings||{})})}}catch{return defaults()}}
 function save(){localStorage.setItem(CONFIG.storage,JSON.stringify(state));scheduleSync()}
 const dayStr=t=>new Date(t-4*36e5).toLocaleDateString('sv-SE');const today=()=>dayStr(Date.now());
@@ -15,11 +18,13 @@ function dueWords(){const t=today();return W.filter(w=>state.done[w.id]&&state.c
 function introducedIncomplete(scope){return W.filter(w=>(!scope||w.subgroup===scope)&&!state.done[w.id]&&state.cards[w.id])}
 function newToday(){const t=today();return W.filter(w=>state.cards[w.id]?.learnedDay===t).length}
 function newPool(scope=selected){return W.filter(w=>(!scope||w.subgroup===scope)&&!state.done[w.id]&&!state.cards[w.id])}
+function reviewedToday(){const t=today();return Object.values(state.cards).filter(c=>c.lastReview&&dayStr(c.lastReview)===t&&c.learnedDay!==t).length}
+function reviewRemaining(){return Math.max(0,state.settings.reviewCap-reviewedToday())}
 function backlogPaused(){return dueWords().length>state.settings.reviewCap}
 fetch(CONFIG.dataUrl).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{DATA=d;W=d.words;render()}).catch(()=>{$('#app').innerHTML='<div class="empty">加载失败</div>'});
 function render(){clearStep=0;if(view==='home')home();else if(view==='browse')browse();else if(view==='stats')stats();else if(view==='settings')settings();else if(view==='study')study();if(studySettings)mountStudySettings()}
 function topHome(){return `<div class="top"><div class="bookWrap"><button class="pill" onclick="showBook=!showBook;render()">N3 <span>⌄</span></button>${showBook?`<div class="bookMenu"><button class="bookRow" onclick="showBook=false;render()"><b>N3</b><span>${CONFIG.variant==='moji'?'✓ 已背完':'共'} ${doneCount()} / ${W.length}${CONFIG.variant==='white'?' · 当前':''}</span></button></div>`:''}</div><div class="links"><button onclick="view='stats';render()">统计</button><button onclick="view='browse';render()">浏览</button></div></div>`}
-function home(){const d=doneCount(),pool=W.filter(w=>(!selected||w.subgroup===selected)&&!state.done[w.id]),reviewCount=Math.min(dueWords().length,state.settings.reviewCap);
+function home(){const d=doneCount(),pool=W.filter(w=>(!selected||w.subgroup===selected)&&!state.done[w.id]),reviewCount=Math.min(dueWords().length,reviewRemaining());
  const progress=CONFIG.variant==='moji'
  ?`<div class="homeProgress mojiProgress"><div class="progressLine"><span>已背完</span><b>${d}</b><i>/ ${W.length}</i></div><div class="bar mainBar"><i style="width:${d/W.length*100}%"></i></div></div>`
  :`<div class="homeProgress whiteProgress"><div class="doneLabel">已背完</div><div class="doneNum"><b>${d}</b><span> / ${W.length}</span></div><div class="bar mainBar"><i style="width:${d/W.length*100}%"></i></div></div>`;
@@ -53,7 +58,7 @@ function startNew(){if(state.session)return state.session.kind==='new'?resume():
  const fresh=newPool(scope).slice(0,Math.max(0,allow-redo.length)),words=[...redo,...fresh].slice(0,Math.max(allow,redo.length));
  if(!words.length)return alert('没有新词');
  state.session={kind:'new',label:scope||'N3',scope,words:words.map(w=>w.id),preview:fresh.map(w=>w.id),queue:makeTasks(words,'new'),doneTypes:{},elapsed:0,answer:null};save();resume()}
-function startReview(){if(state.session)return state.session.kind==='review'?resume():undefined;const words=dueWords().slice(0,state.settings.reviewCap);if(!words.length)return;
+function startReview(){if(state.session)return state.session.kind==='review'?resume():undefined;const words=dueWords().slice(0,reviewRemaining());if(!words.length)return;
  state.session={kind:'review',label:'复习',scope:null,words:words.map(w=>w.id),preview:[],queue:makeTasks(words,'review'),doneTypes:{},elapsed:0,answer:null};save();resume()}
 function resume(){started=Date.now();view='study';repairQueue();preload();render()}
 function elapsed(){return studySettings?(state.session?.elapsed||0):(state.session?.elapsed||0)+Math.floor((Date.now()-started)/1000)}
@@ -140,10 +145,18 @@ function recordPerf(w,ok,forgot){const s=state.session;if(!s)return;const second
  p.attempts++;if(!ok)p.wrong++;if(forgot)p.forgot++;if(ok)p.seconds.push(seconds);
  const c=state.cards[w.id];if(!c)state.cards[w.id]={stability:0,difficulty:0,reps:0,lapses:0,learnedDay:today(),state:'new'};
  state.log.push({id:w.id,ok,forgot:!!forgot,grade:ok?'good':'again',seconds:Math.round(seconds*10)/10,at:Date.now()});save()}
-function fsrsInterval(S){const decay=-FSRS_W[20],factor=Math.pow(.9,1/decay)-1;
- let ivl=S/factor*(Math.pow(state.settings.retention,1/decay)-1);
- if(ivl>=2.5){const fuzz=ivl<7?.15:ivl<20?.1:.05;ivl*=1+(Math.random()*2-1)*fuzz}
- return clamp(Math.round(ivl),1,36500)}
+function fsrsInterval(S,prevInterval=0){const decay=-FSRS_W[20],factor=Math.pow(.9,1/decay)-1;
+ const retention=clamp(state.settings.retention,.0001,.9999);
+ let ivl=clamp(clamp(S,.001,36500)/factor*(Math.pow(retention,1/decay)-1),0,36500);
+ // Anki fuzz.rs: delta=1+sum(factor*overlap), uniform integer in constrained bounds
+ const delta=ivl<2.5?0:[[2.5,7,.15],[7,20,.1],[20,Infinity,.05]].reduce((d,[a,b,f])=>d+f*Math.max(Math.min(ivl,b)-a,0),1);
+ let lower=Math.round(ivl-delta),upper=Math.round(ivl+delta);
+ // Anki minimum_review_fuzz_interval: don't let fuzz shrink a grown interval below prev+1, or below prev within range
+ let minimum=1;const rounded=Math.round(ivl);
+ if(prevInterval){if(rounded>prevInterval)minimum=prevInterval+1;else if(prevInterval<=upper)minimum=prevInterval}
+ lower=clamp(lower,minimum,36500);upper=clamp(upper,minimum,36500);
+ if(upper===lower&&upper>2&&upper<36500)upper=lower+1;
+ return Math.floor(lower+Math.random()*(1+upper-lower))}
 function applyGrade(w){const s=state.session,p=(s.perf||{})[w.id]||{wrong:0,forgot:0,seconds:[]};
  const avg=p.seconds.length?p.seconds.reduce((a,b)=>a+b,0)/p.seconds.length:5;
  const isNew=!state.cards[w.id]||!state.cards[w.id].reps;
@@ -154,18 +167,18 @@ function applyGrade(w){const s=state.session,p=(s.perf||{})[w.id]||{wrong:0,forg
  const decay=-FSRS_W[20],factor=Math.pow(.9,1/decay)-1;
  const D0=g=>clamp(FSRS_W[4]-Math.exp(FSRS_W[5]*(g-1))+1,1,10);
  if(isNew){c.stability=FSRS_W[G-1];c.difficulty=D0(G);c.learnedDay=c.learnedDay||today()}
- else{const elapsed=Math.max(0,(now-(c.lastReview||now))/864e5);
-  const R=Math.pow(1+factor*elapsed/Math.max(c.stability,.01),decay);
+ else{const elapsed=Math.max(0,Math.round((Date.parse(today())-Date.parse(dayStr(c.lastReview||now)))/864e5));c.stability=clamp(c.stability,.001,36500);c.difficulty=clamp(c.difficulty,1,10);const Dold=c.difficulty;
+  const R=Math.pow(1+factor*elapsed/c.stability,decay);
   const dD=-FSRS_W[6]*(G-3);let D=c.difficulty+dD*(10-c.difficulty)/9;
   D=clamp(FSRS_W[7]*D0(4)+(1-FSRS_W[7])*D,1,10);
-  if(elapsed<1){c.stability=c.stability*Math.exp(FSRS_W[17]*(G-3+FSRS_W[18]))*Math.pow(c.stability,-FSRS_W[19]);
-   if(G>=2)c.stability=Math.max(c.stability,FSRS_W[0])}
+  if(elapsed===0){const sinc=Math.exp(FSRS_W[17]*(G-3+FSRS_W[18]))*Math.pow(c.stability,-FSRS_W[19]);
+   c.stability=c.stability*(G>=2?Math.max(sinc,1):sinc)}
   else if(G===1){c.lapses++;
-   const Sf=FSRS_W[11]*Math.pow(D,-FSRS_W[12])*(Math.pow(c.stability+1,FSRS_W[13])-1)*Math.exp(FSRS_W[14]*(1-R));
+   const Sf=FSRS_W[11]*Math.pow(Dold,-FSRS_W[12])*(Math.pow(c.stability+1,FSRS_W[13])-1)*Math.exp(FSRS_W[14]*(1-R));
    c.stability=Math.min(Sf,c.stability/Math.exp(FSRS_W[17]*FSRS_W[18]))}
-  else{c.stability=c.stability*(1+Math.exp(FSRS_W[8])*(11-D)*Math.pow(c.stability,-FSRS_W[9])*(Math.exp(FSRS_W[10]*(1-R))-1)*(G===2?FSRS_W[15]:1)*(G===4?FSRS_W[16]:1))}
-  c.difficulty=D;c.stability=Math.max(c.stability,.01)}
- c.reps++;const interval=fsrsInterval(c.stability);
+  else{c.stability=c.stability*(1+Math.exp(FSRS_W[8])*(11-Dold)*Math.pow(c.stability,-FSRS_W[9])*(Math.exp(FSRS_W[10]*(1-R))-1)*(G===2?FSRS_W[15]:1)*(G===4?FSRS_W[16]:1))}
+  c.difficulty=D;c.stability=clamp(c.stability,.001,36500)}
+ c.reps++;const interval=fsrsInterval(c.stability,isNew?0:(c.interval||0));
  c.due=dayStr(now+interval*864e5);
  c.lastReview=now;c.interval=interval;c.state=G===1?'relearning':'review';c.lastGrade=G;
  state.cards[w.id]=c;save()}
@@ -201,8 +214,8 @@ function closeStudySettings(){studySettings=false;started=Date.now();const o=$('
 function mountStudySettings(){const old=$('#studySettingsOverlay');if(old)old.remove();const d=document.createElement('div');d.id='studySettingsOverlay';d.innerHTML=settingsOverlayHTML();document.body.appendChild(d)}
 function settingsOverlayHTML(){return `<div class="settingsMask" onclick="if(event.target===this)closeStudySettings()"><section class="settingsSheet" role="dialog" aria-modal="true" aria-label="设置"><div class="settingsSheetHead"><button class="settingsBack" aria-label="返回继续背词" onclick="closeStudySettings()">‹ 返回</button><h2>设置</h2><span></span></div>${settingsPanel(true)}</section></div>`}
 function settingsPanel(inStudy=false){return `<div class="inlineSettings">
- <div class="setRow"><span>每日新词上限（个）</span><input type="number" min="1" value="${state.settings.newCap}" onchange="state.settings.newCap=Math.max(1,+this.value||30);state.settings.reviewCap=Math.max(state.settings.reviewCap,state.settings.newCap*10);save();if(studySettings)mountStudySettings();else render()"></div>
- <div class="setRow"><span>每日复习上限</span><input type="number" min="1" value="${state.settings.reviewCap}" onchange="state.settings.reviewCap=Math.max(state.settings.newCap*10,+this.value||300);save();if(studySettings)mountStudySettings();else render()"></div>
+ <div class="setRow"><span>每日新词上限（个）</span><input type="number" min="1" value="${state.settings.newCap}" data-cap="new" onchange="setNewCap(this.value)"></div>
+ <div class="setRow"><span>每日复习上限</span><input type="number" min="1" value="${state.settings.reviewCap}" data-cap="review" onchange="setReviewCap(this.value)"></div>
  <div class="setRow"><span>目标记忆率</span><input type="number" step="0.01" min="0.7" max="0.97" value="${state.settings.retention}" onchange="state.settings.retention=Math.min(.97,Math.max(.7,+this.value||.9));save();if(!studySettings)render()"></div>
  <div class="setRow"><span>备份</span><span class="buttonPair"><button onclick="exportBackup()">导出备份</button><button onclick="document.querySelector('#file').click()">导入备份</button></span></div>
  <p class="muted small">上次备份：${state.lastBackup||'未备份'}</p>
@@ -211,8 +224,8 @@ function settingsPanel(inStudy=false){return `<div class="inlineSettings">
  <p class="muted small" id="syncState">${state.lastSync?'上次同步：'+state.lastSync:''}</p>
  <div class="dangerZone"><button class="clearData" onclick="openClear()">清除全部数据</button></div><div id="modal"></div></div>`}
 function settings(){$('#app').innerHTML=`<section class="screen listScreen"><div class="pageTop"><button onclick="view='home';render()">‹ 返回</button><h2>设置</h2><span></span></div>
- <div class="setRow"><span>每日新词上限（个）</span><input type="number" min="1" value="${state.settings.newCap}" onchange="state.settings.newCap=Math.max(1,+this.value||30);state.settings.reviewCap=Math.max(state.settings.reviewCap,state.settings.newCap*10);save();if(studySettings)mountStudySettings();else render()"></div>
- <div class="setRow"><span>每日复习上限</span><input type="number" min="1" value="${state.settings.reviewCap}" onchange="state.settings.reviewCap=Math.max(state.settings.newCap*10,+this.value||300);save();if(studySettings)mountStudySettings();else render()"></div>
+ <div class="setRow"><span>每日新词上限（个）</span><input type="number" min="1" value="${state.settings.newCap}" data-cap="new" onchange="setNewCap(this.value)"></div>
+ <div class="setRow"><span>每日复习上限</span><input type="number" min="1" value="${state.settings.reviewCap}" data-cap="review" onchange="setReviewCap(this.value)"></div>
  <div class="setRow"><span>目标记忆率</span><input type="number" step="0.01" min="0.7" max="0.97" value="${state.settings.retention}" onchange="state.settings.retention=Math.min(.97,Math.max(.7,+this.value||.9));save();if(!studySettings)render()"></div>
  <div class="setRow"><span>备份</span><span class="buttonPair"><button onclick="exportBackup()">导出备份</button><button onclick="document.querySelector('#file').click()">导入备份</button></span></div>
  <p class="muted small">上次备份：${state.lastBackup||'未备份'}</p>
