@@ -1,8 +1,9 @@
 const CONFIG={variant:'xin',storage:'dan-ci-xin-v1',dataUrl:'data.json',audioPrefix:'',backupName:'dan-ci-xin-backup.json',gistTokenKey:'gist-token-xin',gistIdKey:'gist-id-xin',gistDescription:'dan-ci-xin backup'};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let DATA=null,W=[],state=loadState(),selected=null,view='home',started=0,answeredAt=0,statsRange=30,showBook=false,clearStep=0,showSettings=false,studySettings=false,audioBlobs=new Map(),audioLoading=new Map(),audioSeq=0,pendingAudio=null,playedAudioKeys=new Set(),audioRetryArmed=false,audioUnlocked=false;
-function defaults(){return{cards:{},done:{},settings:{newCap:30,reviewCap:120,retention:.9},timings:[],session:null,log:[],lastBackup:'',lastSync:''}}
-function loadState(){try{const s=JSON.parse(localStorage.getItem(CONFIG.storage)||'{}'),d=defaults();return{...d,...s,settings:{...d.settings,...(s.settings||{})}}}catch{return defaults()}}
+function defaults(){return{cards:{},done:{},settings:{newCap:30,reviewCap:300,retention:.9},timings:[],session:null,log:[],lastBackup:'',lastSync:''}}
+function normCaps(st){st.newCap=Math.max(1,+st.newCap||30);st.reviewCap=Math.max(st.newCap*10,+st.reviewCap||300);return st}
+function loadState(){try{const s=JSON.parse(localStorage.getItem(CONFIG.storage)||'{}'),d=defaults();return{...d,...s,settings:normCaps({...d.settings,...(s.settings||{})})}}catch{return defaults()}}
 function save(){localStorage.setItem(CONFIG.storage,JSON.stringify(state));scheduleSync()}
 const today=()=>new Date().toLocaleDateString('sv-SE');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -180,8 +181,8 @@ function closeStudySettings(){studySettings=false;started=Date.now();const o=$('
 function mountStudySettings(){const old=$('#studySettingsOverlay');if(old)old.remove();const d=document.createElement('div');d.id='studySettingsOverlay';d.innerHTML=settingsOverlayHTML();document.body.appendChild(d)}
 function settingsOverlayHTML(){return `<div class="settingsMask" onclick="if(event.target===this)closeStudySettings()"><section class="settingsSheet" role="dialog" aria-modal="true" aria-label="设置"><div class="settingsSheetHead"><button class="settingsBack" aria-label="返回继续背词" onclick="closeStudySettings()">‹ 返回</button><h2>设置</h2><span></span></div>${settingsPanel(true)}</section></div>`}
 function settingsPanel(inStudy=false){return `<div class="hairline settingsPanel"><div class="settingsRows">
- <label class="setRow">每日新词上限（个）<input class="setting-input" type="number" min="1" aria-label="每日新词上限个数" value="${state.settings.newCap}" onchange="state.settings.newCap=Math.max(1,+this.value||30);save();if(!studySettings)render()"></label>
- <label class="setRow">每日复习上限（个）<input class="setting-input" type="number" min="1" aria-label="每日复习上限个数" value="${state.settings.reviewCap}" onchange="state.settings.reviewCap=Math.max(1,+this.value||120);save();if(!studySettings)render()"></label>
+ <label class="setRow">每日新词上限（个）<input class="setting-input" type="number" min="1" aria-label="每日新词上限个数" value="${state.settings.newCap}" onchange="state.settings.newCap=Math.max(1,+this.value||30);state.settings.reviewCap=Math.max(state.settings.reviewCap,state.settings.newCap*10);save();if(studySettings)mountStudySettings();else render()"></label>
+ <label class="setRow">每日复习上限（个）<input class="setting-input" type="number" min="1" aria-label="每日复习上限个数" value="${state.settings.reviewCap}" onchange="state.settings.reviewCap=Math.max(state.settings.newCap*10,+this.value||300);save();if(studySettings)mountStudySettings();else render()"></label>
  <label class="setRow">目标记忆率（%）<input class="setting-input" type="number" min="70" max="99" aria-label="目标记忆率百分比" value="${Math.round(state.settings.retention*100)}" onchange="state.settings.retention=Math.min(.99,Math.max(.7,(+this.value||90)/100));save();if(!studySettings)render()"></label>
  <div class="clearRow"><button class="forgot-btn" aria-label="清除全部数据" onclick="openClear()">清除全部数据</button><button class="pill-btn pill-black savePill" onclick="if(studySettings)closeStudySettings();else{showSettings=false;render()}">保存</button></div>
  <div class="hairline backupRow"><span>备份<span class="backupMeta">${state.lastBackup?'上次备份 '+esc(state.lastBackup):'未备份'}</span></span><span class="btnPair"><button class="forgot-btn" aria-label="导出备份文件" onclick="exportBackup()">导出备份</button><button class="forgot-btn" aria-label="导入备份文件" onclick="document.querySelector('#file').click()">导入备份</button></span></div>
@@ -203,7 +204,7 @@ function exportBackup(){state.lastBackup=new Date().toLocaleString();save();cons
 document.addEventListener('DOMContentLoaded',()=>{const f=$('#file');if(!f)return;
  f.onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());if(!data.cards||!data.settings)throw 0;
   const count=Object.keys(data.done||{}).length;
-  if(confirm(`覆盖当前进度？已背完 ${count} 词。`)){state={...defaults(),...data,settings:{...defaults().settings,...data.settings}};save();view='home';render()}
+  if(confirm(`覆盖当前进度？已背完 ${count} 词。`)){state={...defaults(),...data,settings:normCaps({...defaults().settings,...data.settings})};save();view='home';render()}
  }catch{alert('备份文件无效')}finally{e.target.value=''}}});
 let syncTimer=null;function scheduleSync(now=false){clearTimeout(syncTimer);syncTimer=setTimeout(syncGist,now?100:3000)}
 async function syncGist(){const token=localStorage.getItem(CONFIG.gistTokenKey);if(!token)return;
