@@ -15,7 +15,7 @@ function introducedIncomplete(scope){return W.filter(w=>(!scope||w.subgroup===sc
 function newToday(){const t=today();return W.filter(w=>state.cards[w.id]?.learnedDay===t).length}
 function newPool(scope=selected){return W.filter(w=>(!scope||w.subgroup===scope)&&!state.done[w.id]&&!state.cards[w.id])}
 function backlogPaused(){return dueWords().length>state.settings.reviewCap}
-fetch(CONFIG.dataUrl).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{DATA=d;W=d.words;render()}).catch(()=>{$('#app').innerHTML='<div class="empty">词表加载失败，请刷新</div>'});
+fetch(CONFIG.dataUrl).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{DATA=d;W=d.words;render()}).catch(()=>{$('#app').innerHTML='<div class="empty">加载失败</div>'});
 function render(){clearStep=0;if(view==='home')home();else if(view==='browse')browse();else if(view==='stats')stats();else if(view==='settings')settings();else if(view==='study')study()}
 function home(){const d=doneCount(),pool=W.filter(w=>(!selected||w.subgroup===selected)&&!state.done[w.id]),reviewCount=Math.min(dueWords().length,state.settings.reviewCap);
  $('#app').innerHTML=`<section class="screen moji-page homeScreen"><div class="homeTop"><button class="list-switch" aria-label="词本 N3，点击切换词本" aria-expanded="${showBook}" onclick="showBook=!showBook;render()">N3${CHEVRON_SVG}</button><span class="homeLinks"><button class="forgot-btn" aria-label="查看统计" onclick="view='stats';render()">统计</button><button class="forgot-btn" aria-label="浏览当前分组的词" onclick="view='browse';render()">浏览</button></span></div>
@@ -45,7 +45,7 @@ function makeTasks(words,kind){let t=[];words.forEach(w=>{const types=kind==='re
 function repairQueue(){const s=state.session;if(!s||s.queue.length<2)return;
  if(s.answer)s.queue=[s.queue[0],...interleaveTasks(s.queue.slice(1),s.queue[0])];
  else s.queue=interleaveTasks(s.queue)}
-function startNew(){if(state.session)return state.session.kind==='new'?resume():undefined;if(backlogPaused())return alert('复习积压，先复习');
+function startNew(){if(state.session)return state.session.kind==='new'?resume():undefined;if(backlogPaused())return alert('先复习');
  const scope=selected,redo=introducedIncomplete(scope),allow=Math.max(0,state.settings.newCap-newToday());
  const fresh=newPool(scope).slice(0,Math.max(0,allow-redo.length)),words=[...redo,...fresh].slice(0,Math.max(allow,redo.length));
  if(!words.length)return alert('没有新词');
@@ -105,7 +105,7 @@ function study(){const s=state.session;if(!s){view='home';return render()}
   :`<div class="promptBlock"><div class="meaningPromptBox"><div class="prompt-text">${esc(w.meaning)}</div></div>${dotsHTML(w,'left')}</div><div class="posTagsWrap">${posTags(w)}</div>`;
  let body='';
  if(task.type==='spell'){
-  body=`<div class="spellBarWrap"><div class="spell-bar" role="button" aria-label="点这里开始打字" onclick="document.querySelector('#spell').focus()"><span class="spell-text" id="spellText">${'○'.repeat([...w.reading].length).split('').map(()=>'<span class="spell-ghost">○</span>').join('')}</span><input class="spell-input" id="spell" type="text" autocomplete="off" autocapitalize="off" aria-label="拼写"><button class="spell-clear" id="spellClear" disabled onclick="event.stopPropagation();clearSpell()" aria-label="清空输入">×</button></div></div><div class="spellForgotWrap"><button class="ghost-btn forgot-main" aria-label="忘记这个词，看答案" onclick="forget()">忘记</button></div><div class="confirmWrap"><button class="pill-btn pill-black confirmPill" id="spellConfirm" disabled aria-label="确定" onclick="checkSpell()">确定</button></div>`;
+  body=`<div class="spellBarWrap"><div class="spell-bar" role="button" aria-label="输入" onclick="document.querySelector('#spell').focus()"><span class="spell-text" id="spellText">${'○'.repeat([...w.reading].length).split('').map(()=>'<span class="spell-ghost">○</span>').join('')}</span><input class="spell-input" id="spell" type="text" autocomplete="off" autocapitalize="off" aria-label="拼写"><button class="spell-clear" id="spellClear" disabled onclick="event.stopPropagation();clearSpell()" aria-label="清空输入">×</button></div></div><div class="spellForgotWrap"><button class="ghost-btn forgot-main" aria-label="忘记这个词，看答案" onclick="forget()">忘记</button></div><div class="confirmWrap"><button class="pill-btn pill-black confirmPill" id="spellConfirm" disabled aria-label="确定" onclick="checkSpell()">确定</button></div>`;
  }else{
   const optsCls=isWordPrompt?'optsWord':ans?'optsFeedback':'optsNear';
   body=`<div class="options-a ${optsCls}">${task.options.map(o=>{let cls='opt';if(ans){if(o===valueFor(w,task.type))cls+=' correct';else if(o===ans.selected)cls+=' wrong';else cls+=' dimmed'}
@@ -177,9 +177,9 @@ function settingsPanel(){return `<div class="hairline settingsPanel"><div class=
  <label class="setRow">每日新词（个）<input class="setting-input" type="number" min="1" aria-label="每日新词个数" value="${state.settings.newCap}" onchange="state.settings.newCap=Math.max(1,+this.value||30);save();render()"></label>
  <label class="setRow">每日复习上限（个）<input class="setting-input" type="number" min="1" aria-label="每日复习上限个数" value="${state.settings.reviewCap}" onchange="state.settings.reviewCap=Math.max(1,+this.value||120);save();render()"></label>
  <label class="setRow">目标记忆率（%）<input class="setting-input" type="number" min="70" max="99" aria-label="目标记忆率百分比" value="${Math.round(state.settings.retention*100)}" onchange="state.settings.retention=Math.min(.99,Math.max(.7,(+this.value||90)/100));save();render()"></label>
- <div class="clearRow"><button class="forgot-btn" aria-label="清空全部数据" onclick="openClear()">清空数据</button><button class="pill-btn pill-black savePill" onclick="showSettings=false;render()">保存</button></div>
- <div class="hairline backupRow"><span>备份<span class="backupMeta">${state.lastBackup?'上次备份 '+esc(state.lastBackup):'还没备份过'}</span></span><span class="btnPair"><button class="forgot-btn" aria-label="导出备份文件" onclick="exportBackup()">导出备份</button><button class="forgot-btn" aria-label="导入备份文件" onclick="document.querySelector('#file').click()">导入备份</button></span></div>
- <div class="hairline gistBlock"><p class="muted small gistText">自动备份（可选）：填入自己的 GitHub Gist token 后，进度变化会自动同步到私有 Gist。Token 只存在这台设备浏览器里。</p>
+ <div class="clearRow"><button class="forgot-btn" aria-label="清除全部数据" onclick="openClear()">清除全部数据</button><button class="pill-btn pill-black savePill" onclick="showSettings=false;render()">保存</button></div>
+ <div class="hairline backupRow"><span>备份<span class="backupMeta">${state.lastBackup?'上次备份 '+esc(state.lastBackup):'未备份'}</span></span><span class="btnPair"><button class="forgot-btn" aria-label="导出备份文件" onclick="exportBackup()">导出备份</button><button class="forgot-btn" aria-label="导入备份文件" onclick="document.querySelector('#file').click()">导入备份</button></span></div>
+ <div class="hairline gistBlock"><p class="muted small gistText">自动备份：同步到私有 Gist。Token 仅存本机。</p>
  <div class="setRow"><span>Gist token</span><input class="setting-input token-input" type="password" aria-label="Gist token" value="${esc(localStorage.getItem(CONFIG.gistTokenKey)||'')}" onchange="localStorage.setItem('${CONFIG.gistTokenKey}',this.value.trim());scheduleSync(true)"></div>
  <p class="muted small" id="syncState">${state.lastSync?'上次同步：'+esc(state.lastSync):''}</p></div>
  <div id="modal"></div></div></div>`}
@@ -187,19 +187,18 @@ function settings(){showSettings=true;view='home';home()}
 function openClear(){clearStep=1;drawClear()}
 function closeClear(){clearStep=0;const m=$('#modal');if(m)m.innerHTML=''}
 function drawClear(){const m=$('#modal');if(!m)return;
- if(clearStep===1){m.innerHTML=`<div class="modalMask" onclick="if(event.target===this)closeClear()"><div class="modal" role="dialog" aria-modal="true"><h3>${CONFIG.variant==='moji'?'清空全部数据？':'清除数据？'}</h3><p>进度、复习记录、计时和设置都会删掉，不能恢复。</p><p class="muted">建议先导出备份。</p><div class="modalActions"><button onclick="closeClear()">取消</button><button class="primaryBtn" onclick="exportBackup()">导出备份</button><button class="dangerBtn" onclick="clearStep=2;drawClear()">${CONFIG.variant==='moji'?'确认清空':'继续清除'}</button></div></div></div>`}
- else if(clearStep===2){m.innerHTML=`<div class="modalMask" onclick="if(event.target===this)closeClear()"><div class="modal" role="dialog" aria-modal="true"><h3>真的清除？</h3><p>这一步点了就删完了。</p><label class="confirmCheck"><input id="clearCheck" type="checkbox" onchange="document.querySelector('#finalClear').disabled=!this.checked"> 我知道不能恢复</label><div class="modalActions"><button onclick="closeClear()">取消</button><button id="finalClear" class="dangerBtn" disabled onclick="doClear()">清除全部数据</button></div></div></div>`}}
+ if(clearStep>=1){m.innerHTML=`<div class="modalMask" onclick="if(event.target===this)closeClear()"><div class="modal" role="dialog" aria-modal="true"><h3>清除全部数据？</h3><p>无法恢复。</p><div class="modalActions"><button onclick="closeClear()">取消</button><button class="dangerBtn" onclick="doClear()">清除</button></div></div></div>`}}
 function doClear(){const token=localStorage.getItem(CONFIG.gistTokenKey);localStorage.removeItem(CONFIG.storage);localStorage.removeItem(CONFIG.gistIdKey);
  if(token)localStorage.setItem(CONFIG.gistTokenKey,token);
- state=defaults();selected=null;view='home';clearStep=0;showSettings=false;save();render();alert('数据已清除')}
+ state=defaults();selected=null;view='home';clearStep=0;showSettings=false;save();render();alert('已清除')}
 function exportBackup(){state.lastBackup=new Date().toLocaleString();save();const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=CONFIG.backupName;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  if(view==='settings'&&clearStep===0)render()}
 document.addEventListener('DOMContentLoaded',()=>{const f=$('#file');if(!f)return;
  f.onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());if(!data.cards||!data.settings)throw 0;
   const count=Object.keys(data.done||{}).length;
-  if(confirm(`导入备份并覆盖当前进度？备份里已背完 ${count} 词。`)){state={...defaults(),...data,settings:{...defaults().settings,...data.settings}};save();view='home';render()}
- }catch{alert('不是这个软件的备份文件')}finally{e.target.value=''}}});
+  if(confirm(`覆盖当前进度？已背完 ${count} 词。`)){state={...defaults(),...data,settings:{...defaults().settings,...data.settings}};save();view='home';render()}
+ }catch{alert('备份文件无效')}finally{e.target.value=''}}});
 let syncTimer=null;function scheduleSync(now=false){clearTimeout(syncTimer);syncTimer=setTimeout(syncGist,now?100:3000)}
 async function syncGist(){const token=localStorage.getItem(CONFIG.gistTokenKey);if(!token)return;
  const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json','Content-Type':'application/json'};
