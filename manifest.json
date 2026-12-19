@@ -1,6 +1,6 @@
 {
-  "name": "单词",
-  "short_name": "单词",
+  "name": "ことば",
+  "short_name": "ことば",
   "start_url": ".",
   "display": "standalone",
   "background_color": "#e3edf6",
