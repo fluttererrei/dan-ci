@@ -174,7 +174,7 @@ function closeStudySettings(){studySettings=false;started=Date.now();const o=$('
 function mountStudySettings(){const old=$('#studySettingsOverlay');if(old)old.remove();const d=document.createElement('div');d.id='studySettingsOverlay';d.innerHTML=settingsOverlayHTML();document.body.appendChild(d)}
 function settingsOverlayHTML(){return `<div class="settingsMask" onclick="if(event.target===this)closeStudySettings()"><section class="settingsSheet" role="dialog" aria-modal="true" aria-label="设置"><div class="settingsSheetHead"><button class="settingsBack" aria-label="返回继续背词" onclick="closeStudySettings()">‹ 返回</button><h2>设置</h2><span></span></div>${settingsPanel(true)}</section></div>`}
 function settingsPanel(inStudy=false){return `<div class="inlineSettings">
- <div class="setRow"><span>每日新词</span><input type="number" min="1" value="${state.settings.newCap}" onchange="state.settings.newCap=Math.max(1,+this.value||30);save();if(!studySettings)render()"></div>
+ <div class="setRow"><span>每日新词上限（个）</span><input type="number" min="1" value="${state.settings.newCap}" onchange="state.settings.newCap=Math.max(1,+this.value||30);save();if(!studySettings)render()"></div>
  <div class="setRow"><span>每日复习上限</span><input type="number" min="1" value="${state.settings.reviewCap}" onchange="state.settings.reviewCap=Math.max(1,+this.value||120);save();if(!studySettings)render()"></div>
  <div class="setRow"><span>目标记忆率</span><input type="number" step="0.01" min="0.7" max="0.97" value="${state.settings.retention}" onchange="state.settings.retention=Math.min(.97,Math.max(.7,+this.value||.9));save();if(!studySettings)render()"></div>
  <div class="setRow"><span>备份</span><span class="buttonPair"><button onclick="exportBackup()">导出备份</button><button onclick="document.querySelector('#file').click()">导入备份</button></span></div>
@@ -184,7 +184,7 @@ function settingsPanel(inStudy=false){return `<div class="inlineSettings">
  <p class="muted small" id="syncState">${state.lastSync?'上次同步：'+state.lastSync:''}</p>
  <div class="dangerZone"><button class="clearData" onclick="openClear()">清除全部数据</button></div><div id="modal"></div></div>`}
 function settings(){$('#app').innerHTML=`<section class="screen listScreen"><div class="pageTop"><button onclick="view='home';render()">‹ 返回</button><h2>设置</h2><span></span></div>
- <div class="setRow"><span>每日新词</span><input type="number" min="1" value="${state.settings.newCap}" onchange="state.settings.newCap=Math.max(1,+this.value||30);save();if(!studySettings)render()"></div>
+ <div class="setRow"><span>每日新词上限（个）</span><input type="number" min="1" value="${state.settings.newCap}" onchange="state.settings.newCap=Math.max(1,+this.value||30);save();if(!studySettings)render()"></div>
  <div class="setRow"><span>每日复习上限</span><input type="number" min="1" value="${state.settings.reviewCap}" onchange="state.settings.reviewCap=Math.max(1,+this.value||120);save();if(!studySettings)render()"></div>
  <div class="setRow"><span>目标记忆率</span><input type="number" step="0.01" min="0.7" max="0.97" value="${state.settings.retention}" onchange="state.settings.retention=Math.min(.97,Math.max(.7,+this.value||.9));save();if(!studySettings)render()"></div>
  <div class="setRow"><span>备份</span><span class="buttonPair"><button onclick="exportBackup()">导出备份</button><button onclick="document.querySelector('#file').click()">导入备份</button></span></div>
