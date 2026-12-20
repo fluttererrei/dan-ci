@@ -446,3 +446,4 @@ html{background-color:#f7f9fc;background-image:none}
 .homeScreen{justify-content:flex-start}
 .meaningPromptBox{text-align:left}
 .meaningPromptBox .prompt-text{text-align:left}
+.homeScreen{justify-content:space-between}
