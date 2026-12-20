@@ -430,3 +430,13 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:100lvh;z-inde
 .previewWord sup{font-size:12px;color:#a85d6d}
 .previewReading{color:#546e88;font-size:14px;white-space:nowrap}
 .previewMeaning{color:#546e88;font-size:14px;margin-left:auto;text-align:right}
+
+/* 跳过按钮与确认弹窗修正 2026-12-20：按钮不压计时器，弹窗居中 */
+.skipPreviewBtn{top:calc(54px + env(safe-area-inset-top));right:20px;width:38px;height:38px}
+.modalMask{align-items:center!important;justify-content:center;padding:24px}
+.modal{width:min(320px,86vw);border-radius:24px;padding:26px 22px 20px;text-align:center;box-shadow:0 12px 40px rgb(34 56 79 / .18)}
+.modal h3{font-size:18px;font-weight:600;margin:0 0 20px}
+.modalActions{display:flex;gap:12px;justify-content:center}
+.modalActions button{flex:1;border:0;border-radius:999px;padding:12px 0;font-size:15px;background:rgb(34 56 79 / .07);color:#22384f;cursor:pointer}
+.modalActions button:last-child{background:#2e4a67;color:#fff;font-weight:600}
+.modalActions .dangerBtn{background:#c0392b!important;color:#fff}
