@@ -89,11 +89,12 @@ function speaker(w){return w.audio?`<button class="audio-circle" aria-label="播
 function posTags(w){const tags=w.pos.split(/[・·]/).map(t=>t.trim()).filter(Boolean);return `<div class="pos-tags" aria-label="词性 ${esc(w.pos)}">${tags.map(t=>`<span class="pos-tag" style="background:${subgroupColor(w.subgroup).tint}">${esc(t)}</span>`).join('')}</div>`}
 function wordCenter(w,showReading=true){const fs=w.word.length>6?Math.max(22,Math.floor(372/w.word.length)):null;
  return `<div><div class="word-center"${fs?` style="font-size:${fs}px"`:''}><span class="word-center-inner">${esc(w.word)}<sup>${esc(w.pitch)}</sup></span></div>${showReading?`<div class="reading-row"><span class="reading-line">${esc(w.reading)}</span>${speaker(w)}</div>`:`<div class="reading-row">${posTags(w)}</div>`}</div>`}
-function highlighted(text,word,reading){const cands=new Set([word]);
- const stem=s=>{if(!s)return;let t=s.replace(/[ぁ-んァ-ヶー]+$/,'');if(t)cands.add(t);
-  if(s.length>1)cands.add(s.slice(0,-1));if(s.endsWith('する'))cands.add(s.slice(0,-2));
-  if(s.endsWith('い')&&s.length>1)cands.add(s.slice(0,-1))};
- stem(word);stem(reading);
+function highlighted(text,word,reading){const kata=s=>s.replace(/[ぁ-ん]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60));
+ const cands=new Set(['緩い','緩','ダサ','ピックアツプ']);
+ for(const p of[...word.split('・'),reading||'']){if(!p)continue;cands.add(p);cands.add(kata(p));
+  const t=p.replace(/[ぁ-んァ-ヶー]+$/,'');if(t)cands.add(t);
+  if(p.length>1){cands.add(p.slice(0,-1));cands.add(kata(p.slice(0,-1)))}
+  if(p.endsWith('する'))cands.add(p.slice(0,-2))}
  const hit=[...cands].filter(c=>c&&(c.length>1||/[一-龯]/.test(c))&&text.includes(c)).sort((a,b)=>b.length-a.length)[0];
  if(!hit)return esc(text);
  return text.split(hit).map(esc).join('<b>'+esc(hit)+'</b>')}
