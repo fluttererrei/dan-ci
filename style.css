@@ -457,3 +457,8 @@ html{background-color:#f7f9fc;background-image:none}
 .choicePrompt .meaningPromptBox .prompt-text{text-align:center}
 .promptBlock{min-height:168px}
 .answeredPrompt{margin-top:clamp(40px,8vh,68px)}
+.infoBlock{position:absolute;top:calc(92px + env(safe-area-inset-top));left:20px;right:20px;z-index:5;background:rgb(255 255 255 / .82);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border-radius:16px;padding:11px 15px;box-shadow:0 1px 2px rgb(34 56 79 / .05),0 8px 24px rgb(34 56 79 / .10),inset 0 0 0 1px rgb(34 56 79 / .06);text-align:left}
+.infoLine1{font-size:17px;font-weight:600}
+.infoLine2{margin-top:4px;font-size:14px;display:flex;gap:12px;align-items:baseline}
+.promptBlock{min-height:0}
+.answeredPrompt{margin-top:clamp(40px,8vh,68px)}
