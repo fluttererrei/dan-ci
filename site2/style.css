@@ -442,3 +442,4 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:100lvh;z-inde
 .modalActions .dangerBtn{background:#c0392b!important;color:#fff}
 .modalMask{z-index:80}
 .skipPreviewBtn{top:calc(45px + env(safe-area-inset-top));right:18px;width:34px;height:34px}
+.skipPreviewBtn{background:none;box-shadow:none;border-radius:0;width:40px;height:40px;top:calc(42px + env(safe-area-inset-top));right:12px;color:#47617c}
