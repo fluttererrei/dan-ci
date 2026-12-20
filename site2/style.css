@@ -412,3 +412,8 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:100lvh;z-inde
 .wordList{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .modalMask,.settingsMask{height:100lvh;bottom:auto}
 .settingsSheet{min-height:100lvh;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+
+/* 底部遮挡修复续 2026-12-20：同新版，底部内边距补 100lvh-100dvh 差值。 */
+.modalMask{padding-bottom:calc(16px + (100lvh - 100dvh) + env(safe-area-inset-bottom))}
+.wordList{padding-bottom:calc(28px + (100lvh - 100dvh) + env(safe-area-inset-bottom))}
+.settingsSheet{padding-bottom:calc(28px + (100lvh - 100dvh) + env(safe-area-inset-bottom))}
