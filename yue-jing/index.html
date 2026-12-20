@@ -163,15 +163,12 @@ function predict(){
 function calHTML(center,probs,max,ov){
  const start=addD(center,-7);start.setDate(start.getDate()-start.getDay());
  let h='<table class="cal"><tr>'+["周日","周一","周二","周三","周四","周五","周六"].map(w=>`<th>${w}</th>`).join("")+"</tr>";
- let lastMon=-1;
  for(let r=0;r<4;r++){
-  for(let i=0;i<7;i++){const d=addD(start,r*7+i);
-   if(d.getMonth()!==lastMon){h+='<tr class="monrow'+(r===0?' first':'')+'">'+Array.from({length:7},(_,j)=>j===i?`<td><span class="mon">${d.getMonth()+1}月</span></td>`:"<td></td>").join("")+"</tr>";lastMon=d.getMonth()}}
   h+=r===0?'<tr class="firstrow">':"<tr>";
   for(let i=0;i<7;i++){const d=addD(start,r*7+i),s=fmt(d),off=Math.round((d-center)/864e5);
    const cls=(off>=0&&off<=5)?"dot hatch deep":((off>=-7&&off<0)||(off>=6&&off<=13))?"dot hatch":"dot";
    const ovCls=s===fmt(ov)?" ov":"";
-   h+=`<td><div class="${cls}${ovCls}">${d.getDate()}</div></td>`}
+   h+=`<td style="position:relative">${(r===0||d.getDate()===1)?`<span class="mon" style="position:absolute;top:-2px;left:50%;transform:translateX(-50%)">${d.getMonth()+1}月</span>`:""}<div class="${cls}${ovCls}" style="margin-top:14px">${d.getDate()}</div></td>`}
   h+="</tr>"}
  return h+"</table>";
 }
