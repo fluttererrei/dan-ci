@@ -120,7 +120,7 @@ function study(){const s=state.session;if(!s){view='home';return render()}
  if(s.preview.length){const w=wordById(s.preview[0]),total=s.previewTotal||s.preview.length;$('#app').innerHTML=detailPage(w,`预习 · ${total-s.preview.length+1}/${total}`,EYE_SVG,'<button class="pill-btn pill-black" aria-label="下一个" onclick="nextPreview()">→</button>');fitDetail();const sk=document.createElement('button');sk.className='skipPreviewBtn';sk.setAttribute('aria-label','跳过预习');sk.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M6 5.5v13l9-6.5z"/><rect x="16.5" y="5.5" width="2.6" height="13" rx="1.3"/></svg>';sk.onclick=openSkipPreview;const row=document.querySelector('.qtype-label')?.parentElement;if(row){row.classList.add('previewLabelRow');row.appendChild(sk)}else document.querySelector('.studyScreen').appendChild(sk);play(w.id,presentationKey('preview',w.id));return}
  if(!s.queue.length)return finish();
  const task=s.queue[0],w=wordById(task.id),names={meaning:'看单词选释义',kana:'看单词选假名',word:'看释义选单词',spell:'看释义拼单词'},icon=task.type==='spell'?PENCIL_SVG:EYE_SVG;
- if(s.answer?.revealed){$('#app').innerHTML=detailPage(w,names[task.type],icon,`<button class="pill-btn ${s.answer.ok?'pill-green':'pill-red'}" aria-label="下一个" onclick="nextTask()">→</button>`,true);fitDetail();return}
+ if(s.answer?.revealed){$('#app').innerHTML=detailPage(w,names[task.type],icon,`<button class="pill-btn pill-black" aria-label="下一个" onclick="nextTask()">→</button>`,true);fitDetail();return}
  answeredAt=Date.now();
  const isWordPrompt=task.type==='meaning'||task.type==='kana',ans=s.answer;
  const answeredChoice=ans&&task.type!=='spell';
@@ -129,7 +129,7 @@ function study(){const s=state.session;if(!s){view='home';return render()}
   :isWordPrompt
   ?`<div class="promptBlock">${wordCenter(w,!!ans)}${dotsHTML(w)}</div>`
   :ans?`<div class="promptBlock">${wordCenter(w,true)}${dotsHTML(w)}</div>`
-  :`<div class="promptBlock"><div class="meaningPromptBox"><div class="prompt-text">${esc(w.meaning)}</div></div>${dotsHTML(w,'left')}</div><div class="posTagsWrap">${posTags(w)}</div>`;
+  :`<div class="promptBlock"><div class="meaningPromptBox"><div class="prompt-text">${esc(w.meaning)}</div></div>${dotsHTML(w)}</div><div class="posTagsWrap">${posTags(w)}</div>`;
  let body='';
  if(task.type==='spell'){
   body=`<div class="spellBarWrap"><div class="spell-bar" role="button" aria-label="输入" onclick="document.querySelector('#spell').focus()"><span class="spell-text" id="spellText">${'○'.repeat([...w.word].length).split('').map(()=>'<span class="spell-ghost">○</span>').join('')}</span><input class="spell-input" id="spell" type="text" lang="ja" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="拼写"><button class="spell-clear" id="spellClear" disabled onclick="event.stopPropagation();clearSpell()" aria-label="清空输入">×</button></div></div><div class="spellForgotWrap"><button class="ghost-btn forgot-main" aria-label="忘记这个词，看答案" onclick="forget()">忘记</button></div><div class="confirmWrap"><button class="pill-btn pill-black confirmPill" id="spellConfirm" disabled aria-label="确定" onclick="checkSpell()">确定</button></div>`;
@@ -137,7 +137,7 @@ function study(){const s=state.session;if(!s){view='home';return render()}
   const optsCls=isWordPrompt?'optsWord':ans?'optsFeedback':'optsNear';
   body=`<div class="options-a ${optsCls}">${task.options.map(o=>{let cls='opt';if(ans){if(o===valueFor(w,task.type))cls+=' correct';else if(o===ans.selected)cls+=' wrong';else cls+=' dimmed'}
    return `<button class="${cls}" ${ans?'disabled':''} aria-label="选项 ${esc(o)}" data-v="${esc(o)}" onclick="choose(this)">${esc(o)}</button>`}).join('')}</div>
-   ${ans?`<div class="feedbackPillWrap"><button class="pill-btn ${ans.ok?'pill-green':'pill-red'}" aria-label="下一个" onclick="nextTask()">→</button></div>`:`<div class="forgotWrap"><button class="ghost-btn forgot-main" aria-label="忘记这个词，看答案" onclick="forget()">忘记</button></div>`}`;
+   ${ans?`<div class="feedbackPillWrap"><button class="pill-btn pill-black" aria-label="下一个" onclick="nextTask()">→</button></div>`:`<div class="forgotWrap"><button class="ghost-btn forgot-main" aria-label="忘记这个词，看答案" onclick="forget()">忘记</button></div>`}`;
  }
  $('#app').innerHTML=`<section class="screen moji-page studyScreen">${studyTop()}<div><span class="qtype-label">${icon}${names[task.type]}</span></div>${promptHTML}${body}</section>`;
  if(task.type==='meaning'&&!s.answer)play(w.id,presentationKey('front',w.id));
@@ -232,10 +232,10 @@ function stats(){const now=Date.now(),from=now-statsRange*864e5,logs=state.log.f
  $('#app').innerHTML=`<section class="screen"><div class="statsHead"><span class="qtype-label">统计</span><button class="forgot-btn statsBack" onclick="view='home';render()">返回</button></div>
  <div class="rangeTabs">${[[30,'1个月'],[90,'3个月'],[365,'1年']].map(([n,l])=>`<button class="${statsRange===n?'on':''}" onclick="statsRange=${n};render()">${l}</button>`).join('')}</div>
  <div class="statsScroll"><div class="statGrid">
- <div class="statCard"><span>今天</span><b>${dueWords().length}</b><small>待复习</small></div>
+ <div class="statCard"><span>今天答题</span><b>${state.log.filter(x=>dayStr(x.at)===dayStr(now)).length}</b><small>题</small></div>
  <div class="statCard"><span>已背完</span><b>${doneCount()}</b><small>/ ${W.length}</small></div>
  <div class="statCard"><span>保留率</span><b>${retention}%</b><small>${ok} / ${logs.length}</small></div>
- <div class="statCard"><span>学习量</span><b>${timings.reduce((a,t)=>a+t.count,0)}</b><small>词</small></div></div>
+ <div class="statCard"><span>待复习</span><b>${dueWords().length}</b><small>词</small></div></div>
  <div class="statSection"><h2>预测</h2><div class="statSectionBody"><div class="bars">${forecast.map(x=>`<div><span>${x.label}</span><i><b style="width:${x.count/maxF*100}%"></b></i><b>${x.count}</b></div>`).join('')}</div></div></div>
  <div class="statSection"><h2>复习间隔</h2><div class="statSectionBody"><div class="miniGrid">${intervals.map(x=>`<div><span>${x.label}</span><b>${x.count}</b></div>`).join('')}</div></div></div>
  <div class="statSection"><h2>回答分布</h2><div class="statSectionBody"><div class="miniGrid">${grades.map(x=>`<div><span>${{again:'忘记',hard:'困难',good:'良好',easy:'简单'}[x.g]}</span><b>${x.count}</b></div>`).join('')}</div></div></div>
@@ -250,7 +250,7 @@ function settingsPanel(inStudy=false){return `<div class="hairline settingsPanel
  <label class="setRow">每日复习上限（个）<input class="setting-input" type="number" min="1" aria-label="每日复习上限个数" value="${state.settings.reviewCap}" data-cap="review" onchange="setReviewCap(this.value)"></label>
  <label class="setRow">目标记忆率（%）<input class="setting-input" type="number" min="70" max="99" aria-label="目标记忆率百分比" value="${Math.round(state.settings.retention*100)}" onchange="state.settings.retention=Math.min(.99,Math.max(.7,(+this.value||90)/100));save();if(!studySettings)render()"></label>
  <div class="setRow"><span>预习模式</span><span class="segControl" role="group" aria-label="预习模式"><button class="segBtn${state.settings.previewMode!=='list'?' segOn':''}" aria-pressed="${state.settings.previewMode!=='list'}" onclick="setPreviewMode('card')">卡片</button><button class="segBtn${state.settings.previewMode==='list'?' segOn':''}" aria-pressed="${state.settings.previewMode==='list'}" onclick="setPreviewMode('list')">滑动</button></span></div>
- <div class="clearRow"><button class="forgot-btn" aria-label="清除全部数据" onclick="openClear()">清除全部数据</button><button class="pill-btn pill-black savePill" onclick="if(studySettings)closeStudySettings();else{showSettings=false;render()}">保存</button></div>
+ <div class="clearRow"><button class="forgot-btn" aria-label="清除全部数据" onclick="openClear()">清除全部数据</button></div>
  <div class="hairline backupRow"><span>备份<span class="backupMeta">${state.lastBackup?'上次备份 '+esc(state.lastBackup):'未备份'}</span></span><span class="btnPair"><button class="forgot-btn" aria-label="导出备份文件" onclick="exportBackup()">导出备份</button><button class="forgot-btn" aria-label="导入备份文件" onclick="document.querySelector('#file').click()">导入备份</button></span></div>
  <div class="hairline gistBlock"><p class="muted small gistText">自动备份：同步到私有 Gist。Token 仅存本机。</p>
  <div class="setRow"><span>Gist token</span><input class="setting-input token-input" type="password" aria-label="Gist token" value="${esc(localStorage.getItem(CONFIG.gistTokenKey)||'')}" onchange="localStorage.setItem('${CONFIG.gistTokenKey}',this.value.trim());scheduleSync(true)"></div>
