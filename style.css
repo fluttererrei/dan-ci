@@ -329,3 +329,15 @@ html{background-color:#f7f9fc;background-image:none}
 .modalMask{padding-bottom:calc(16px + (100lvh - 100dvh) + env(safe-area-inset-bottom))}
 .statsScroll,.browseList{padding-bottom:calc(28px + (100lvh - 100dvh) + env(safe-area-inset-bottom))}
 .settingsSheet{padding-bottom:calc(28px + (100lvh - 100dvh) + env(safe-area-inset-bottom))}
+
+/* 答后原页信息卡 2026-12-20（新版；白色版保留原流程） */
+.infoCard{background:#eef3f8;border-radius:18px;padding:16px 18px;margin-top:16px;text-align:left}
+.infoCardWord{font-size:26px;font-weight:700;color:var(--ink)}
+.infoCardSep{font-weight:400;color:var(--ink-dim)}
+.infoCardPitch{font-size:20px}
+.infoCardRow{margin-top:10px;font-size:18px;display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+.infoTag{border-bottom:4px solid var(--primary);border-radius:2px;padding-bottom:1px;color:var(--ink)}
+.infoMeaning{color:var(--ink-dim)}
+.answeredPrompt{margin-top:28px}
+.answerBadgeWrap{text-align:center;margin-top:12px}
+.answerBadge{background:#dbe4ee;color:var(--ink-dim);border-radius:999px;padding:3px 16px;font-size:15px;font-weight:600}
