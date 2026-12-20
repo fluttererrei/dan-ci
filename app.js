@@ -29,7 +29,7 @@ function home(){const d=doneCount(),pool=W.filter(w=>(!selected||w.subgroup===se
  $('#app').innerHTML=`<section class="screen moji-page homeScreen"><div class="homeTop"><span class="bookWrap"><button class="list-switch" aria-label="词单 N3，点击切换词单" aria-expanded="${showBook}" onclick="showBook=!showBook;render()">N3${CHEVRON_SVG}</button>${showBook?`<div class="bookMenu"><button class="list-option selected" aria-pressed="true" onclick="showBook=false;render()"><span>N3<span class="bookCheck">✓</span></span><span class="bookMeta">已背完 ${d} / ${W.length}</span></button></div>`:''}</span><span class="homeLinks"><button class="forgot-btn" aria-label="查看统计" onclick="view='stats';render()">统计</button><button class="forgot-btn" aria-label="浏览当前分组的词" onclick="view='browse';render()">浏览</button></span></div>
  <div class="homeProgress"><div class="doneLabel">已背完</div><div class="doneNum"><b>${d}</b><span> / ${W.length}</span></div><div class="mainBar" role="progressbar" aria-label="N3 已背完 ${d} / ${W.length}" aria-valuenow="${d}" aria-valuemax="${W.length}"><i style="width:${d/W.length*100}%"></i></div></div>
  <div class="scopeGrid">${subgroups().map(g=>{const l=W.filter(w=>w.subgroup===g),c=doneCount(l),col=subgroupColor(g),sel=selected===g;return `<button class="scopeBtn" style="background:${col.tint};box-shadow:${sel?`inset 0 0 0 2px ${col.deep}`:'inset 0 0 0 1px rgb(34 56 79 / .06)'}" aria-label="分组 ${g}，已背完 ${c} / ${l.length}，点击单独背这个分组" aria-pressed="${sel}" onclick="setScope('${g}')"><span class="scopeName" style="color:${col.deep};font-weight:${sel?600:500}">${g.replace('-汉字','')}</span><span class="scopeCount">${c} / ${l.length}</span><span class="scopeBar"><i style="width:${c/l.length*100}%;background:${col.deep}"></i></span></button>`}).join('')}</div>
- <div class="homeActions">${state.session?`<div class="continueWrap"><button class="pill-btn pill-black pill-wide" onclick="resume()">继续上次：${esc(state.session.label)}（${state.session.words.length}）</button></div>`:''}
+ <div class="homeActions">${state.session?`<div class="continueWrap"><button class="pill-btn pill-black pill-wide" onclick="resume()">继续上次：${esc(state.session.label.replace('-汉字',''))}（${state.session.words.length}）</button></div>`:''}
  <div class="entryRow${state.session?' withContinue':''}"><button class="entry-card" aria-label="复习，需要复习 ${reviewCount} 个词" ${reviewCount?'':'disabled'} onclick="startReview()"><span class="entry-title">复习</span><span class="entry-count">${reviewCount}</span></button><button class="entry-card entry-new" aria-label="新学${selected?' '+selected:''}，还有 ${pool.length} 个词没背完" onclick="startNew()"><span class="entry-title">新学${selected?' · '+esc(selected):''}</span><span class="entry-count">${pool.length}</span></button></div></div>
  <div class="settingsBlock"><button class="forgot-btn settingsToggle" aria-expanded="${showSettings}" onclick="openStudySettings()">设置</button></div></section>`}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -90,14 +90,13 @@ function posTags(w){const tags=w.pos.split(/[・·]/).map(t=>t.trim()).filter(Bo
 function wordCenter(w,showReading=true){const fs=w.word.length>6?Math.max(22,Math.floor(372/w.word.length)):null;
  return `<div><div class="word-center"${fs?` style="font-size:${fs}px"`:''}><span class="word-center-inner">${esc(w.word)}<sup>${esc(w.pitch)}</sup></span></div>${showReading?`<div class="reading-row"><span class="reading-line">${esc(w.reading)}</span>${speaker(w)}</div>`:`<div class="reading-row">${posTags(w)}</div>`}</div>`}
 function highlighted(text,word,reading){const kata=s=>s.replace(/[ぁ-ん]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60));
- const cands=new Set(['緩い','緩','ダサ','ピックアツプ','ひか','かき混ぜ']);
+ const cands=new Set(['緩い','緩','ダサ','ピックアツプ','ひか','かき混ぜ','祇め']);
  for(const p of[...word.split('・'),reading||'']){if(!p)continue;cands.add(p);cands.add(kata(p));
   const t=p.replace(/[ぁ-んァ-ヶー]+$/,'');if(t)cands.add(t);
   if(p.length>1){cands.add(p.slice(0,-1));cands.add(kata(p.slice(0,-1)))}
   if(p.endsWith('する'))cands.add(p.slice(0,-2))}
- const hit=[...cands].filter(c=>c&&(c.length>1||/[一-龯]/.test(c))&&text.includes(c)).sort((a,b)=>b.length-a.length)[0];
- if(!hit)return esc(text);
- return text.split(hit).map(esc).join('<b>'+esc(hit)+'</b>')}
+ const hit=[...cands].filter(c=>c&&text.includes(c)).sort((a,b)=>b.length-a.length)[0];
+ return hit?esc(text).replace(esc(hit),`<b>${esc(hit)}</b>`):esc(text)}
 function synonymItems(w){let items=[];(w.synonyms||[]).forEach(s=>{if(!s.includes('：')&&s.includes('、')&&s.length<40)items.push(...s.split('、'));else items.push(s)});return items}
 function detailBody(w){const ex=w.examples||[],col=w.collocations||[],syn=synonymItems(w),plain=syn.filter(s=>!s.includes('：')),dist=syn.filter(s=>s.includes('：'));
  return `<div>${posTags(w)}<div class="meaning-box">${esc(w.meaning)}</div>
@@ -138,7 +137,7 @@ function study(){const s=state.session;if(!s){view='home';return render()}
   const optsCls=isWordPrompt?'optsWord':ans?'optsFeedback':'optsNear';
   body=`<div class="options-a ${optsCls}">${task.options.map(o=>{let cls='opt';if(ans){if(o===valueFor(w,task.type))cls+=' correct';else if(o===ans.selected)cls+=' wrong';else cls+=' dimmed'}
    return `<button class="${cls}" ${ans?'disabled':''} aria-label="选项 ${esc(o)}" data-v="${esc(o)}" onclick="choose(this)">${esc(o)}</button>`}).join('')}</div>
-   ${ans?`<div class="feedbackPillWrap"><button class="pill-btn ${s.answer.ok?'pill-green':'pill-red'}" aria-label="下一个" onclick="nextTask()">→</button></div>`:`<div class="forgotWrap"><button class="ghost-btn forgot-main" aria-label="忘记这个词，看答案" onclick="forget()">忘记</button></div>`}`;
+   ${ans?`<div class="feedbackPillWrap"><button class="pill-btn ${ans.ok?'pill-green':'pill-red'}" aria-label="下一个" onclick="nextTask()">→</button></div>`:`<div class="forgotWrap"><button class="ghost-btn forgot-main" aria-label="忘记这个词，看答案" onclick="forget()">忘记</button></div>`}`;
  }
  $('#app').innerHTML=`<section class="screen moji-page studyScreen">${studyTop()}<div><span class="qtype-label">${icon}${names[task.type]}</span></div>${promptHTML}${body}</section>`;
  if(task.type==='meaning'&&!s.answer)play(w.id,presentationKey('front',w.id));
