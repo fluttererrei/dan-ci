@@ -392,3 +392,9 @@ html{background-color:#f7f9fc;background-image:none}
 .infoCardWord{font-size:16px}
 .infoCardRow{font-size:14px;margin-top:3px}
 .infoMeaning{color:var(--ink);font-weight:600;font-size:15px}
+
+/* 释义小块单行修正 2026-12-20：不许盖住单词 */
+.infoCard{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:9px 14px 9px 16px;top:calc(94px + env(safe-area-inset-top))}
+.infoCardWord{font-size:16px;white-space:nowrap}
+.infoCardRow{margin:0;font-size:13.5px;gap:10px}
+.infoMeaning{font-size:14.5px}
