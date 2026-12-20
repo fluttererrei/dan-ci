@@ -36,24 +36,26 @@ function home(){const d=doneCount(),pool=W.filter(w=>(!selected||w.subgroup===se
  <button class="settingsLink" onclick="openStudySettings()">设置</button></section>`}
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function valueFor(w,type){return type==='meaning'?w.meaning:type==='kana'?w.reading:w.word}
-function makeOptions(w,type){const val=valueFor(w,type);let pool=W.filter(x=>x.id!==w.id&&valueFor(x,type)!==val);
- const same=shuffle(pool.filter(x=>x.subgroup===w.subgroup)),rest=shuffle(pool.filter(x=>x.subgroup!==w.subgroup));
- return shuffle([val,...[...same,...rest].slice(0,3).map(x=>valueFor(x,type))])}
-function interleaveTasks(tasks,previous=null){let pool=shuffle(tasks),out=[],prev=previous;
- while(pool.length){let candidates=pool.filter(t=>!prev||t.id!==prev.id);
-  const differentType=candidates.filter(t=>!prev||t.type!==prev.type);
-  if(differentType.length)candidates=differentType;
-  if(!candidates.length)candidates=pool;
-  const remaining={},wordRemaining={};pool.forEach(t=>{remaining[t.type]=(remaining[t.type]||0)+1;wordRemaining[t.id]=(wordRemaining[t.id]||0)+1});
-  candidates.sort((a,b)=>(remaining[b.type]+wordRemaining[b.id]*2+Math.random()*1.5)-(remaining[a.type]+wordRemaining[a.id]*2+Math.random()*1.5));
-  const next=candidates[0];out.push(next);pool.splice(pool.indexOf(next),1);prev=next}
- return out}
-function makeTasks(words,kind){let t=[];words.forEach(w=>{const types=kind==='review'?['meaning','kana','word']:['meaning','kana','word','spell'];
- types.forEach(type=>{if(type==='kana'&&!/[\u3400-\u9fff]/.test(w.word))return;t.push({id:w.id,type,options:type==='spell'?null:makeOptions(w,type)})})});
- return interleaveTasks(t)}
-function repairQueue(){const s=state.session;if(!s||s.queue.length<2)return;
- if(s.answer)s.queue=[s.queue[0],...interleaveTasks(s.queue.slice(1),s.queue[0])];
- else s.queue=interleaveTasks(s.queue)}
+function makeOptions(w,type,block){const val=valueFor(w,type);const inBlock=shuffle((block||[]).filter(x=>x.id!==w.id&&valueFor(x,type)!==val));
+ let pool=inBlock;if(pool.length<3){const seen=new Set(pool.map(x=>valueFor(x,type)));pool=[...pool,...shuffle(W.filter(x=>x.id!==w.id&&valueFor(x,type)!==val&&!seen.has(valueFor(x,type))))]}
+ return shuffle([val,...pool.slice(0,3).map(x=>valueFor(x,type))])}
+function typesFor(w,kind){const types=kind==='review'?['meaning','kana','word']:['meaning','kana','word','spell'];
+ return types.filter(type=>type!=='kana'||/[\u3400-\u9fff]/.test(w.word))}
+function needFor(w,kind){return typesFor(w,kind).length}
+// MOJi queue logic: words are cut into blocks of 10 in list order; each block's
+// word order is shuffled once and kept for every round; each word's question
+// types are shuffled once; tasks are queued round by round (round 1: every word
+// in the block once, then round 2, ...) and blocks follow each other in one
+// single queue. There is no block-switch trigger: overlap happens only when a
+// wrong task is reinserted 6 positions back across a block boundary.
+function makeTasks(words,kind){const queue=[];
+ for(let i=0;i<words.length;i+=10){const block=words.slice(i,i+10),order=shuffle(block);
+  const perWord=order.map(w=>({w,types:shuffle(typesFor(w,kind))}));
+  const rounds=Math.max(...perWord.map(x=>x.types.length));
+  for(let r=0;r<rounds;r++)for(const {w,types} of perWord){if(r>=types.length)continue;
+   const type=types[r];queue.push({id:w.id,type,options:type==='spell'?null:makeOptions(w,type,block)})}}
+ return queue}
+function repairQueue(){/* MOJi queue order is fixed once generated; never reshuffle on resume */}
 function startNew(){if(state.session)return state.session.kind==='new'?resume():undefined;if(backlogPaused())return alert('先复习');
  const scope=selected,redo=introducedIncomplete(scope),allow=Math.max(0,state.settings.newCap-newToday());
  const fresh=newPool(scope).slice(0,Math.max(0,allow-redo.length)),words=[...redo,...fresh].slice(0,Math.max(allow,redo.length));
@@ -90,9 +92,9 @@ function detailModules(w,showMeaning=true){const ex=w.examples||[],col=w.colloca
  ${syn.length?`<div class="module inlineModule"><span class="moduleLabel">近义</span><span class="synonym">${syn.map((s,i)=>`${i+1}、${esc(s)}`).join('　')}</span></div>`:''}
  </div>`}
 function detailHTML(w,tag=''){return `<div class="whiteDetail detailExact">${tag?`<div class="answerTag">${tag}</div>`:''}<div class="detailWord"><span class="detailWordInner">${esc(w.word)}<span class="pitch">${esc(w.pitch)}</span></span></div><div class="reading">${esc(w.reading)}</div><div class="speakerCircle">${speaker(w)}</div>${dotsHTML(w)}<div class="detailMeaningRow"><span class="detailPosChip">${esc(w.pos)}</span><span class="detailMeaning">${esc(w.meaning)}</span></div><div class="detailDivider"></div>${detailModules(w,false)}</div>`}
-function studyTop(label='',tag=''){const s=state.session,done=s?s.words.filter(id=>{const need=s.kind==='review'?3:(/[\u3400-\u9fff]/.test(wordById(id).word)?4:3);return(s.doneTypes[id]||0)>=need}).length:0;
+function studyTop(label='',tag=''){const s=state.session,done=s?s.words.filter(id=>{return(s.doneTypes[id]||0)>=needFor(wordById(id),s.kind)}).length:0;
  return `<div class="studyTop exactTop"><div class="studyType">${esc(label)}</div><div class="batchProgress">${done} / ${s?s.words.length:0}</div><div class="studyRight"><span class="timer" id="timer">${fmt(elapsed())}</span>${tag||'<button class="exitBtn" onclick="exitStudy()">退出</button>'}<button class="exitBtn menuBtn" aria-label="设置" onclick="openStudySettings()">⋮</button></div></div>`}
-function dotsHTML(w){const s=state.session,total=!s?4:s.kind==='review'?3:(/[\u3400-\u9fff]/.test(w.word)?4:3),done=Math.min(total,s?(s.doneTypes[w.id]||0):0);
+function dotsHTML(w){const s=state.session,total=!s?4:needFor(w,s.kind),done=Math.min(total,s?(s.doneTypes[w.id]||0):0);
  return `<div class="dots">${Array.from({length:total},(_,i)=>`<span class="${i<done?'on':''}"></span>`).join('')}</div>`}
 function study(){const s=state.session;if(!s){view='home';return render()}
  if(s.preview.length){const w=wordById(s.preview[0]);$('#app').innerHTML=`<section class="screen studyScreen">${studyTop('预习')}<div class="detailWrap">${detailHTML(w)}</div><button class="next" onclick="nextPreview()">下一个 →</button></section>`;play(w.id,presentationKey('preview',w.id));return}
@@ -132,14 +134,14 @@ function syncSpellSlots(){const inp=$('#spell');if(!inp)return;const chars=[...i
 function clearSpell(){const inp=$('#spell');inp.value='';syncSpellSlots();inp.focus()}
 function toHira(s){return s.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60))}
 function checkSpell(){pendingAudio=null;const s=state.session,task=s.queue[0],w=wordById(task.id),inp=$('#spell'),v=inp.value.trim();if(!v)return;
- const ok=v===w.word||toHira(v)===toHira(w.reading);
+ const ok=toHira(v)===toHira(w.reading);
  if(!ok){recordPerf(w,false,false);inp.classList.add('spellWrong');setTimeout(()=>{inp.value='';syncSpellSlots();inp.classList.remove('spellWrong');inp.focus()},350);persist();return}
  s.answer={selected:v,ok:true,revealed:true};recordPerf(w,true,false);persist();render();play(w.id,presentationKey('answer',w.id))}
 function forget(){pendingAudio=null;const s=state.session,task=s.queue[0],w=wordById(task.id);s.answer={selected:null,ok:false,forgot:true,revealed:true};recordPerf(w,false,true);persist();render();play(w.id,presentationKey('answer',w.id))}
 function nextTask(){pendingAudio=null;const s=state.session,task=s.queue.shift(),ok=s.answer?.ok;
- if(ok){s.doneTypes[task.id]=(s.doneTypes[task.id]||0)+1;const need=s.kind==='review'?3:(/[\u3400-\u9fff]/.test(wordById(task.id).word)?4:3);if(s.doneTypes[task.id]>=need&&!(s.graded||{})[task.id]){s.graded=s.graded||{};s.graded[task.id]=1;applyGrade(wordById(task.id))}}
- else s.queue.splice(Math.min(s.queue.length,3+Math.floor(Math.random()*3)),0,task);
- s.queue=interleaveTasks(s.queue,task);s.presentation=(s.presentation||0)+1;s.answer=null;persist();render()}
+ if(ok){s.doneTypes[task.id]=(s.doneTypes[task.id]||0)+1;const need=needFor(wordById(task.id),s.kind);if(s.doneTypes[task.id]>=need&&!(s.graded||{})[task.id]){s.graded=s.graded||{};s.graded[task.id]=1;applyGrade(wordById(task.id))}}
+ else s.queue.splice(Math.min(s.queue.length,5),0,task);
+ s.presentation=(s.presentation||0)+1;s.answer=null;persist();render()}
 const FSRS_W=[0.212,1.2931,2.3065,8.2956,6.4133,0.8334,3.0194,0.001,1.8722,0.1666,0.796,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542];
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 function recordPerf(w,ok,forgot){const s=state.session;if(!s)return;const seconds=Math.max(0,(Date.now()-answeredAt)/1000);
