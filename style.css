@@ -435,8 +435,3 @@ html{background-color:#f7f9fc;background-image:none}
 .previewLabelRow .skipPreviewBtn{position:static;width:40px;height:24px;background:none;box-shadow:none}
 .clearToast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:90;background:rgb(34 56 79 / .88);color:#fff;font-size:15px;padding:12px 26px;border-radius:999px;box-shadow:0 10px 30px rgb(34 56 79 / .25)}
 .modalMask{height:100lvh;box-shadow:0 60vh 0 rgb(34 56 79 / .32)}
-.badgeGhost{visibility:hidden}
-.choicePrompt .meaningPromptBox{text-align:center}
-.choicePrompt .meaningPromptBox .prompt-text{text-align:center}
-.promptBlock{min-height:168px}
-.answeredPrompt{margin-top:clamp(40px,8vh,68px)}
