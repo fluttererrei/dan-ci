@@ -406,3 +406,9 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:100lvh;z-inde
 #app{height:100dvh}
 .screen{height:100dvh;max-height:100dvh}
 .settingsSheet{min-height:100dvh}
+
+/* 底部遮挡修复 2026-12-20：同新版，滚动页与固定遮罩用 100lvh 铺满整屏。 */
+.screen.listScreen{height:100lvh;max-height:100lvh}
+.wordList{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.modalMask,.settingsMask{height:100lvh;bottom:auto}
+.settingsSheet{min-height:100lvh;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
