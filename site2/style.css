@@ -440,3 +440,4 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:100lvh;z-inde
 .modalActions button{flex:1;border:0;border-radius:999px;padding:12px 0;font-size:15px;background:rgb(34 56 79 / .07);color:#22384f;cursor:pointer}
 .modalActions button:last-child{background:#2e4a67;color:#fff;font-weight:600}
 .modalActions .dangerBtn{background:#c0392b!important;color:#fff}
+.modalMask{z-index:80}
