@@ -89,11 +89,18 @@ function speaker(w){return w.audio?`<button class="audio-circle" aria-label="播
 function posTags(w){const tags=w.pos.split(/[・·]/).map(t=>t.trim()).filter(Boolean);return `<div class="pos-tags" aria-label="词性 ${esc(w.pos)}">${tags.map(t=>`<span class="pos-tag" style="background:${subgroupColor(w.subgroup).tint}">${esc(t)}</span>`).join('')}</div>`}
 function wordCenter(w,showReading=true){const fs=w.word.length>6?Math.max(22,Math.floor(372/w.word.length)):null;
  return `<div><div class="word-center"${fs?` style="font-size:${fs}px"`:''}><span class="word-center-inner">${esc(w.word)}<sup>${esc(w.pitch)}</sup></span></div>${showReading?`<div class="reading-row"><span class="reading-line">${esc(w.reading)}</span>${speaker(w)}</div>`:`<div class="reading-row">${posTags(w)}</div>`}</div>`}
-function highlighted(text,word){return text.split(word).map(esc).join('<b>'+esc(word)+'</b>')}
+function highlighted(text,word,reading){const cands=new Set([word]);
+ const stem=s=>{if(!s)return;let t=s.replace(/[ぁ-んァ-ヶー]+$/,'');if(t)cands.add(t);
+  if(s.length>1)cands.add(s.slice(0,-1));if(s.endsWith('する'))cands.add(s.slice(0,-2));
+  if(s.endsWith('い')&&s.length>1)cands.add(s.slice(0,-1))};
+ stem(word);stem(reading);
+ const hit=[...cands].filter(c=>c&&(c.length>1||/[一-龯]/.test(c))&&text.includes(c)).sort((a,b)=>b.length-a.length)[0];
+ if(!hit)return esc(text);
+ return text.split(hit).map(esc).join('<b>'+esc(hit)+'</b>')}
 function synonymItems(w){let items=[];(w.synonyms||[]).forEach(s=>{if(!s.includes('：')&&s.includes('、')&&s.length<40)items.push(...s.split('、'));else items.push(s)});return items}
 function detailBody(w){const ex=w.examples||[],col=w.collocations||[],syn=synonymItems(w),plain=syn.filter(s=>!s.includes('：')),dist=syn.filter(s=>s.includes('：'));
  return `<div>${posTags(w)}<div class="meaning-box">${esc(w.meaning)}</div>
- ${ex.length?`<div class="examples-section"><span class="sec-head">例句</span><div class="examples">${ex.map((e,i)=>`<div class="example-row"><span class="example-num">${i+1}</span><div class="example-body">${highlighted(e,w.word)}${i===0&&w.example_translation?`<div class="translation">${esc(w.example_translation)}</div>`:''}</div></div>`).join('')}</div></div>`:''}
+ ${ex.length?`<div class="examples-section"><span class="sec-head">例句</span><div class="examples">${ex.map((e,i)=>`<div class="example-row"><span class="example-num">${i+1}</span><div class="example-body">${highlighted(e,w.word,w.reading)}${i===0&&w.example_translation?`<div class="translation">${esc(w.example_translation)}</div>`:''}</div></div>`).join('')}</div></div>`:''}
  ${(col.length||syn.length)?`<div class="labels-section">${col.length?`<div class="label-row"><span class="chip chip-colloc">搭配</span><div class="colloc-text">${col.map(esc).join('　')}</div></div>`:''}${syn.length?`<div class="label-row"><span class="chip chip-syn">近义</span><div class="syn-text">${plain.length?`<div>${plain.map((s,i)=>`${i+1}、${esc(s)}`).join('　')}</div>`:''}${dist.map(s=>`<div>${esc(s)}</div>`).join('')}</div></div>`:''}</div>`:''}
  </div>`}
 function fitDetail(){const wrap=document.querySelector('.detailFitWrap'),inner=document.querySelector('.detailFitInner');if(!wrap||!inner)return;inner.style.transform='';inner.style.width='';const avail=wrap.clientHeight,need=inner.offsetHeight;if(avail<=0||need<=0)return;const scale=Math.min(1,avail/need);inner.style.width=(100/scale)+'%';inner.style.transform=`translateX(-50%) scale(${scale})`}
