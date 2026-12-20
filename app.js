@@ -129,7 +129,7 @@ function study(){const s=state.session;if(!s){view='home';return render()}
   :isWordPrompt
   ?`<div class="promptBlock">${wordCenter(w,!!ans)}${dotsHTML(w)}</div>`
   :ans?`<div class="promptBlock">${wordCenter(w,true)}${dotsHTML(w)}</div>`
-  :`<div class="promptBlock ${task.type==='spell'?'':'choicePrompt'}"><div class="meaningPromptBox"><div class="prompt-text">${esc(w.meaning)}</div></div>${task.type==='spell'?dotsHTML(w,'left'):dotsHTML(w)}</div><div class="posTagsWrap">${posTags(w)}</div>`;
+  :`<div class="promptBlock ${task.type==='spell'?'':'choicePrompt'}"><div class="meaningPromptBox"><div class="prompt-text">${esc(w.meaning)}</div></div>${dotsHTML(w,'left')}</div><div class="posTagsWrap">${posTags(w)}</div>`;
  let body='';
  if(task.type==='spell'){
   body=`<div class="spellBarWrap"><div class="spell-bar" role="button" aria-label="输入" onclick="document.querySelector('#spell').focus()"><span class="spell-text" id="spellText">${'○'.repeat([...w.word].length).split('').map(()=>'<span class="spell-ghost">○</span>').join('')}</span><input class="spell-input" id="spell" type="text" lang="ja" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="拼写"><button class="spell-clear" id="spellClear" disabled onclick="event.stopPropagation();clearSpell()" aria-label="清空输入">×</button></div></div><div class="spellForgotWrap"><button class="ghost-btn forgot-main" aria-label="忘记这个词，看答案" onclick="forget()">忘记</button></div><div class="confirmWrap"><button class="pill-btn pill-black confirmPill" id="spellConfirm" disabled aria-label="确定" onclick="checkSpell()">确定</button></div>`;
