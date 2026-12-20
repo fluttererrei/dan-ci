@@ -157,7 +157,7 @@ function choose(btn){pendingAudio=null;const s=state.session;if(s.answer)return;
  s.answer={selected,ok,revealed:false};recordPerf(w,ok,false);persist();
  const opts=document.querySelector('.options-a'),top0=opts?opts.getBoundingClientRect().top:0;
  document.querySelectorAll('.options-a .opt').forEach(b=>{b.disabled=true;if(b.dataset.v===valueFor(w,task.type))b.classList.add('correct');else if(b.dataset.v===selected)b.classList.add('wrong');else b.classList.add('dimmed')});
- const pb=document.querySelector('.promptBlock');if(pb){pb.classList.add('answeredPrompt');pb.innerHTML=`${infoCard(w)}${dotsHTML(w)}${answerBadge(w)}`}
+ document.querySelectorAll('.posTagsWrap').forEach(e=>e.style.visibility='hidden');const pb=document.querySelector('.promptBlock');if(pb){pb.classList.add('answeredPrompt');pb.innerHTML=`${infoCard(w)}${dotsHTML(w)}${answerBadge(w)}`}
  if(opts)opts.style.transform=`translateY(${top0-opts.getBoundingClientRect().top}px)`;
  const fw=document.querySelector('.forgotWrap');if(fw){fw.outerHTML=`<div class="feedbackPillWrap"><button class="pill-btn ${ok?'pill-green':'pill-red'}" aria-label="下一个" onclick="nextTask()">→</button></div>`;const fp=document.querySelector('.feedbackPillWrap');if(fp&&opts)fp.style.transform=opts.style.transform}
  play(w.id,presentationKey('answer',w.id))}
