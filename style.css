@@ -445,3 +445,5 @@ html{background-color:#f7f9fc;background-image:none}
 .meaningPromptBox{text-align:left}
 .meaningPromptBox .prompt-text{text-align:left}
 .modalMask{inset:-60vh 0;height:auto}
+.choicePrompt .meaningPromptBox{text-align:center}
+.choicePrompt .meaningPromptBox .prompt-text{text-align:center}
