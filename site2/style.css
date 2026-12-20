@@ -417,34 +417,3 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:100lvh;z-inde
 .modalMask{padding-bottom:calc(16px + (100lvh - 100dvh) + env(safe-area-inset-bottom))}
 .wordList{padding-bottom:calc(28px + (100lvh - 100dvh) + env(safe-area-inset-bottom))}
 .settingsSheet{padding-bottom:calc(28px + (100lvh - 100dvh) + env(safe-area-inset-bottom))}
-
-/* 预习模式 2026-12-20：卡片/滑动切换、跳过预习、滑动列表 */
-.segControl{display:inline-flex;background:rgb(34 56 79 / .07);border-radius:999px;padding:3px}
-.segBtn{border:0;background:none;padding:6px 18px;border-radius:999px;font-size:14px;color:#546e88;cursor:pointer}
-.segBtn.segOn{background:#fff;color:#22384f;font-weight:600;box-shadow:0 1px 4px rgb(34 56 79 / .14)}
-.skipPreviewBtn{position:absolute;top:calc(10px + env(safe-area-inset-top));right:58px;z-index:6;width:40px;height:40px;border:0;border-radius:50%;background:rgb(255 255 255 / .85);color:#47617c;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgb(34 56 79 / .06),0 6px 18px rgb(34 56 79 / .10),inset 0 0 0 1px rgb(34 56 79 / .06);cursor:pointer}
-.previewList{flex:1;overflow-y:auto;margin-top:14px;padding-bottom:16px;scrollbar-width:none}
-.previewList::-webkit-scrollbar{display:none}
-.previewRow{display:flex;align-items:baseline;gap:14px;width:100%;text-align:left;border:0;background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:8px;box-shadow:inset 0 0 0 1px rgb(34 56 79 / .06);cursor:pointer;font:inherit}
-.previewWord{font-size:19px;font-weight:600;color:#22384f;white-space:nowrap}
-.previewWord sup{font-size:12px;color:#a85d6d}
-.previewReading{color:#546e88;font-size:14px;white-space:nowrap}
-.previewMeaning{color:#546e88;font-size:14px;margin-left:auto;text-align:right}
-
-/* 跳过按钮与确认弹窗修正 2026-12-20：按钮不压计时器，弹窗居中 */
-.skipPreviewBtn{top:calc(54px + env(safe-area-inset-top));right:20px;width:38px;height:38px}
-.modalMask{align-items:center!important;justify-content:center;padding:24px}
-.modal{width:min(320px,86vw);border-radius:24px;padding:26px 22px 20px;text-align:center;box-shadow:0 12px 40px rgb(34 56 79 / .18)}
-.modal h3{font-size:18px;font-weight:600;margin:0 0 20px}
-.modalActions{display:flex;gap:12px;justify-content:center}
-.modalActions button{flex:1;border:0;border-radius:999px;padding:12px 0;font-size:15px;background:rgb(34 56 79 / .07);color:#22384f;cursor:pointer}
-.modalActions button:last-child{background:#2e4a67;color:#fff;font-weight:600}
-.modalActions .dangerBtn{background:#c0392b!important;color:#fff}
-.modalMask{z-index:80}
-.skipPreviewBtn{top:calc(45px + env(safe-area-inset-top));right:18px;width:34px;height:34px}
-.skipPreviewBtn{background:none;box-shadow:none;border-radius:0;width:40px;height:40px;top:calc(42px + env(safe-area-inset-top));right:12px;color:#47617c}
-.previewLabelRow{display:flex;align-items:center;justify-content:space-between}
-.previewLabelRow .skipPreviewBtn{position:static;width:40px;height:24px;background:none;box-shadow:none}
-.clearToast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:90;background:rgb(34 56 79 / .88);color:#fff;font-size:15px;padding:12px 26px;border-radius:999px;box-shadow:0 10px 30px rgb(34 56 79 / .25)}
-.modalMask{height:100lvh;box-shadow:0 60vh 0 rgb(34 56 79 / .32)}
-.example b{color:#a85d6d}
