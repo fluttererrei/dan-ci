@@ -441,3 +441,6 @@ html{background-color:#f7f9fc;background-image:none}
 .badgeGhost{visibility:hidden}
 .choicePrompt .meaningPromptBox{text-align:center}
 .choicePrompt .meaningPromptBox .prompt-text{text-align:center}
+.infoBlock{top:38px;text-align:left!important}
+.infoLine1{text-align:left!important}
+.infoLine2{justify-content:flex-start!important}
