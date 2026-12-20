@@ -459,3 +459,4 @@ html{background-color:#f7f9fc;background-image:none}
 .answeredPrompt{margin-top:clamp(40px,8vh,68px)}
 .promptBlock{min-height:0}
 .choicePrompt,.answeredPrompt{min-height:168px}
+.answeredPrompt{min-height:232px}
