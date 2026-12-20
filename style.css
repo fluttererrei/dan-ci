@@ -435,3 +435,9 @@ html{background-color:#f7f9fc;background-image:none}
 .previewLabelRow .skipPreviewBtn{position:static;width:40px;height:24px;background:none;box-shadow:none}
 .clearToast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:90;background:rgb(34 56 79 / .88);color:#fff;font-size:15px;padding:12px 26px;border-radius:999px;box-shadow:0 10px 30px rgb(34 56 79 / .25)}
 .modalMask{height:100lvh;box-shadow:0 60vh 0 rgb(34 56 79 / .32)}
+.infoBlock{position:absolute;top:calc(64px + env(safe-area-inset-top));left:20px;right:20px;z-index:5;background:transparent;text-align:left}
+.infoLine1{font-size:17px;font-weight:600;text-align:left}
+.infoLine2{margin-top:4px;font-size:14px;display:flex;gap:12px;align-items:baseline;justify-content:flex-start}
+.badgeGhost{visibility:hidden}
+.choicePrompt .meaningPromptBox{text-align:center}
+.choicePrompt .meaningPromptBox .prompt-text{text-align:center}
