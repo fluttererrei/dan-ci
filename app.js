@@ -125,7 +125,7 @@ function study(){const s=state.session;if(!s){view='home';return render()}
  const isWordPrompt=task.type==='meaning'||task.type==='kana',ans=s.answer;
  const answeredChoice=ans&&task.type!=='spell';
  const promptHTML=answeredChoice
-  ?`<div class="promptBlock answeredPrompt">${infoCard(w)}${dotsHTML(w)}${answerBadge(w)}</div>`
+  ?`<div class="promptBlock answeredPrompt">${wordCenter(w,true)}${dotsHTML(w)}${answerBadge(w)}</div>`
   :isWordPrompt
   ?`<div class="promptBlock">${wordCenter(w,!!ans)}${dotsHTML(w)}</div>`
   :ans?`<div class="promptBlock">${wordCenter(w,true)}${dotsHTML(w)}</div>`
@@ -137,7 +137,7 @@ function study(){const s=state.session;if(!s){view='home';return render()}
   const optsCls=isWordPrompt?'optsWord':ans?'optsFeedback':'optsNear';
   body=`<div class="options-a ${optsCls}">${task.options.map(o=>{let cls='opt';if(ans){if(o===valueFor(w,task.type))cls+=' correct';else if(o===ans.selected)cls+=' wrong';else cls+=' dimmed'}
    return `<button class="${cls}" ${ans?'disabled':''} aria-label="选项 ${esc(o)}" data-v="${esc(o)}" onclick="choose(this)">${esc(o)}</button>`}).join('')}</div>
-   ${ans?`<div class="feedbackPillWrap"><button class="pill-btn ${ans.ok?'pill-green':'pill-red'}" aria-label="下一个" onclick="nextTask()">→</button></div>`:`<div class="forgotWrap"><button class="ghost-btn forgot-main" aria-label="忘记这个词，看答案" onclick="forget()">忘记</button></div>`}`;
+   ${ans?`<div class="feedbackPillWrap"><button class="pill-btn ${ans.ok?'pill-green':'pill-red'}" aria-label="下一个" onclick="revealDetail()">→</button></div>`:`<div class="forgotWrap"><button class="ghost-btn forgot-main" aria-label="忘记这个词，看答案" onclick="forget()">忘记</button></div>`}`;
  }
  $('#app').innerHTML=`<section class="screen moji-page studyScreen">${studyTop()}<div><span class="qtype-label">${icon}${names[task.type]}</span></div>${promptHTML}${body}</section>`;
  if(task.type==='meaning'&&!s.answer)play(w.id,presentationKey('front',w.id));
@@ -165,6 +165,7 @@ function checkSpell(){pendingAudio=null;const s=state.session,task=s.queue[0],w=
  if(!ok){recordPerf(w,false,false);const txt=$('#spellText');if(txt)txt.classList.add('spell-bad');setTimeout(()=>{inp.value='';syncSpellSlots();if(txt)txt.classList.remove('spell-bad');inp.focus()},350);persist();return}
  s.answer={selected:v,ok:true,revealed:true};recordPerf(w,true,false);persist();render();play(w.id,presentationKey('answer',w.id))}
 function forget(){pendingAudio=null;const s=state.session,task=s.queue[0],w=wordById(task.id);s.answer={selected:null,ok:false,forgot:true,revealed:true};recordPerf(w,false,true);persist();render();play(w.id,presentationKey('answer',w.id))}
+function revealDetail(){state.session.answer.revealed=true;persist();render()}
 function nextTask(){pendingAudio=null;const s=state.session,task=s.queue.shift(),ok=s.answer?.ok;
  if(ok){s.doneTypes[task.id]=(s.doneTypes[task.id]||0)+1;const need=needFor(wordById(task.id),s.kind);if(s.doneTypes[task.id]>=need&&!(s.graded||{})[task.id]){s.graded=s.graded||{};s.graded[task.id]=1;applyGrade(wordById(task.id))}}
  else s.queue.splice(Math.min(s.queue.length,5),0,task);
