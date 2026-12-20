@@ -169,7 +169,7 @@ function calHTML(center,probs,max,ov){
   for(let i=0;i<7;i++){const d=addD(start,r*7+i),s=fmt(d),off=Math.round((d-center)/864e5);
    const cls=(off>=0&&off<=5)?"dot hatch deep":((off>=-7&&off<0)||(off>=6&&off<=13))?"dot hatch":"dot";
    const ovCls=s===fmt(ov)?" ov":"";
-   h+=`<td style="position:relative">${(r>0&&d.getDate()===1)?`<span class="mon" style="position:absolute;top:-2px;left:50%;transform:translateX(-50%)">${d.getMonth()+1}月</span>`:""}<div class="${cls}${ovCls}"${r>0&&d.getDate()===1?' style="margin-top:14px"':""}>${d.getDate()}</div></td>`}
+   h+=`<td style="position:relative">${(r>0&&d.getDate()===1)?`<span class="mon" style="position:absolute;top:-14px;left:50%;transform:translateX(-50%)">${d.getMonth()+1}月</span>`:""}<div class="${cls}${ovCls}">${d.getDate()}</div></td>`}
   h+="</tr>"}
  return h+"</table>";
 }
