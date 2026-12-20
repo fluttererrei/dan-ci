@@ -1,7 +1,7 @@
 const CONFIG={variant:'xin',storage:'dan-ci-xin-v1',dataUrl:'data.json',audioPrefix:'',backupName:'dan-ci-xin-backup.json',gistTokenKey:'gist-token-xin',gistIdKey:'gist-id-xin',gistDescription:'dan-ci-xin backup'};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let DATA=null,W=[],state=loadState(),selected=localStorage.getItem(CONFIG.storage+'-scope')||null,view='home',started=0,answeredAt=0,statsRange=30,showBook=false,clearStep=0,showSettings=false,studySettings=false,audioBlobs=new Map(),audioLoading=new Map(),audioSeq=0,pendingAudio=null,playedAudioKeys=new Set(),audioRetryArmed=false,audioUnlocked=false;
-function defaults(){return{cards:{},done:{},settings:{newCap:30,reviewCap:300,retention:.9},timings:[],session:null,log:[],lastBackup:'',lastSync:''}}
+function defaults(){return{cards:{},done:{},settings:{newCap:30,reviewCap:300,retention:.9,previewMode:'card'},timings:[],session:null,log:[],lastBackup:'',lastSync:''}}
 function normCaps(st){st.newCap=Math.max(1,+st.newCap||30);st.reviewCap=Math.max(st.newCap*10,+st.reviewCap||300);return st}
 function syncCapInputs(){document.querySelectorAll('[data-cap=new]').forEach(e=>e.value=state.settings.newCap);document.querySelectorAll('[data-cap=review]').forEach(e=>e.value=state.settings.reviewCap)}
 function setNewCap(v){const old=state.settings.newCap;state.settings.newCap=Math.max(1,+v||30);if(state.settings.reviewCap<=old*10)state.settings.reviewCap=state.settings.newCap*10;else state.settings.reviewCap=Math.max(state.settings.reviewCap,state.settings.newCap*10);save();syncCapInputs()}
@@ -109,7 +109,8 @@ function infoCard(w){const tags=w.pos.split(/[・·]/).map(t=>t.trim()).filter(B
 function answerBadge(w){const s=state.session,done=Math.min(needFor(w,s.kind),(s.doneTypes[w.id]||0)+(s.answer?.ok?1:0));
  return `<div class="answerBadgeWrap"><span class="answerBadge">${s.answer?.ok?'✓':'✕'} ${done}</span></div>`}
 function study(){const s=state.session;if(!s){view='home';return render()}
- if(s.preview.length){const w=wordById(s.preview[0]),total=s.previewTotal||s.preview.length;$('#app').innerHTML=detailPage(w,`预习 · ${total-s.preview.length+1}/${total}`,EYE_SVG,'<button class="pill-btn pill-black" aria-label="下一个" onclick="nextPreview()">→</button>');fitDetail();play(w.id,presentationKey('preview',w.id));return}
+ if(s.preview.length&&state.settings.previewMode==='list'){$('#app').innerHTML=previewListPage(s);return}
+ if(s.preview.length){const w=wordById(s.preview[0]),total=s.previewTotal||s.preview.length;$('#app').innerHTML=detailPage(w,`预习 · ${total-s.preview.length+1}/${total}`,EYE_SVG,'<button class="pill-btn pill-black" aria-label="下一个" onclick="nextPreview()">→</button>');fitDetail();const sk=document.createElement('button');sk.className='skipPreviewBtn';sk.setAttribute('aria-label','跳过预习');sk.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M6 5.5v13l9-6.5z"/><rect x="16.5" y="5.5" width="2.6" height="13" rx="1.3"/></svg>';sk.onclick=openSkipPreview;document.querySelector('.studyScreen').appendChild(sk);play(w.id,presentationKey('preview',w.id));return}
  if(!s.queue.length)return finish();
  const task=s.queue[0],w=wordById(task.id),names={meaning:'看单词选释义',kana:'看单词选假名',word:'看释义选单词',spell:'看释义拼单词'},icon=task.type==='spell'?PENCIL_SVG:EYE_SVG;
  if(s.answer?.revealed){$('#app').innerHTML=detailPage(w,names[task.type],icon,`<button class="pill-btn ${s.answer.ok?'pill-green':'pill-red'}" aria-label="下一个" onclick="nextTask()">→</button>`,true);fitDetail();return}
@@ -136,6 +137,12 @@ function study(){const s=state.session;if(!s){view='home';return render()}
  if(task.type==='spell'){const inp=$('#spell');inp.focus({preventScroll:true});inp.oninput=syncSpellSlots;let enterPending=false;
   inp.addEventListener('compositionend',()=>{syncSpellSlots();if(enterPending){enterPending=false;setTimeout(checkSpell,0)}});
   inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(e.isComposing||e.keyCode===229){enterPending=true}else checkSpell()}}}}
+function setPreviewMode(m){state.settings.previewMode=m;save();if(studySettings)mountStudySettings();else render()}
+function previewListPage(s){const total=s.previewTotal||s.preview.length;
+ return `<section class="screen moji-page studyScreen">${studyTop()}<div><span class="qtype-label">${EYE_SVG}预习 · ${total} 词</span></div><div class="previewList">${s.preview.map(id=>{const w=wordById(id);return `<button class="previewRow" aria-label="${esc(w.word)} ${esc(w.reading)}" onclick="play(${w.id},presentationKey('preview',${w.id}))"><span class="previewWord">${esc(w.word)}<sup>${esc(w.pitch)}</sup></span><span class="previewReading">${esc(w.reading)}</span><span class="previewMeaning">${esc(w.meaning)}</span></button>`}).join('')}</div><div class="detailFooter"><button class="pill-btn pill-black" aria-label="开始背词" onclick="skipPreview()">开始</button></div></section>`}
+function openSkipPreview(){let m=$('#modal');if(!m){m=document.createElement('div');m.id='modal';document.body.appendChild(m)}
+ m.innerHTML=`<div class="modalMask" onclick="if(event.target===this)closeClear()"><div class="modal" role="dialog" aria-modal="true"><h3>跳过预习？</h3><div class="modalActions"><button onclick="closeClear()">取消</button><button onclick="skipPreview()">跳过</button></div></div></div>`}
+function skipPreview(){pendingAudio=null;closeClear();state.session.preview=[];state.session.presentation=(state.session.presentation||0)+1;persist();render()}
 function nextPreview(){pendingAudio=null;state.session.preview.shift();state.session.presentation=(state.session.presentation||0)+1;persist();render()}
 function choose(btn){pendingAudio=null;const s=state.session;if(s.answer)return;const task=s.queue[0],w=wordById(task.id),selected=btn.dataset.v,ok=selected===valueFor(w,task.type);
  s.answer={selected,ok,revealed:false};recordPerf(w,ok,false);persist();render();play(w.id,presentationKey('answer',w.id))}
@@ -234,6 +241,7 @@ function settingsPanel(inStudy=false){return `<div class="hairline settingsPanel
  <label class="setRow">每日新词上限（个）<input class="setting-input" type="number" min="1" aria-label="每日新词上限个数" value="${state.settings.newCap}" data-cap="new" oninput="setNewCapLive(this)" onchange="setNewCap(this.value)"></label>
  <label class="setRow">每日复习上限（个）<input class="setting-input" type="number" min="1" aria-label="每日复习上限个数" value="${state.settings.reviewCap}" data-cap="review" onchange="setReviewCap(this.value)"></label>
  <label class="setRow">目标记忆率（%）<input class="setting-input" type="number" min="70" max="99" aria-label="目标记忆率百分比" value="${Math.round(state.settings.retention*100)}" onchange="state.settings.retention=Math.min(.99,Math.max(.7,(+this.value||90)/100));save();if(!studySettings)render()"></label>
+ <div class="setRow"><span>预习模式</span><span class="segControl" role="group" aria-label="预习模式"><button class="segBtn${state.settings.previewMode!=='list'?' segOn':''}" aria-pressed="${state.settings.previewMode!=='list'}" onclick="setPreviewMode('card')">卡片</button><button class="segBtn${state.settings.previewMode==='list'?' segOn':''}" aria-pressed="${state.settings.previewMode==='list'}" onclick="setPreviewMode('list')">滑动</button></span></div>
  <div class="clearRow"><button class="forgot-btn" aria-label="清除全部数据" onclick="openClear()">清除全部数据</button><button class="pill-btn pill-black savePill" onclick="if(studySettings)closeStudySettings();else{showSettings=false;render()}">保存</button></div>
  <div class="hairline backupRow"><span>备份<span class="backupMeta">${state.lastBackup?'上次备份 '+esc(state.lastBackup):'未备份'}</span></span><span class="btnPair"><button class="forgot-btn" aria-label="导出备份文件" onclick="exportBackup()">导出备份</button><button class="forgot-btn" aria-label="导入备份文件" onclick="document.querySelector('#file').click()">导入备份</button></span></div>
  <div class="hairline gistBlock"><p class="muted small gistText">自动备份：同步到私有 Gist。Token 仅存本机。</p>
