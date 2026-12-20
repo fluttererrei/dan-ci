@@ -442,3 +442,5 @@ html{background-color:#f7f9fc;background-image:none}
 .previewList+.detailFooter{margin-bottom:-64px}
 .meaningPromptBox{text-align:center}
 .meaningPromptBox .prompt-text{text-align:center}
+.meaningPromptBox{text-align:left}
+.meaningPromptBox .prompt-text{text-align:left}
