@@ -449,3 +449,7 @@ html{background-color:#f7f9fc;background-image:none}
 .choicePrompt .meaningPromptBox .prompt-text{text-align:center}
 .promptBlock{min-height:198px}
 .answeredPrompt{margin-top:clamp(40px,8vh,68px)}
+.promptBlock{min-height:0}
+.answeredPrompt{margin-top:14px}
+.choicePrompt .meaningPromptBox{text-align:left}
+.choicePrompt .meaningPromptBox .prompt-text{text-align:left}
