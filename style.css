@@ -452,8 +452,3 @@ html{background-color:#f7f9fc;background-image:none}
 .continueWrap{transform:translateY(-14px)}
 .modalMask{inset:-60vh 0;height:auto}
 .previewList+.detailFooter{margin-bottom:-64px}
-.badgeGhost{visibility:hidden}
-.answeredPrompt{margin-top:50px}
-.answeredPrompt{margin-top:62px}
-.answeredPrompt{margin-top:56px}
-.answeredPrompt{margin-top:61px}
