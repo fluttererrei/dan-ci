@@ -313,3 +313,11 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:100lvh;z-inde
    只挂渐变时那条透明露白。布局高仍 100dvh，位置不下移。 */
 html{background-color:#f7f9fc;background-image:none}
 @media (display-mode:standalone){html,body{background-color:#f7f9fc}}
+
+/* 底部遮挡修复 2026-12-20：主屏幕打开时 100dvh 比整屏矮，统计/浏览的
+   滚动区和清除弹窗的遮罩底下露出一截空白、内容被截。滚动页和固定遮罩
+   改用 100lvh 铺满整屏，滚动区底部留安全区内边距。 */
+.screen:has(.statsScroll),.screen:has(.browseList){height:100lvh}
+.statsScroll,.browseList{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.modalMask,.settingsMask{height:100lvh;bottom:auto}
+.settingsSheet{min-height:100lvh;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
