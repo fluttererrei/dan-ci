@@ -157,7 +157,7 @@ function choose(btn){pendingAudio=null;const s=state.session;if(s.answer)return;
  s.answer={selected,ok,revealed:false};recordPerf(w,ok,false);persist();
  const opts=document.querySelector('.options-a'),r0=opts?opts.getBoundingClientRect():null;
  document.querySelectorAll('.options-a .opt').forEach(b=>{b.disabled=true;if(b.dataset.v===valueFor(w,task.type))b.classList.add('correct');else if(b.dataset.v===selected)b.classList.add('wrong');else b.classList.add('dimmed')});
- const pb=document.querySelector('.promptBlock');if(pb){pb.classList.add('answeredPrompt');pb.innerHTML=`${infoCard(w)}${dotsHTML(w)}${answerBadge(w)}`}
+ document.querySelectorAll('.posTagsWrap').forEach(e=>e.style.display='none');const pb=document.querySelector('.promptBlock');if(pb){pb.classList.add('answeredPrompt');pb.innerHTML=`${infoCard(w)}${dotsHTML(w)}${answerBadge(w)}`}
  if(opts&&r0){opts.style.position='fixed';opts.style.left=r0.left+'px';opts.style.width=r0.width+'px';opts.style.top=r0.top+'px';opts.style.marginTop='0'}
  const fw=document.querySelector('.forgotWrap');if(fw){fw.outerHTML=`<div class="feedbackPillWrap"><button class="pill-btn ${ok?'pill-green':'pill-red'}" aria-label="下一个" onclick="nextTask()">→</button></div>`;const fp=document.querySelector('.feedbackPillWrap');if(fp&&r0){fp.style.position='fixed';fp.style.left='0';fp.style.right='0';fp.style.top=(r0.bottom+18)+'px'}}
  play(w.id,presentationKey('answer',w.id))}
