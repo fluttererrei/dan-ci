@@ -138,9 +138,10 @@ input{font-family:inherit}
 .bookCheck{margin-left:8px;font-size:13px;color:var(--violet)}
 .bookMeta{font-size:12.5px;color:var(--ink-dim)}
 .homeProgress{text-align:center}
-.progressText{font-size:23px;font-weight:500;color:var(--ink)}
-.progressTotal{color:var(--ink-faint)}
-.mainBar{margin:14px auto 0;height:6px;width:240px;overflow:hidden;border-radius:999px;background:var(--mist-deep)}
+.doneLabel{font-size:14px;letter-spacing:.35em;color:var(--ink-dim);margin-left:.35em}
+.doneNum{font-size:27px;color:var(--ink-faint);line-height:1.25;margin-top:4px}
+.doneNum b{font-size:46px;color:var(--ink)}
+.mainBar{margin:14px 0 0;height:6px;width:100%;overflow:hidden;border-radius:999px;background:var(--mist-deep)}
 .mainBar i{display:block;height:100%;border-radius:999px;background:var(--primary)}
 .scopeGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
 .scopeBtn{border:0;border-radius:14px;padding:13px 8px;text-align:center}
