@@ -140,9 +140,10 @@ function study(){const s=state.session;if(!s){view='home';return render()}
 function setPreviewMode(m){state.settings.previewMode=m;save();if(studySettings)mountStudySettings();else render()}
 function previewListPage(s){const total=s.previewTotal||s.preview.length;
  return `<section class="screen moji-page studyScreen">${studyTop()}<div><span class="qtype-label">${EYE_SVG}预习 · ${total} 词</span></div><div class="previewList">${s.preview.map(id=>{const w=wordById(id);return `<button class="previewRow" aria-label="${esc(w.word)} ${esc(w.reading)}" onclick="play(${w.id},presentationKey('preview',${w.id}))"><span class="previewWord">${esc(w.word)}<sup>${esc(w.pitch)}</sup></span><span class="previewReading">${esc(w.reading)}</span><span class="previewMeaning">${esc(w.meaning)}</span></button>`}).join('')}</div><div class="detailFooter"><button class="pill-btn pill-black" aria-label="开始背词" onclick="skipPreview()">开始</button></div></section>`}
-function openSkipPreview(){let m=$('#modal');if(!m){m=document.createElement('div');m.id='modal';document.body.appendChild(m)}
- m.innerHTML=`<div class="modalMask" onclick="if(event.target===this)closeClear()"><div class="modal" role="dialog" aria-modal="true"><h3>跳过预习？</h3><div class="modalActions"><button onclick="closeClear()">取消</button><button onclick="skipPreview()">跳过</button></div></div></div>`}
-function skipPreview(){pendingAudio=null;closeClear();state.session.preview=[];state.session.presentation=(state.session.presentation||0)+1;persist();render()}
+function openSkipPreview(){let m=$('#skipModal');if(!m){m=document.createElement('div');m.id='skipModal';document.body.appendChild(m)}
+ m.innerHTML=`<div class="modalMask" onclick="if(event.target===this)closeSkip()"><div class="modal" role="dialog" aria-modal="true"><h3>跳过预习？</h3><div class="modalActions"><button onclick="closeSkip()">取消</button><button onclick="skipPreview()">跳过</button></div></div></div>`}
+function closeSkip(){const m=$('#skipModal');if(m)m.innerHTML=''}
+function skipPreview(){pendingAudio=null;closeSkip();closeClear();state.session.preview=[];state.session.presentation=(state.session.presentation||0)+1;persist();render()}
 function nextPreview(){pendingAudio=null;state.session.preview.shift();state.session.presentation=(state.session.presentation||0)+1;persist();render()}
 function choose(btn){pendingAudio=null;const s=state.session;if(s.answer)return;const task=s.queue[0],w=wordById(task.id),selected=btn.dataset.v,ok=selected===valueFor(w,task.type);
  s.answer={selected,ok,revealed:false};recordPerf(w,ok,false);persist();render();play(w.id,presentationKey('answer',w.id))}
