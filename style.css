@@ -435,20 +435,8 @@ html{background-color:#f7f9fc;background-image:none}
 .previewLabelRow .skipPreviewBtn{position:static;width:40px;height:24px;background:none;box-shadow:none}
 .clearToast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:90;background:rgb(34 56 79 / .88);color:#fff;font-size:15px;padding:12px 26px;border-radius:999px;box-shadow:0 10px 30px rgb(34 56 79 / .25)}
 .modalMask{height:100lvh;box-shadow:0 60vh 0 rgb(34 56 79 / .32)}
-
-/* 自测修正 2026-12-20 */
 .clearRow .forgot-btn{padding-left:0;margin-left:0}
-.browseRow,.browseItem{border-bottom:1px solid rgb(34 56 79 / .07)}
-.arrowWrong,.pill-btn.arrowWrong{background:#2e4a67!important}
-.meaningPromptBox{text-align:center}
-.meaningPromptBox .prompt-text{text-align:center}
 .browseList .list-option{border-bottom:1px solid rgb(34 56 79 / .07);border-radius:0}
-.homeScreen{justify-content:flex-start}
-.meaningPromptBox{text-align:left}
-.meaningPromptBox .prompt-text{text-align:left}
-.homeScreen{justify-content:space-between}
-.continueWrap{margin-top:-28px}
-.continueWrap{margin-top:0;transform:translateY(-28px)}
 .continueWrap{transform:translateY(-14px)}
 .modalMask{top:-60vh;height:calc(100lvh + 120vh)}
 .previewList+.detailFooter{margin-bottom:-64px}
