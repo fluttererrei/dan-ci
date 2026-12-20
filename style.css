@@ -460,3 +460,5 @@ html{background-color:#f7f9fc;background-image:none}
 .promptBlock{min-height:0}
 .choicePrompt,.answeredPrompt{min-height:168px}
 .answeredPrompt{min-height:232px}
+.answeredPrompt{min-height:0;margin-top:78px}
+.choicePrompt{min-height:0}
