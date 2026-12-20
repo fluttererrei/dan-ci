@@ -1,7 +1,7 @@
 const CONFIG={variant:'white',storage:'dan-ci-2-v1',dataUrl:'../data.json',audioPrefix:'../',backupName:'dan-ci-2-backup.json',gistTokenKey:'gist-token-2',gistIdKey:'gist-id-2',gistDescription:'dan-ci-2 backup'};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let DATA=null,W=[],state=loadState(),selected=localStorage.getItem(CONFIG.storage+'-scope')||null,view='home',started=0,answeredAt=0,statsRange=30,showBook=false,clearStep=0,showSettings=false,studySettings=false,audioBlobs=new Map(),audioLoading=new Map(),audioSeq=0,pendingAudio=null,playedAudioKeys=new Set(),audioRetryArmed=false,audioUnlocked=false;
-function defaults(){return{cards:{},done:{},settings:{newCap:30,reviewCap:300,retention:.9},timings:[],session:null,log:[],lastBackup:'',lastSync:''}}
+function defaults(){return{cards:{},done:{},settings:{newCap:30,reviewCap:300,retention:.9,previewMode:'card'},timings:[],session:null,log:[],lastBackup:'',lastSync:''}}
 function normCaps(st){st.newCap=Math.max(1,+st.newCap||30);st.reviewCap=Math.max(st.newCap*10,+st.reviewCap||300);return st}
 function syncCapInputs(){document.querySelectorAll('[data-cap=new]').forEach(e=>e.value=state.settings.newCap);document.querySelectorAll('[data-cap=review]').forEach(e=>e.value=state.settings.reviewCap)}
 function setNewCap(v){const old=state.settings.newCap;state.settings.newCap=Math.max(1,+v||30);if(state.settings.reviewCap<=old*10)state.settings.reviewCap=state.settings.newCap*10;else state.settings.reviewCap=Math.max(state.settings.reviewCap,state.settings.newCap*10);save();syncCapInputs()}
@@ -85,10 +85,18 @@ function presentationKey(phase,id){return `${phase}:${state.session?.presentatio
 function speaker(w){return w.audio?`<button class="speaker" aria-label="发音" onclick="play(${w.id})"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 6.5c2.4 3.2 2.4 7.8 0 11"/></svg></button>`:''}
 function posLabel(w){return w.pos.replace(/它动([123])/g,'它动词·$1类').replace(/自动([123])/g,'自动词·$1类').replace(/自它动([123])/g,'自它动词·$1类').replace(/动([123])/g,'$1类动词').replace(/^名(?=·|$)/,'名词').replace(/·名(?=·|$)/g,'·名词').replace(/形（特别注意：ナ形）/,'形容词（ナ形）').replace(/^形(?=·|$)/,'形容词').replace(/·形(?=·|$)/g,'·形容词').replace(/^副(?=·|$)/,'副词').replace(/·副(?=·|$)/g,'·副词')}
 function synonymItems(w){let items=[];(w.synonyms||[]).forEach(s=>{if(!s.includes('：')&&s.includes('、')&&s.length<40)items.push(...s.split('、'));else items.push(s)});return items}
+function highlighted(text,word,reading){const cands=new Set([word]);
+ const stem=s=>{if(!s)return;let t=s.replace(/[ぁ-んァ-ヶー]+$/,'');if(t)cands.add(t);
+  if(s.length>1)cands.add(s.slice(0,-1));if(s.endsWith('する'))cands.add(s.slice(0,-2));
+  if(s.endsWith('い')&&s.length>1)cands.add(s.slice(0,-1))};
+ stem(word);stem(reading);
+ const hit=[...cands].filter(c=>c&&(c.length>1||/[一-龯]/.test(c))&&text.includes(c)).sort((a,b)=>b.length-a.length)[0];
+ if(!hit)return esc(text);
+ return text.split(hit).map(esc).join('<b>'+esc(hit)+'</b>')}
 function detailModules(w,showMeaning=true){const ex=w.examples||[],col=w.collocations||[],syn=synonymItems(w);
  return `<div class="modules">
  ${showMeaning?`<p class="meaningRow"><span class="posChip">${esc(posLabel(w))}</span><span>${esc(w.meaning)}</span></p>`:''}
- ${ex.length?`<div class="module"><div class="moduleTitle">例句</div>${ex.map((e,i)=>`<div class="example"><span>${i+1}</span><div>${esc(e)}${i===0&&w.example_translation?`<div class="translation">${esc(w.example_translation)}</div>`:''}</div></div>`).join('')}</div>`:''}
+ ${ex.length?`<div class="module"><div class="moduleTitle">例句</div>${ex.map((e,i)=>`<div class="example"><span>${i+1}</span><div>${highlighted(e,w.word,w.reading)}${i===0&&w.example_translation?`<div class="translation">${esc(w.example_translation)}</div>`:''}</div></div>`).join('')}</div>`:''}
  ${col.length?`<div class="module inlineModule"><span class="moduleLabel">搭配</span><span class="collocation">${col.map(esc).join('　')}</span></div>`:''}
  ${syn.length?`<div class="module inlineModule"><span class="moduleLabel">近义</span><span class="synonym">${syn.map((s,i)=>`${i+1}、${esc(s)}`).join('　')}</span></div>`:''}
  </div>`}
@@ -98,7 +106,8 @@ function studyTop(label='',tag=''){const s=state.session,done=s?s.words.filter(i
 function dotsHTML(w){const s=state.session,total=!s?4:needFor(w,s.kind),done=Math.min(total,s?(s.doneTypes[w.id]||0):0);
  return `<div class="dots">${Array.from({length:total},(_,i)=>`<span class="${i<done?'on':''}"></span>`).join('')}</div>`}
 function study(){const s=state.session;if(!s){view='home';return render()}
- if(s.preview.length){const w=wordById(s.preview[0]);$('#app').innerHTML=`<section class="screen studyScreen">${studyTop('预习')}<div class="detailWrap">${detailHTML(w)}</div><button class="next" onclick="nextPreview()">下一个 →</button></section>`;play(w.id,presentationKey('preview',w.id));return}
+ if(s.preview.length&&state.settings.previewMode==='list'){$('#app').innerHTML=previewListPage(s);return}
+ if(s.preview.length){const w=wordById(s.preview[0]);$('#app').innerHTML=`<section class="screen studyScreen">${studyTop('预习')}<div class="detailWrap">${detailHTML(w)}</div><button class="next" onclick="nextPreview()">下一个 →</button></section>`;const sk=document.createElement('button');sk.className='skipPreviewBtn';sk.setAttribute('aria-label','跳过预习');sk.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M6 5.5v13l9-6.5z"/><rect x="16.5" y="5.5" width="2.6" height="13" rx="1.3"/></svg>';sk.onclick=openSkipPreview;const row=document.querySelector('.qtype-label')?.parentElement;if(row){row.classList.add('previewLabelRow');row.appendChild(sk)}else document.querySelector('.studyScreen').appendChild(sk);play(w.id,presentationKey('preview',w.id));return}
  if(!s.queue.length)return finish();
  const task=s.queue[0],w=wordById(task.id),names={meaning:'看单词选释义',kana:'看单词选假名',word:'看释义选单词',spell:'看释义拼单词'};
  if(s.answer?.revealed){const tag=s.answer.ok?'<span class="answerPill okPill">回答正确</span>':(s.answer.forgot?'<span class="answerPill badPill">忘记了</span>':'<span class="answerPill badPill">回答错误</span>');$('#app').innerHTML=`<section class="screen studyScreen">${studyTop(names[task.type],tag)}<div class="detailWrap revealed">${detailHTML(w)}</div><button class="next ${s.answer.ok?'':'badNext'}" onclick="nextTask()">下一个 →</button></section>`;return}
@@ -127,6 +136,13 @@ function study(){const s=state.session;if(!s){view='home';return render()}
  if(task.type==='spell'){const inp=$('#spell');inp.focus({preventScroll:true});inp.oninput=syncSpellSlots;let enterPending=false;
   inp.addEventListener('compositionend',()=>{syncSpellSlots();if(enterPending){enterPending=false;setTimeout(checkSpell,0)}});
   inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(e.isComposing||e.keyCode===229){enterPending=true}else checkSpell()}}}}
+function setPreviewMode(m){state.settings.previewMode=m;save();if(studySettings)mountStudySettings();else render()}
+function previewListPage(s){const total=s.previewTotal||s.preview.length;
+ return `<section class="screen studyScreen">${studyTop('预习')}<div class="previewList">${s.preview.map(id=>{const w=wordById(id);return `<button class="previewRow" onclick="play(${w.id},presentationKey('preview',${w.id}))"><span class="previewWord">${esc(w.word)}<sup>${esc(w.pitch)}</sup></span><span class="previewReading">${esc(w.reading)}</span><span class="previewMeaning">${esc(w.meaning)}</span></button>`}).join('')}</div><button class="next" onclick="skipPreview()">开始 →</button></section>`}
+function openSkipPreview(){let m=$('#skipModal');if(!m){m=document.createElement('div');m.id='skipModal';document.body.appendChild(m)}
+ m.innerHTML=`<div class="modalMask" onclick="if(event.target===this)closeSkip()"><div class="modal" role="dialog" aria-modal="true"><h3>跳过预习？</h3><div class="modalActions"><button onclick="closeSkip()">取消</button><button onclick="skipPreview()">跳过</button></div></div></div>`}
+function closeSkip(){const m=$('#skipModal');if(m)m.innerHTML=''}
+function skipPreview(){pendingAudio=null;closeSkip();closeClear();state.session.preview=[];state.session.presentation=(state.session.presentation||0)+1;persist();render()}
 function nextPreview(){pendingAudio=null;state.session.preview.shift();state.session.presentation=(state.session.presentation||0)+1;persist();render()}
 function choose(btn){pendingAudio=null;const s=state.session;if(s.answer)return;const task=s.queue[0],w=wordById(task.id),selected=btn.dataset.v,ok=selected===valueFor(w,task.type);
  s.answer={selected,ok,revealed:false};recordPerf(w,ok,false);persist();render();play(w.id,presentationKey('answer',w.id))}
@@ -222,6 +238,7 @@ function settingsPanel(inStudy=false){return `<div class="inlineSettings">
  <div class="setRow"><span>每日新词上限（个）</span><input type="number" min="1" value="${state.settings.newCap}" data-cap="new" oninput="setNewCapLive(this)" onchange="setNewCap(this.value)"></div>
  <div class="setRow"><span>每日复习上限</span><input type="number" min="1" value="${state.settings.reviewCap}" data-cap="review" onchange="setReviewCap(this.value)"></div>
  <div class="setRow"><span>目标记忆率</span><input type="number" step="0.01" min="0.7" max="0.97" value="${state.settings.retention}" onchange="state.settings.retention=Math.min(.97,Math.max(.7,+this.value||.9));save();if(!studySettings)render()"></div>
+ <div class="setRow"><span>预习模式</span><span class="segControl" role="group" aria-label="预习模式"><button class="segBtn${state.settings.previewMode!=='list'?' segOn':''}" onclick="setPreviewMode('card')">卡片</button><button class="segBtn${state.settings.previewMode==='list'?' segOn':''}" onclick="setPreviewMode('list')">滑动</button></span></div>
  <div class="setRow"><span>备份</span><span class="buttonPair"><button onclick="exportBackup()">导出备份</button><button onclick="document.querySelector('#file').click()">导入备份</button></span></div>
  <p class="muted small">上次备份：${state.lastBackup||'未备份'}</p>
  <h3>自动备份</h3><p class="muted small">同步到私有 Gist。Token 仅存本机。</p>
@@ -232,6 +249,7 @@ function settings(){$('#app').innerHTML=`<section class="screen listScreen"><div
  <div class="setRow"><span>每日新词上限（个）</span><input type="number" min="1" value="${state.settings.newCap}" data-cap="new" oninput="setNewCapLive(this)" onchange="setNewCap(this.value)"></div>
  <div class="setRow"><span>每日复习上限</span><input type="number" min="1" value="${state.settings.reviewCap}" data-cap="review" onchange="setReviewCap(this.value)"></div>
  <div class="setRow"><span>目标记忆率</span><input type="number" step="0.01" min="0.7" max="0.97" value="${state.settings.retention}" onchange="state.settings.retention=Math.min(.97,Math.max(.7,+this.value||.9));save();if(!studySettings)render()"></div>
+ <div class="setRow"><span>预习模式</span><span class="segControl" role="group" aria-label="预习模式"><button class="segBtn${state.settings.previewMode!=='list'?' segOn':''}" onclick="setPreviewMode('card')">卡片</button><button class="segBtn${state.settings.previewMode==='list'?' segOn':''}" onclick="setPreviewMode('list')">滑动</button></span></div>
  <div class="setRow"><span>备份</span><span class="buttonPair"><button onclick="exportBackup()">导出备份</button><button onclick="document.querySelector('#file').click()">导入备份</button></span></div>
  <p class="muted small">上次备份：${state.lastBackup||'未备份'}</p>
  <h3>自动备份</h3><p class="muted small">同步到私有 Gist。Token 仅存本机。</p>
@@ -245,7 +263,7 @@ function drawClear(){const m=$('#modal');if(!m)return;
  if(clearStep>=1){m.innerHTML=`<div class="modalMask" onclick="if(event.target===this)closeClear()"><div class="modal" role="dialog" aria-modal="true"><h3>清除全部数据？</h3><p>无法恢复。</p><div class="modalActions"><button onclick="closeClear()">取消</button><button class="dangerBtn" onclick="doClear()">清除</button></div></div></div>`}}
 function doClear(){const token=localStorage.getItem(CONFIG.gistTokenKey);localStorage.removeItem(CONFIG.storage);localStorage.removeItem(CONFIG.gistIdKey);
  if(token)localStorage.setItem(CONFIG.gistTokenKey,token);
- state=defaults();selected=null;localStorage.removeItem(CONFIG.storage+'-scope');view='home';clearStep=0;showSettings=false;studySettings=false;const o=$('#studySettingsOverlay');if(o)o.remove();const m=$('#modal');if(m)m.innerHTML='';save();render();alert('已清除')}
+ state=defaults();selected=null;localStorage.removeItem(CONFIG.storage+'-scope');view='home';clearStep=0;showSettings=false;studySettings=false;const o=$('#studySettingsOverlay');if(o)o.remove();const m=$('#modal');if(m)m.innerHTML='';save();render();const t=document.createElement('div');t.className='clearToast';t.textContent='已清除';document.body.appendChild(t);setTimeout(()=>t.remove(),1600)}
 function exportBackup(){state.lastBackup=new Date().toLocaleString();save();const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=CONFIG.backupName;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  if(view==='settings'&&clearStep===0)render()}
