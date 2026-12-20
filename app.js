@@ -104,8 +104,8 @@ function studyTop(){const s=state.session,done=s?s.words.filter(id=>{return(s.do
 function dotsHTML(w,align){const s=state.session,total=!s?4:needFor(w,s.kind),done=Math.min(total,(s?(s.doneTypes[w.id]||0):0)+(s?.answer?.ok&&s.queue[0]?.id===w.id?1:0));
  return `<div class="task-dots${align==='left'?' dots-left':''}" role="img" aria-label="这个词已答对 ${done}/${total} 题">${Array.from({length:total},(_,i)=>`<span class="task-dot${i<done?' done':''}"></span>`).join('')}</div>`}
 function detailPage(w,label,icon,footer,fromQuestion){return `<section class="screen moji-page studyScreen">${studyTop()}<div><span class="qtype-label">${icon}${esc(label)}</span></div><div class="detailHead${fromQuestion?' fromQuestion':''}">${wordCenter(w)}${dotsHTML(w)}</div><div class="detailFitWrap"><div class="detailFitInner">${detailBody(w)}</div></div><div class="detailFooter">${footer}</div></section>`}
-function infoCard(w){const tags=w.pos.split(/[・·]/).map(t=>t.trim()).filter(Boolean);const head=w.word===w.reading?esc(w.word):`${esc(w.word)} <span class="infoCardSep">|</span> ${esc(w.reading)}`;
- return `<div class="infoCard"><span class="infoCardWord">${head} <span class="infoCardPitch">${esc(w.pitch)}</span></span><span class="infoCardRow">${tags.map(t=>`<span class="infoTag">${esc(t)}</span>`).join('')}<span class="infoMeaning">${esc(w.meaning)}</span></span></div>`}
+function infoCard(w){const tags=w.pos.split(/[・·]/).map(t=>t.trim()).filter(Boolean);
+ return `<div class="infoBlock"><div class="infoLine1">${esc(w.word)} <span class="infoCardSep">|</span> ${esc(w.reading)} <span class="infoCardPitch">${esc(w.pitch)}</span>${speaker(w)}</div><div class="infoLine2">${tags.map(t=>`<span class="infoTag">${esc(t)}</span>`).join('')}<span class="infoMeaning">${esc(w.meaning)}</span></div></div>`}
 function answerBadge(w){const s=state.session,done=Math.min(needFor(w,s.kind),(s.doneTypes[w.id]||0)+(s.answer?.ok?1:0));
  return `<div class="answerBadgeWrap"><span class="answerBadge">${s.answer?.ok?'✓':'✕'} ${done}</span></div>`}
 function study(){const s=state.session;if(!s){view='home';return render()}
@@ -118,7 +118,7 @@ function study(){const s=state.session;if(!s){view='home';return render()}
  const isWordPrompt=task.type==='meaning'||task.type==='kana',ans=s.answer;
  const answeredChoice=ans&&task.type!=='spell';
  const promptHTML=answeredChoice
-  ?`${infoCard(w)}<div class="promptBlock answeredPrompt">${wordCenter(w,true)}${dotsHTML(w)}${answerBadge(w)}</div>`
+  ?`<div class="promptBlock answeredPrompt">${infoCard(w)}${dotsHTML(w)}${answerBadge(w)}</div>`
   :isWordPrompt
   ?`<div class="promptBlock">${wordCenter(w,!!ans)}${dotsHTML(w)}</div>`
   :ans?`<div class="promptBlock">${wordCenter(w,true)}${dotsHTML(w)}</div>`
