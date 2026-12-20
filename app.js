@@ -1,7 +1,7 @@
 const CONFIG={variant:'xin',storage:'dan-ci-xin-v1',dataUrl:'data.json',audioPrefix:'',backupName:'dan-ci-xin-backup.json',gistTokenKey:'gist-token-xin',gistIdKey:'gist-id-xin',gistDescription:'dan-ci-xin backup'};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 let DATA=null,W=[],state=loadState(),selected=localStorage.getItem(CONFIG.storage+'-scope')||null,view='home',started=0,answeredAt=0,statsRange=30,showBook=false,clearStep=0,showSettings=false,studySettings=false,audioBlobs=new Map(),audioLoading=new Map(),audioSeq=0,pendingAudio=null,playedAudioKeys=new Set(),audioRetryArmed=false,audioUnlocked=false;
-function defaults(){return{cards:{},done:{},settings:{newCap:30,reviewCap:300,retention:.9},timings:[],session:null,log:[],lastBackup:'',lastSync:''}}
+function defaults(){return{cards:{},done:{},settings:{newCap:30,reviewCap:300,retention:.9,previewMode:'card'},timings:[],session:null,log:[],lastBackup:'',lastSync:''}}
 function normCaps(st){st.newCap=Math.max(1,+st.newCap||30);st.reviewCap=Math.max(st.newCap*10,+st.reviewCap||300);return st}
 function syncCapInputs(){document.querySelectorAll('[data-cap=new]').forEach(e=>e.value=state.settings.newCap);document.querySelectorAll('[data-cap=review]').forEach(e=>e.value=state.settings.reviewCap)}
 function setNewCap(v){const old=state.settings.newCap;state.settings.newCap=Math.max(1,+v||30);if(state.settings.reviewCap<=old*10)state.settings.reviewCap=state.settings.newCap*10;else state.settings.reviewCap=Math.max(state.settings.reviewCap,state.settings.newCap*10);save();syncCapInputs()}
@@ -89,11 +89,18 @@ function speaker(w){return w.audio?`<button class="audio-circle" aria-label="播
 function posTags(w){const tags=w.pos.split(/[・·]/).map(t=>t.trim()).filter(Boolean);return `<div class="pos-tags" aria-label="词性 ${esc(w.pos)}">${tags.map(t=>`<span class="pos-tag" style="background:${subgroupColor(w.subgroup).tint}">${esc(t)}</span>`).join('')}</div>`}
 function wordCenter(w,showReading=true){const fs=w.word.length>6?Math.max(22,Math.floor(372/w.word.length)):null;
  return `<div><div class="word-center"${fs?` style="font-size:${fs}px"`:''}><span class="word-center-inner">${esc(w.word)}<sup>${esc(w.pitch)}</sup></span></div>${showReading?`<div class="reading-row"><span class="reading-line">${esc(w.reading)}</span>${speaker(w)}</div>`:`<div class="reading-row">${posTags(w)}</div>`}</div>`}
-function highlighted(text,word){return text.split(word).map(esc).join('<b>'+esc(word)+'</b>')}
+function highlighted(text,word,reading){const cands=new Set([word]);
+ const stem=s=>{if(!s)return;let t=s.replace(/[ぁ-んァ-ヶー]+$/,'');if(t)cands.add(t);
+  if(s.length>1)cands.add(s.slice(0,-1));if(s.endsWith('する'))cands.add(s.slice(0,-2));
+  if(s.endsWith('い')&&s.length>1)cands.add(s.slice(0,-1))};
+ stem(word);stem(reading);
+ const hit=[...cands].filter(c=>c&&(c.length>1||/[一-龯]/.test(c))&&text.includes(c)).sort((a,b)=>b.length-a.length)[0];
+ if(!hit)return esc(text);
+ return text.split(hit).map(esc).join('<b>'+esc(hit)+'</b>')}
 function synonymItems(w){let items=[];(w.synonyms||[]).forEach(s=>{if(!s.includes('：')&&s.includes('、')&&s.length<40)items.push(...s.split('、'));else items.push(s)});return items}
 function detailBody(w){const ex=w.examples||[],col=w.collocations||[],syn=synonymItems(w),plain=syn.filter(s=>!s.includes('：')),dist=syn.filter(s=>s.includes('：'));
  return `<div>${posTags(w)}<div class="meaning-box">${esc(w.meaning)}</div>
- ${ex.length?`<div class="examples-section"><span class="sec-head">例句</span><div class="examples">${ex.map((e,i)=>`<div class="example-row"><span class="example-num">${i+1}</span><div class="example-body">${highlighted(e,w.word)}${i===0&&w.example_translation?`<div class="translation">${esc(w.example_translation)}</div>`:''}</div></div>`).join('')}</div></div>`:''}
+ ${ex.length?`<div class="examples-section"><span class="sec-head">例句</span><div class="examples">${ex.map((e,i)=>`<div class="example-row"><span class="example-num">${i+1}</span><div class="example-body">${highlighted(e,w.word,w.reading)}${i===0&&w.example_translation?`<div class="translation">${esc(w.example_translation)}</div>`:''}</div></div>`).join('')}</div></div>`:''}
  ${(col.length||syn.length)?`<div class="labels-section">${col.length?`<div class="label-row"><span class="chip chip-colloc">搭配</span><div class="colloc-text">${col.map(esc).join('　')}</div></div>`:''}${syn.length?`<div class="label-row"><span class="chip chip-syn">近义</span><div class="syn-text">${plain.length?`<div>${plain.map((s,i)=>`${i+1}、${esc(s)}`).join('　')}</div>`:''}${dist.map(s=>`<div>${esc(s)}</div>`).join('')}</div></div>`:''}</div>`:''}
  </div>`}
 function fitDetail(){const wrap=document.querySelector('.detailFitWrap'),inner=document.querySelector('.detailFitInner');if(!wrap||!inner)return;inner.style.transform='';inner.style.width='';const avail=wrap.clientHeight,need=inner.offsetHeight;if(avail<=0||need<=0)return;const scale=Math.min(1,avail/need);inner.style.width=(100/scale)+'%';inner.style.transform=`translateX(-50%) scale(${scale})`}
@@ -105,11 +112,12 @@ function dotsHTML(w,align){const s=state.session,total=!s?4:needFor(w,s.kind),do
  return `<div class="task-dots${align==='left'?' dots-left':''}" role="img" aria-label="这个词已答对 ${done}/${total} 题">${Array.from({length:total},(_,i)=>`<span class="task-dot${i<done?' done':''}"></span>`).join('')}</div>`}
 function detailPage(w,label,icon,footer,fromQuestion){return `<section class="screen moji-page studyScreen">${studyTop()}<div><span class="qtype-label">${icon}${esc(label)}</span></div><div class="detailHead${fromQuestion?' fromQuestion':''}">${wordCenter(w)}${dotsHTML(w)}</div><div class="detailFitWrap"><div class="detailFitInner">${detailBody(w)}</div></div><div class="detailFooter">${footer}</div></section>`}
 function infoCard(w){const tags=w.pos.split(/[・·]/).map(t=>t.trim()).filter(Boolean);
- return `<div class="infoCard"><div class="infoCardWord">${esc(w.word)} <span class="infoCardSep">|</span> ${esc(w.reading)} <span class="infoCardPitch">${esc(w.pitch)}</span></div><div class="infoCardRow">${tags.map(t=>`<span class="infoTag">${esc(t)}</span>`).join('')}<span class="infoMeaning">${esc(w.meaning)}</span></div></div>`}
+ return `<div class="infoBlock"><div class="infoLine1">${esc(w.word)} <span class="infoCardSep">|</span> ${esc(w.reading)} <span class="infoCardPitch">${esc(w.pitch)}</span>${speaker(w)}</div><div class="infoLine2">${tags.map(t=>`<span class="infoTag">${esc(t)}</span>`).join('')}<span class="infoMeaning">${esc(w.meaning)}</span></div></div>`}
 function answerBadge(w){const s=state.session,done=Math.min(needFor(w,s.kind),(s.doneTypes[w.id]||0)+(s.answer?.ok?1:0));
  return `<div class="answerBadgeWrap"><span class="answerBadge">${s.answer?.ok?'✓':'✕'} ${done}</span></div>`}
 function study(){const s=state.session;if(!s){view='home';return render()}
- if(s.preview.length){const w=wordById(s.preview[0]),total=s.previewTotal||s.preview.length;$('#app').innerHTML=detailPage(w,`预习 · ${total-s.preview.length+1}/${total}`,EYE_SVG,'<button class="pill-btn pill-black" aria-label="下一个" onclick="nextPreview()">→</button>');fitDetail();play(w.id,presentationKey('preview',w.id));return}
+ if(s.preview.length&&state.settings.previewMode==='list'){$('#app').innerHTML=previewListPage(s);return}
+ if(s.preview.length){const w=wordById(s.preview[0]),total=s.previewTotal||s.preview.length;$('#app').innerHTML=detailPage(w,`预习 · ${total-s.preview.length+1}/${total}`,EYE_SVG,'<button class="pill-btn pill-black" aria-label="下一个" onclick="nextPreview()">→</button>');fitDetail();const sk=document.createElement('button');sk.className='skipPreviewBtn';sk.setAttribute('aria-label','跳过预习');sk.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M6 5.5v13l9-6.5z"/><rect x="16.5" y="5.5" width="2.6" height="13" rx="1.3"/></svg>';sk.onclick=openSkipPreview;const row=document.querySelector('.qtype-label')?.parentElement;if(row){row.classList.add('previewLabelRow');row.appendChild(sk)}else document.querySelector('.studyScreen').appendChild(sk);play(w.id,presentationKey('preview',w.id));return}
  if(!s.queue.length)return finish();
  const task=s.queue[0],w=wordById(task.id),names={meaning:'看单词选释义',kana:'看单词选假名',word:'看释义选单词',spell:'看释义拼单词'},icon=task.type==='spell'?PENCIL_SVG:EYE_SVG;
  if(s.answer?.revealed){$('#app').innerHTML=detailPage(w,names[task.type],icon,`<button class="pill-btn ${s.answer.ok?'pill-green':'pill-red'}" aria-label="下一个" onclick="nextTask()">→</button>`,true);fitDetail();return}
@@ -117,7 +125,7 @@ function study(){const s=state.session;if(!s){view='home';return render()}
  const isWordPrompt=task.type==='meaning'||task.type==='kana',ans=s.answer;
  const answeredChoice=ans&&task.type!=='spell';
  const promptHTML=answeredChoice
-  ?`${infoCard(w)}<div class="promptBlock answeredPrompt">${wordCenter(w,true)}${dotsHTML(w)}${answerBadge(w)}</div>`
+  ?`<div class="promptBlock answeredPrompt">${infoCard(w)}${dotsHTML(w)}${answerBadge(w)}</div>`
   :isWordPrompt
   ?`<div class="promptBlock">${wordCenter(w,!!ans)}${dotsHTML(w)}</div>`
   :ans?`<div class="promptBlock">${wordCenter(w,true)}${dotsHTML(w)}</div>`
@@ -136,6 +144,13 @@ function study(){const s=state.session;if(!s){view='home';return render()}
  if(task.type==='spell'){const inp=$('#spell');inp.focus({preventScroll:true});inp.oninput=syncSpellSlots;let enterPending=false;
   inp.addEventListener('compositionend',()=>{syncSpellSlots();if(enterPending){enterPending=false;setTimeout(checkSpell,0)}});
   inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(e.isComposing||e.keyCode===229){enterPending=true}else checkSpell()}}}}
+function setPreviewMode(m){state.settings.previewMode=m;save();if(studySettings)mountStudySettings();else render()}
+function previewListPage(s){const total=s.previewTotal||s.preview.length;
+ return `<section class="screen moji-page studyScreen">${studyTop()}<div><span class="qtype-label">${EYE_SVG}预习 · ${total} 词</span></div><div class="previewList">${s.preview.map(id=>{const w=wordById(id);return `<button class="previewRow" aria-label="${esc(w.word)} ${esc(w.reading)}" onclick="play(${w.id},presentationKey('preview',${w.id}))"><span class="previewWord">${esc(w.word)}<sup>${esc(w.pitch)}</sup></span><span class="previewReading">${esc(w.reading)}</span><span class="previewMeaning">${esc(w.meaning)}</span></button>`}).join('')}</div><div class="detailFooter"><button class="pill-btn pill-black" aria-label="开始背词" onclick="skipPreview()">开始</button></div></section>`}
+function openSkipPreview(){let m=$('#skipModal');if(!m){m=document.createElement('div');m.id='skipModal';document.body.appendChild(m)}
+ m.innerHTML=`<div class="modalMask" onclick="if(event.target===this)closeSkip()"><div class="modal" role="dialog" aria-modal="true"><h3>跳过预习？</h3><div class="modalActions"><button onclick="closeSkip()">取消</button><button onclick="skipPreview()">跳过</button></div></div></div>`}
+function closeSkip(){const m=$('#skipModal');if(m)m.innerHTML=''}
+function skipPreview(){pendingAudio=null;closeSkip();closeClear();state.session.preview=[];state.session.presentation=(state.session.presentation||0)+1;persist();render()}
 function nextPreview(){pendingAudio=null;state.session.preview.shift();state.session.presentation=(state.session.presentation||0)+1;persist();render()}
 function choose(btn){pendingAudio=null;const s=state.session;if(s.answer)return;const task=s.queue[0],w=wordById(task.id),selected=btn.dataset.v,ok=selected===valueFor(w,task.type);
  s.answer={selected,ok,revealed:false};recordPerf(w,ok,false);persist();render();play(w.id,presentationKey('answer',w.id))}
@@ -234,6 +249,7 @@ function settingsPanel(inStudy=false){return `<div class="hairline settingsPanel
  <label class="setRow">每日新词上限（个）<input class="setting-input" type="number" min="1" aria-label="每日新词上限个数" value="${state.settings.newCap}" data-cap="new" oninput="setNewCapLive(this)" onchange="setNewCap(this.value)"></label>
  <label class="setRow">每日复习上限（个）<input class="setting-input" type="number" min="1" aria-label="每日复习上限个数" value="${state.settings.reviewCap}" data-cap="review" onchange="setReviewCap(this.value)"></label>
  <label class="setRow">目标记忆率（%）<input class="setting-input" type="number" min="70" max="99" aria-label="目标记忆率百分比" value="${Math.round(state.settings.retention*100)}" onchange="state.settings.retention=Math.min(.99,Math.max(.7,(+this.value||90)/100));save();if(!studySettings)render()"></label>
+ <div class="setRow"><span>预习模式</span><span class="segControl" role="group" aria-label="预习模式"><button class="segBtn${state.settings.previewMode!=='list'?' segOn':''}" aria-pressed="${state.settings.previewMode!=='list'}" onclick="setPreviewMode('card')">卡片</button><button class="segBtn${state.settings.previewMode==='list'?' segOn':''}" aria-pressed="${state.settings.previewMode==='list'}" onclick="setPreviewMode('list')">滑动</button></span></div>
  <div class="clearRow"><button class="forgot-btn" aria-label="清除全部数据" onclick="openClear()">清除全部数据</button><button class="pill-btn pill-black savePill" onclick="if(studySettings)closeStudySettings();else{showSettings=false;render()}">保存</button></div>
  <div class="hairline backupRow"><span>备份<span class="backupMeta">${state.lastBackup?'上次备份 '+esc(state.lastBackup):'未备份'}</span></span><span class="btnPair"><button class="forgot-btn" aria-label="导出备份文件" onclick="exportBackup()">导出备份</button><button class="forgot-btn" aria-label="导入备份文件" onclick="document.querySelector('#file').click()">导入备份</button></span></div>
  <div class="hairline gistBlock"><p class="muted small gistText">自动备份：同步到私有 Gist。Token 仅存本机。</p>
@@ -247,7 +263,7 @@ function drawClear(){const m=$('#modal');if(!m)return;
  if(clearStep>=1){m.innerHTML=`<div class="modalMask" onclick="if(event.target===this)closeClear()"><div class="modal" role="dialog" aria-modal="true"><h3>清除全部数据？</h3><p>无法恢复。</p><div class="modalActions"><button onclick="closeClear()">取消</button><button class="dangerBtn" onclick="doClear()">清除</button></div></div></div>`}}
 function doClear(){const token=localStorage.getItem(CONFIG.gistTokenKey);localStorage.removeItem(CONFIG.storage);localStorage.removeItem(CONFIG.gistIdKey);
  if(token)localStorage.setItem(CONFIG.gistTokenKey,token);
- state=defaults();selected=null;localStorage.removeItem(CONFIG.storage+'-scope');view='home';clearStep=0;showSettings=false;studySettings=false;const o=$('#studySettingsOverlay');if(o)o.remove();const m=$('#modal');if(m)m.innerHTML='';save();render();alert('已清除')}
+ state=defaults();selected=null;localStorage.removeItem(CONFIG.storage+'-scope');view='home';clearStep=0;showSettings=false;studySettings=false;const o=$('#studySettingsOverlay');if(o)o.remove();const m=$('#modal');if(m)m.innerHTML='';save();render();const t=document.createElement('div');t.className='clearToast';t.textContent='已清除';document.body.appendChild(t);setTimeout(()=>t.remove(),1600)}
 function exportBackup(){state.lastBackup=new Date().toLocaleString();save();const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=CONFIG.backupName;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  if(view==='settings'&&clearStep===0)render()}
