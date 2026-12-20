@@ -31,7 +31,7 @@ function home(){const d=doneCount(),pool=W.filter(w=>(!selected||w.subgroup===se
  ?`<div class="homeProgress mojiProgress"><div class="progressLine"><span>已背完</span><b>${d}</b><i>/ ${W.length}</i></div><div class="bar mainBar"><i style="width:${d/W.length*100}%"></i></div></div>`
  :`<div class="homeProgress whiteProgress"><div class="doneLabel">已背完</div><div class="doneNum"><b>${d}</b><span> / ${W.length}</span></div><div class="bar mainBar"><i style="width:${d/W.length*100}%"></i></div></div>`;
  $('#app').innerHTML=`<section class="screen homeScreen">${topHome()}<div class="homeMiddle">${progress}
- <div class="grid">${subgroups().map(g=>{const l=W.filter(w=>w.subgroup===g),c=doneCount(l);return `<button class="scope ${selected===g?'sel':''}" onclick="setScope('${g}')"><b>${g}</b><span>${c} / ${l.length}</span><div class="bar"><i style="width:${c/l.length*100}%"></i></div></button>`}).join('')}</div>
+ <div class="grid">${subgroups().map(g=>{const l=W.filter(w=>w.subgroup===g),c=doneCount(l);return `<button class="scope ${selected===g?'sel':''}" onclick="setScope('${g}')"><b>${g.replace('-汉字','')}</b><span>${c} / ${l.length}</span><div class="bar"><i style="width:${c/l.length*100}%"></i></div></button>`}).join('')}</div>
  ${state.session?`<button class="continue" onclick="resume()">继续上次：${esc(state.session.label)}（${state.session.words.length}）</button>`:''}
  <div class="row"><button class="entry" ${reviewCount?'':'disabled'} onclick="startReview()"><b>复习</b><strong>${reviewCount}</strong></button><button class="entry" onclick="startNew()"><b>新学</b><strong>${pool.length}</strong></button></div></div>
  <button class="settingsLink" onclick="openStudySettings()">设置</button></section>`}
