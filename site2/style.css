@@ -441,3 +441,4 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:100lvh;z-inde
 .modalActions button:last-child{background:#2e4a67;color:#fff;font-weight:600}
 .modalActions .dangerBtn{background:#c0392b!important;color:#fff}
 .modalMask{z-index:80}
+.skipPreviewBtn{top:calc(45px + env(safe-area-inset-top));right:18px;width:34px;height:34px}
