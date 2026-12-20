@@ -444,3 +444,5 @@ html{background-color:#f7f9fc;background-image:none}
 .meaningPromptBox .prompt-text{text-align:center}
 .browseList .list-option{border-bottom:1px solid rgb(34 56 79 / .07);border-radius:0}
 .homeScreen{justify-content:flex-start}
+.meaningPromptBox{text-align:left}
+.meaningPromptBox .prompt-text{text-align:left}
