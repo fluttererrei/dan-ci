@@ -354,3 +354,16 @@ html{background-color:#f7f9fc;background-image:none}
 .answerBadge{padding:2px 14px;font-size:14px}
 .optsFeedback{margin-top:22px}
 .feedbackPillWrap{margin-top:18px}
+
+/* 答后释义小块修正 2026-12-20：释义只占顶部空白一小块，悬浮不占位，
+   单词、选项、箭头位置和答题前完全一致，不许移位 */
+.studyScreen{position:relative}
+.infoCard{position:absolute;top:calc(92px + env(safe-area-inset-top));left:20px;right:20px;z-index:5;margin:0;padding:10px 14px;border-radius:14px}
+.infoCardWord{font-size:17px}
+.infoCardPitch{font-size:14px}
+.infoCardRow{margin-top:4px;font-size:14px;gap:12px}
+.answeredPrompt{margin-top:clamp(40px,8vh,68px)}
+.answeredPrompt .word-center{font-size:40px}
+.answerBadgeWrap{margin-top:8px;height:24px}
+.optsFeedback{margin-top:28px}
+.feedbackPillWrap{margin-top:18px}
