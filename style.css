@@ -411,3 +411,10 @@ html{background-color:#f7f9fc;background-image:none}
 .previewWord sup{font-size:12px;color:#a85d6d}
 .previewReading{color:#546e88;font-size:14px;white-space:nowrap}
 .previewMeaning{color:#546e88;font-size:14px;margin-left:auto;text-align:right}
+
+/* 答后信息替换单词区 2026-12-20：无边框无卡片，占原单词区同高 */
+.infoBlock{min-height:92px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;text-align:left}
+.infoLine1{font-size:21px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px}
+.infoLine2{font-size:16px;display:flex;align-items:baseline;gap:14px}
+.infoTag{border-bottom:3px solid #7fa3c4;color:var(--ink-dim);padding-bottom:1px}
+.infoMeaning{color:var(--ink-dim);font-weight:500;font-size:16px}
