@@ -201,9 +201,8 @@ function render(){
   const today0=new Date();today0.setHours(12,0,0,0);
   $("predBig").textContent=`你可能在${pr.center.getMonth()+1}月${pr.center.getDate()}日左右来月经。`;
   $("predCal").innerHTML=calHTML(pr.center,pr.probs,pr.max,pr.ov);
-  const pl=Math.round(p.reduce((a,x)=>a+x.n,0)/p.length);
-  $("predNext").innerHTML=[1,2,3].map(i=>{const c0=addD(pr.center,Math.round(pr.len)*(i-1)),e0=addD(c0,pl-1),o0=addD(c0,-14);
-   return `<div style="display:flex;justify-content:space-between;padding:13px 2px;border-top:1px solid #f0e2e6;font-size:15px"><span>第${i}次</span><span><b>${c0.getMonth()+1}月${c0.getDate()}日</b>–${e0.getMonth()+1}月${e0.getDate()}日</span><span style="color:#7a9e7e">排卵 ${o0.getMonth()+1}月${o0.getDate()}日</span></div>`}).join("");
+  $("predNext").innerHTML='<div style="font-size:24px;font-weight:700;margin:22px 4px 12px">下一次</div>'+[2,3].map(i=>{const c0=addD(pr.center,Math.round(pr.len)*(i-1));
+   return `<div class="card predcard" style="margin-top:14px"><div class="predlabel">月经预测</div><div class="big">你可能在${c0.getMonth()+1}月${c0.getDate()}日左右来月经。</div><div id="predCal">${calHTML(c0,pr.probs,pr.max,addD(c0,-14))}</div></div>`}).join("");
   document.querySelector(".predcard").onclick=()=>{const n=$("predNext");n.style.display=n.style.display==="none"?"block":"none"};
  }
  let h="";
