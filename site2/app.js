@@ -255,7 +255,7 @@ function drawClear(){const m=$('#modal');if(!m)return;
  if(clearStep>=1){m.innerHTML=`<div class="modalMask" onclick="if(event.target===this)closeClear()"><div class="modal" role="dialog" aria-modal="true"><h3>清除全部数据？</h3><p>无法恢复。</p><div class="modalActions"><button onclick="closeClear()">取消</button><button class="dangerBtn" onclick="doClear()">清除</button></div></div></div>`}}
 function doClear(){const token=localStorage.getItem(CONFIG.gistTokenKey);localStorage.removeItem(CONFIG.storage);localStorage.removeItem(CONFIG.gistIdKey);
  if(token)localStorage.setItem(CONFIG.gistTokenKey,token);
- state=defaults();selected=null;localStorage.removeItem(CONFIG.storage+'-scope');view='home';clearStep=0;showSettings=false;studySettings=false;const o=$('#studySettingsOverlay');if(o)o.remove();const m=$('#modal');if(m)m.innerHTML='';save();render();alert('已清除')}
+ state=defaults();selected=null;localStorage.removeItem(CONFIG.storage+'-scope');view='home';clearStep=0;showSettings=false;studySettings=false;const o=$('#studySettingsOverlay');if(o)o.remove();const m=$('#modal');if(m)m.innerHTML='';save();render();const t=document.createElement('div');t.className='clearToast';t.textContent='已清除';document.body.appendChild(t);setTimeout(()=>t.remove(),1600)}
 function exportBackup(){state.lastBackup=new Date().toLocaleString();save();const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=CONFIG.backupName;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  if(view==='settings'&&clearStep===0)render()}
