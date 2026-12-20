@@ -90,7 +90,7 @@ function posTags(w){const tags=w.pos.split(/[・·]/).map(t=>t.trim()).filter(Bo
 function wordCenter(w,showReading=true){const fs=w.word.length>6?Math.max(22,Math.floor(372/w.word.length)):null;
  return `<div><div class="word-center"${fs?` style="font-size:${fs}px"`:''}><span class="word-center-inner">${esc(w.word)}<sup>${esc(w.pitch)}</sup></span></div>${showReading?`<div class="reading-row"><span class="reading-line">${esc(w.reading)}</span>${speaker(w)}</div>`:`<div class="reading-row">${posTags(w)}</div>`}</div>`}
 function highlighted(text,word,reading){const kata=s=>s.replace(/[ぁ-ん]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60));
- const cands=new Set(['緩い','緩','ダサ','ピックアツプ']);
+ const cands=new Set(['緩い','緩','ダサ','ピックアツプ','ひか','かき混ぜ']);
  for(const p of[...word.split('・'),reading||'']){if(!p)continue;cands.add(p);cands.add(kata(p));
   const t=p.replace(/[ぁ-んァ-ヶー]+$/,'');if(t)cands.add(t);
   if(p.length>1){cands.add(p.slice(0,-1));cands.add(kata(p.slice(0,-1)))}
