@@ -50,8 +50,10 @@ function makeTasks(words,kind){const queue=[];
  for(let i=0;i<words.length;i+=10){const block=words.slice(i,i+10),order=shuffle(block);
   const perWord=order.map(w=>({w,types:shuffle(typesFor(w,kind))}));
   const rounds=Math.max(...perWord.map(x=>x.types.length));
-  for(let r=0;r<rounds;r++)for(const {w,types} of perWord){if(r>=types.length)continue;
-   const type=types[r];queue.push({id:w.id,type,options:type==='spell'?null:makeOptions(w,type,block)})}}
+  for(let r=0;r<rounds;r++){const round=perWord.filter(x=>r<x.types.length).map(x=>({w:x.w,type:x.types[r]}));
+   for(let k=1;k<round.length;k++){const prev=k===1&&queue.length?queue[queue.length-1].type:round[k-1].type;
+    if(round[k].type===prev){const j=round.findIndex((x,m)=>m>k&&x.type!==prev);if(j>k)[round[k],round[j]]=[round[j],round[k]]}}
+   for(const {w,type} of round)queue.push({id:w.id,type,options:type==='spell'?null:makeOptions(w,type,block)})}}
  return queue}
 function repairQueue(){/* MOJi queue order is fixed once generated; never reshuffle on resume */}
 function startNew(){if(state.session)return state.session.kind==='new'?resume():undefined;if(backlogPaused())return alert('先复习');
