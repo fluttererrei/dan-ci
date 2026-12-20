@@ -246,7 +246,7 @@ function openSheet(){
  draft=new Set(days);
  const today=new Date();today.setHours(12,0,0,0);
  let h='<table class="cal sel"><tr>'+["周日","周一","周二","周三","周四","周五","周六"].map(w=>`<th>${w}</th>`).join("")+"</tr>";
- for(let m=2;m>=-1;m--){
+ for(let m=(today.getFullYear()-2023)*12+today.getMonth()-6;m>=-1;m--){
   const base=new Date(today.getFullYear(),today.getMonth()-m,1,12);
   h+=`<tr><td class="mon" colspan="7">${base.getFullYear()}年${base.getMonth()+1}月</td></tr>`;
   let d=addD(base,-base.getDay());
@@ -261,7 +261,7 @@ function openSheet(){
  $("selWrap").innerHTML=h+"</table>";
  $("selWrap").querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>{
   const s=b.dataset.d;draft.has(s)?draft.delete(s):draft.add(s);b.classList.toggle("on")});
- $("sheet").classList.add("open");
+ $("sheet").classList.add("open");$("sheet").scrollTop=$("sheet").scrollHeight;
 }
 $("addBtn").onclick=openSheet;
 $("histAll").onclick=()=>$("histSheet").classList.add("open");
