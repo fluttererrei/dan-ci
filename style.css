@@ -431,3 +431,5 @@ html{background-color:#f7f9fc;background-image:none}
 .modalMask{z-index:80}
 .skipPreviewBtn{top:calc(45px + env(safe-area-inset-top));right:18px;width:34px;height:34px}
 .skipPreviewBtn{background:none;box-shadow:none;border-radius:0;width:40px;height:40px;top:calc(42px + env(safe-area-inset-top));right:12px;color:#47617c}
+.previewLabelRow{display:flex;align-items:center;justify-content:space-between}
+.previewLabelRow .skipPreviewBtn{position:static;width:40px;height:24px;background:none;box-shadow:none}
