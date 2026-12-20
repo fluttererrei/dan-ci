@@ -116,7 +116,7 @@ function study(){const s=state.session;if(!s){view='home';return render()}
   :`<div class="promptBlock"><div class="meaningPromptBox"><div class="prompt-text">${esc(w.meaning)}</div></div>${dotsHTML(w,'left')}</div><div class="posTagsWrap">${posTags(w)}</div>`;
  let body='';
  if(task.type==='spell'){
-  body=`<div class="spellBarWrap"><div class="spell-bar" role="button" aria-label="输入" onclick="document.querySelector('#spell').focus()"><span class="spell-text" id="spellText">${'○'.repeat([...w.reading].length).split('').map(()=>'<span class="spell-ghost">○</span>').join('')}</span><input class="spell-input" id="spell" type="text" autocomplete="off" autocapitalize="off" aria-label="拼写"><button class="spell-clear" id="spellClear" disabled onclick="event.stopPropagation();clearSpell()" aria-label="清空输入">×</button></div></div><div class="spellForgotWrap"><button class="ghost-btn forgot-main" aria-label="忘记这个词，看答案" onclick="forget()">忘记</button></div><div class="confirmWrap"><button class="pill-btn pill-black confirmPill" id="spellConfirm" disabled aria-label="确定" onclick="checkSpell()">确定</button></div>`;
+  body=`<div class="spellBarWrap"><div class="spell-bar" role="button" aria-label="输入" onclick="document.querySelector('#spell').focus()"><span class="spell-text" id="spellText">${'○'.repeat([...w.word].length).split('').map(()=>'<span class="spell-ghost">○</span>').join('')}</span><input class="spell-input" id="spell" type="text" lang="ja" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="拼写"><button class="spell-clear" id="spellClear" disabled onclick="event.stopPropagation();clearSpell()" aria-label="清空输入">×</button></div></div><div class="spellForgotWrap"><button class="ghost-btn forgot-main" aria-label="忘记这个词，看答案" onclick="forget()">忘记</button></div><div class="confirmWrap"><button class="pill-btn pill-black confirmPill" id="spellConfirm" disabled aria-label="确定" onclick="checkSpell()">确定</button></div>`;
  }else{
   const optsCls=isWordPrompt?'optsWord':ans?'optsFeedback':'optsNear';
   body=`<div class="options-a ${optsCls}">${task.options.map(o=>{let cls='opt';if(ans){if(o===valueFor(w,task.type))cls+=' correct';else if(o===ans.selected)cls+=' wrong';else cls+=' dimmed'}
@@ -132,13 +132,13 @@ function nextPreview(){pendingAudio=null;state.session.preview.shift();state.ses
 function choose(btn){pendingAudio=null;const s=state.session;if(s.answer)return;const task=s.queue[0],w=wordById(task.id),selected=btn.dataset.v,ok=selected===valueFor(w,task.type);
  s.answer={selected,ok,revealed:false};recordPerf(w,ok,false);persist();render();play(w.id,presentationKey('answer',w.id))}
 function revealDetail(){state.session.answer.revealed=true;persist();render()}
-function syncSpellSlots(){const inp=$('#spell'),txt=$('#spellText');if(!inp||!txt)return;const s=state.session,w=wordById(s.queue[0].id),chars=[...inp.value],total=/[\u4e00-\u9fff]/.test(inp.value)?[...w.word].length:[...w.reading].length;
+function syncSpellSlots(){const inp=$('#spell'),txt=$('#spellText');if(!inp||!txt)return;const s=state.session,w=wordById(s.queue[0].id),chars=[...inp.value],total=[...w.word].length;
  txt.innerHTML=Array.from({length:total},(_,i)=>chars[i]?`<span>${esc(chars[i])}</span>`:'<span class="spell-ghost">○</span>').join('');
  const clear=$('#spellClear');if(clear)clear.disabled=!inp.value;const confirm=$('#spellConfirm');if(confirm)confirm.disabled=!inp.value.trim()}
 function clearSpell(){const inp=$('#spell');inp.value='';syncSpellSlots();inp.focus()}
 function toHira(s){return s.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60))}
 function checkSpell(){pendingAudio=null;const s=state.session,task=s.queue[0],w=wordById(task.id),inp=$('#spell'),v=inp.value.trim();if(!v)return;
- const ok=toHira(v)===toHira(w.reading);
+ const ok=v===w.word;
  if(!ok){recordPerf(w,false,false);const txt=$('#spellText');if(txt)txt.classList.add('spell-bad');setTimeout(()=>{inp.value='';syncSpellSlots();if(txt)txt.classList.remove('spell-bad');inp.focus()},350);persist();return}
  s.answer={selected:v,ok:true,revealed:true};recordPerf(w,true,false);persist();render();play(w.id,presentationKey('answer',w.id))}
 function forget(){pendingAudio=null;const s=state.session,task=s.queue[0],w=wordById(task.id);s.answer={selected:null,ok:false,forgot:true,revealed:true};recordPerf(w,false,true);persist();render();play(w.id,presentationKey('answer',w.id))}
