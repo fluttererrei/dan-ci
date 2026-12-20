@@ -64,7 +64,7 @@ table.cal{width:100%;table-layout:fixed;border-collapse:collapse}
 .stat .l{color:#9a858e;font-size:11px;white-space:nowrap}
 button.act{width:100%;padding:12px;border:0;border-radius:11px;background:#fbeef0;color:#a83a5e;font-weight:600;font-size:14px;margin-top:7px;cursor:pointer}
 input[type=text],input[type=password]{width:100%;padding:9px 11px;border:1px solid #f3e2e6;border-radius:10px;font-size:14px;margin-top:6px}
-.sheet{position:fixed;inset:0;background:#fdf6f3;z-index:10;overflow:auto;display:none}
+.sheet{position:fixed;inset:0;background:#fdf6f3;z-index:10;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:none}
 .sheet.open{display:block}
 .sheet .bar{position:sticky;z-index:5;top:0;background:#fdf6f3;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;border-bottom:1px solid #f3e2e6}
 .sheet .bar b{font-size:15px}
