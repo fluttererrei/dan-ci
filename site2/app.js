@@ -31,7 +31,7 @@ function home(){const d=doneCount(),pool=W.filter(w=>(!selected||w.subgroup===se
  ?`<div class="homeProgress mojiProgress"><div class="progressLine"><span>已背完</span><b>${d}</b><i>/ ${W.length}</i></div><div class="bar mainBar"><i style="width:${d/W.length*100}%"></i></div></div>`
  :`<div class="homeProgress whiteProgress"><div class="doneLabel">已背完</div><div class="doneNum"><b>${d}</b><span> / ${W.length}</span></div><div class="bar mainBar"><i style="width:${d/W.length*100}%"></i></div></div>`;
  $('#app').innerHTML=`<section class="screen homeScreen">${topHome()}<div class="homeMiddle">${progress}
- <div class="grid">${subgroups().map(g=>{const l=W.filter(w=>w.subgroup===g),c=doneCount(l);return `<button class="scope ${selected===g?'sel':''}" onclick="setScope('${g}')"><b>${g.replace('-汉字','')}</b><span>${c} / ${l.length}</span><div class="bar"><i style="width:${c/l.length*100}%"></i></div></button>`}).join('')}</div>
+ <div class="grid">${subgroups().map(g=>{const l=W.filter(w=>w.subgroup===g),c=doneCount(l);return `<button class="scope ${selected===g?'sel':''}" onclick="setScope('${g}')"><b>${g}</b><span>${c} / ${l.length}</span><div class="bar"><i style="width:${c/l.length*100}%"></i></div></button>`}).join('')}</div>
  ${state.session?`<button class="continue" onclick="resume()">继续上次：${esc(state.session.label)}（${state.session.words.length}）</button>`:''}
  <div class="row"><button class="entry" ${reviewCount?'':'disabled'} onclick="startReview()"><b>复习</b><strong>${reviewCount}</strong></button><button class="entry" onclick="startNew()"><b>新学</b><strong>${pool.length}</strong></button></div></div>
  <button class="settingsLink" onclick="openStudySettings()">设置</button></section>`}
@@ -85,14 +85,14 @@ function presentationKey(phase,id){return `${phase}:${state.session?.presentatio
 function speaker(w){return w.audio?`<button class="speaker" aria-label="发音" onclick="play(${w.id})"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 6.5c2.4 3.2 2.4 7.8 0 11"/></svg></button>`:''}
 function posLabel(w){return w.pos.replace(/它动([123])/g,'它动词·$1类').replace(/自动([123])/g,'自动词·$1类').replace(/自它动([123])/g,'自它动词·$1类').replace(/动([123])/g,'$1类动词').replace(/^名(?=·|$)/,'名词').replace(/·名(?=·|$)/g,'·名词').replace(/形（特别注意：ナ形）/,'形容词（ナ形）').replace(/^形(?=·|$)/,'形容词').replace(/·形(?=·|$)/g,'·形容词').replace(/^副(?=·|$)/,'副词').replace(/·副(?=·|$)/g,'·副词')}
 function synonymItems(w){let items=[];(w.synonyms||[]).forEach(s=>{if(!s.includes('：')&&s.includes('、')&&s.length<40)items.push(...s.split('、'));else items.push(s)});return items}
-function highlighted(text,word,reading){const kata=s=>s.replace(/[ぁ-ん]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60));
- const cands=new Set(['緩い','緩','ダサ','ピックアツプ','ひか','かき混ぜ','祇め']);
- for(const p of[...word.split('・'),reading||'']){if(!p)continue;cands.add(p);cands.add(kata(p));
-  const t=p.replace(/[ぁ-んァ-ヶー]+$/,'');if(t)cands.add(t);
-  if(p.length>1){cands.add(p.slice(0,-1));cands.add(kata(p.slice(0,-1)))}
-  if(p.endsWith('する'))cands.add(p.slice(0,-2))}
- const hit=[...cands].filter(c=>c&&text.includes(c)).sort((a,b)=>b.length-a.length)[0];
- return hit?esc(text).replace(esc(hit),`<b>${esc(hit)}</b>`):esc(text)}
+function highlighted(text,word,reading){const cands=new Set([word]);
+ const stem=s=>{if(!s)return;let t=s.replace(/[ぁ-んァ-ヶー]+$/,'');if(t)cands.add(t);
+  if(s.length>1)cands.add(s.slice(0,-1));if(s.endsWith('する'))cands.add(s.slice(0,-2));
+  if(s.endsWith('い')&&s.length>1)cands.add(s.slice(0,-1))};
+ stem(word);stem(reading);
+ const hit=[...cands].filter(c=>c&&(c.length>1||/[一-龯]/.test(c))&&text.includes(c)).sort((a,b)=>b.length-a.length)[0];
+ if(!hit)return esc(text);
+ return text.split(hit).map(esc).join('<b>'+esc(hit)+'</b>')}
 function detailModules(w,showMeaning=true){const ex=w.examples||[],col=w.collocations||[],syn=synonymItems(w);
  return `<div class="modules">
  ${showMeaning?`<p class="meaningRow"><span class="posChip">${esc(posLabel(w))}</span><span>${esc(w.meaning)}</span></p>`:''}
