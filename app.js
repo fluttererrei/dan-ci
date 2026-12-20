@@ -125,7 +125,7 @@ function study(){const s=state.session;if(!s){view='home';return render()}
  const isWordPrompt=task.type==='meaning'||task.type==='kana',ans=s.answer;
  const answeredChoice=ans&&task.type!=='spell';
  const promptHTML=answeredChoice
-  ?`<div class="promptBlock answeredPrompt">${infoCard(w)}${dotsHTML(w)}${answerBadge(w)}</div>`
+  ?`<div class="promptBlock answeredPrompt">${infoCard(w)}${wordCenter(w,true)}${dotsHTML(w)}${answerBadge(w)}</div>`
   :isWordPrompt
   ?`<div class="promptBlock">${wordCenter(w,!!ans)}${dotsHTML(w)}</div>`
   :ans?`<div class="promptBlock">${wordCenter(w,true)}${dotsHTML(w)}</div>`
