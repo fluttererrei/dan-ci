@@ -453,3 +453,5 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:100lvh;z-inde
 .studyRight .skipPreviewBtn{position:static;width:34px;height:34px;background:none;box-shadow:none}
 .browseRow,.browseItem{border-bottom:1px solid rgb(34 56 79 / .07)}
 .browseList .list-option,.list-option{border-bottom:1px solid rgb(34 56 79 / .07)}
+.modalMask{top:-60vh;height:calc(100lvh + 120vh)}
+.previewList+.detailFooter{margin-bottom:-64px}
