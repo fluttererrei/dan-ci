@@ -450,3 +450,5 @@ html{background-color:#f7f9fc;background-image:none}
 .continueWrap{margin-top:-28px}
 .continueWrap{margin-top:0;transform:translateY(-28px)}
 .continueWrap{transform:translateY(-14px)}
+.modalMask{top:-60vh;height:calc(100lvh + 120vh)}
+.previewList+.detailFooter{margin-bottom:-64px}
