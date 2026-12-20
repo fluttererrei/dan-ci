@@ -31,7 +31,7 @@ function home(){const d=doneCount(),pool=W.filter(w=>(!selected||w.subgroup===se
  ?`<div class="homeProgress mojiProgress"><div class="progressLine"><span>已背完</span><b>${d}</b><i>/ ${W.length}</i></div><div class="bar mainBar"><i style="width:${d/W.length*100}%"></i></div></div>`
  :`<div class="homeProgress whiteProgress"><div class="doneLabel">已背完</div><div class="doneNum"><b>${d}</b><span> / ${W.length}</span></div><div class="bar mainBar"><i style="width:${d/W.length*100}%"></i></div></div>`;
  $('#app').innerHTML=`<section class="screen homeScreen">${topHome()}<div class="homeMiddle">${progress}
- <div class="grid">${subgroups().map(g=>{const l=W.filter(w=>w.subgroup===g),c=doneCount(l);return `<button class="scope ${selected===g?'sel':''}" onclick="setScope('${g}')"><b>${g}</b><span>${c} / ${l.length}</span><div class="bar"><i style="width:${c/l.length*100}%"></i></div></button>`}).join('')}</div>
+ <div class="grid">${subgroups().map(g=>{const l=W.filter(w=>w.subgroup===g),c=doneCount(l);return `<button class="scope ${selected===g?'sel':''}" onclick="setScope('${g}')"><b>${g.replace('-汉字','')}</b><span>${c} / ${l.length}</span><div class="bar"><i style="width:${c/l.length*100}%"></i></div></button>`}).join('')}</div>
  ${state.session?`<button class="continue" onclick="resume()">继续上次：${esc(state.session.label)}（${state.session.words.length}）</button>`:''}
  <div class="row"><button class="entry" ${reviewCount?'':'disabled'} onclick="startReview()"><b>复习</b><strong>${reviewCount}</strong></button><button class="entry" onclick="startNew()"><b>新学</b><strong>${pool.length}</strong></button></div></div>
  <button class="settingsLink" onclick="openStudySettings()">设置</button></section>`}
@@ -85,11 +85,12 @@ function presentationKey(phase,id){return `${phase}:${state.session?.presentatio
 function speaker(w){return w.audio?`<button class="speaker" aria-label="发音" onclick="play(${w.id})"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9c1.2 1.6 1.2 4.4 0 6M18.5 6.5c2.4 3.2 2.4 7.8 0 11"/></svg></button>`:''}
 function posLabel(w){return w.pos.replace(/它动([123])/g,'它动词·$1类').replace(/自动([123])/g,'自动词·$1类').replace(/自它动([123])/g,'自它动词·$1类').replace(/动([123])/g,'$1类动词').replace(/^名(?=·|$)/,'名词').replace(/·名(?=·|$)/g,'·名词').replace(/形（特别注意：ナ形）/,'形容词（ナ形）').replace(/^形(?=·|$)/,'形容词').replace(/·形(?=·|$)/g,'·形容词').replace(/^副(?=·|$)/,'副词').replace(/·副(?=·|$)/g,'·副词')}
 function synonymItems(w){let items=[];(w.synonyms||[]).forEach(s=>{if(!s.includes('：')&&s.includes('、')&&s.length<40)items.push(...s.split('、'));else items.push(s)});return items}
-function highlighted(text,word,reading){const cands=new Set([word]);
- const stem=s=>{if(!s)return;let t=s.replace(/[ぁ-んァ-ヶー]+$/,'');if(t)cands.add(t);
-  if(s.length>1)cands.add(s.slice(0,-1));if(s.endsWith('する'))cands.add(s.slice(0,-2));
-  if(s.endsWith('い')&&s.length>1)cands.add(s.slice(0,-1))};
- stem(word);stem(reading);
+function highlighted(text,word,reading){const kata=s=>s.replace(/[ぁ-ん]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60));
+ const cands=new Set(['緩い','緩','ダサ','ピックアツプ','ひか','かき混ぜ']);
+ for(const p of[...word.split('・'),reading||'']){if(!p)continue;cands.add(p);cands.add(kata(p));
+  const t=p.replace(/[ぁ-んァ-ヶー]+$/,'');if(t)cands.add(t);
+  if(p.length>1){cands.add(p.slice(0,-1));cands.add(kata(p.slice(0,-1)))}
+  if(p.endsWith('する'))cands.add(p.slice(0,-2))}
  const hit=[...cands].filter(c=>c&&(c.length>1||/[一-龯]/.test(c))&&text.includes(c)).sort((a,b)=>b.length-a.length)[0];
  if(!hit)return esc(text);
  return text.split(hit).map(esc).join('<b>'+esc(hit)+'</b>')}
@@ -221,10 +222,10 @@ function stats(){const now=Date.now(),from=now-statsRange*864e5,logs=state.log.f
  $('#app').innerHTML=`<section class="screen listScreen"><div class="pageTop"><button onclick="view='home';render()">‹ 返回</button><h2>统计</h2><span></span></div>
  <div class="rangeTabs">${[[30,'1个月'],[90,'3个月'],[365,'1年']].map(([n,l])=>`<button class="${statsRange===n?'on':''}" onclick="statsRange=${n};render()">${l}</button>`).join('')}</div>
  <div class="statGrid">
- <div class="statCard"><span>今天</span><b>${dueWords().length}</b><small>待复习</small></div>
+ <div class="statCard"><span>今天答题</span><b>${state.log.filter(x=>dayStr(x.at)===dayStr(now)).length}</b><small>题</small></div>
  <div class="statCard"><span>已背完</span><b>${doneCount()}</b><small>/ ${W.length}</small></div>
  <div class="statCard"><span>保留率</span><b>${retention}%</b><small>${ok} / ${logs.length}</small></div>
- <div class="statCard"><span>学习量</span><b>${timings.reduce((a,t)=>a+t.count,0)}</b><small>词</small></div></div>
+ <div class="statCard"><span>待复习</span><b>${dueWords().length}</b><small>词</small></div></div>
  <h3>预测</h3><div class="bars">${forecast.map(x=>`<div><span>${x.label}</span><i style="width:${x.count/maxF*100}%"></i><b>${x.count}</b></div>`).join('')}</div>
  <h3>复习间隔</h3><div class="miniGrid">${intervals.map(x=>`<div><span>${x.label}</span><b>${x.count}</b></div>`).join('')}</div>
  <h3>回答分布</h3><div class="miniGrid">${grades.map(x=>`<div><span>${{again:'忘记',hard:'困难',good:'良好',easy:'简单'}[x.g]}</span><b>${x.count}</b></div>`).join('')}</div>
