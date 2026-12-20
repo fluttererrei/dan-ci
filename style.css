@@ -463,3 +463,5 @@ html{background-color:#f7f9fc;background-image:none}
 .promptBlock{min-height:0}
 .answeredPrompt{margin-top:clamp(40px,8vh,68px)}
 .infoBlock{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border:none}
+.infoBlock{top:calc(64px + env(safe-area-inset-top));text-align:left}
+.infoLine1,.infoLine2{text-align:left;justify-content:flex-start}
