@@ -466,3 +466,4 @@ html{background-color:#f7f9fc;background-image:none}
 .answeredPrompt{margin-top:54px}
 .promptBlock{height:190px;margin-top:clamp(40px,8vh,68px)}
 .answeredPrompt{margin-top:clamp(40px,8vh,68px)}
+.promptBlock{height:150px}
