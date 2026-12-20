@@ -452,3 +452,8 @@ html{background-color:#f7f9fc;background-image:none}
 .continueWrap{transform:translateY(-14px)}
 .modalMask{inset:-60vh 0;height:auto}
 .previewList+.detailFooter{margin-bottom:-64px}
+.badgeGhost{visibility:hidden}
+.choicePrompt .meaningPromptBox{text-align:center}
+.choicePrompt .meaningPromptBox .prompt-text{text-align:center}
+.promptBlock{min-height:168px}
+.answeredPrompt{margin-top:clamp(40px,8vh,68px)}
