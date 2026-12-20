@@ -452,3 +452,5 @@ html{background-color:#f7f9fc;background-image:none}
 .continueWrap{transform:translateY(-14px)}
 .modalMask{top:-60vh;height:calc(100lvh + 120vh)}
 .previewList+.detailFooter{margin-bottom:-64px}
+.meaningPromptBox{text-align:center}
+.meaningPromptBox .prompt-text{text-align:center}
