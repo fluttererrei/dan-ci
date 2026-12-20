@@ -104,7 +104,7 @@ input[type=text],input[type=password]{width:100%;padding:9px 11px;border:1px sol
  </div>
  </div>
 </div>
-<div class="lock" id="lock">这个页面需要带钥匙的链接打开。<br>请用 Muse 发给你的完整链接。</div>
+<div class="lock" id="lock">第一次打开要粘贴钥匙。<br><input id="keyIn" placeholder="粘贴钥匙" style="margin:16px 0;padding:12px 16px;border:1px solid #e3cdd4;border-radius:14px;font-size:16px;width:80%"><br><button id="keyGo" style="padding:12px 32px;border:0;border-radius:999px;background:#c4557a;color:#fff;font-size:16px">打开</button></div>
 <div class="sheet" id="histSheet"><div class="bar"><button id="histBack">‹</button><b>经期历史</b><span style="width:32px"></span></div><div class="selwrap" id="histFull"></div></div>
 <div class="sheet" id="sheet"><div class="bar">
  <button id="cancelBtn">✕</button><b>选择月经日</b><button id="okBtn">✓</button></div>
@@ -120,7 +120,7 @@ const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const diff=(a,b)=>Math.round((parse(a)-parse(b))/864e5);
 function b64u(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
 async function decrypt(){
- const k=new URLSearchParams(location.hash.slice(1)).get("k");
+ const k=new URLSearchParams(location.hash.slice(1)).get("k")||localStorage.getItem("chaoxi-key");if(k)localStorage.setItem("chaoxi-key",k);
  const saved=localStorage.getItem(LS);
  if(saved){days=new Set(JSON.parse(saved));return true}
  if(!k)return false;
@@ -295,7 +295,7 @@ $("saveToken").onclick=async()=>{
  localStorage.setItem(LS_T,t);await gistPull();await gistSync();render();
  $("syncState").textContent="同步完成。"};
 (async()=>{
- if(await decrypt()){$("lock").style.display="none";$("app").style.display="block";render();gistPull()}
+ document.getElementById("keyGo").onclick=async()=>{const v=document.getElementById("keyIn").value.trim();if(v){localStorage.setItem("chaoxi-key",v);location.reload()}};if(await decrypt()){$("lock").style.display="none";$("app").style.display="block";render();gistPull()}
 })();
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));["cal","stats","io"].forEach(t=>$("tab-"+t).style.display=t===b.dataset.tab?"":"none")});
 </script></body></html>
