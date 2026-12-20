@@ -321,3 +321,10 @@ html{background-color:#f7f9fc;background-image:none}
 .statsScroll,.browseList{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .modalMask,.settingsMask{height:100lvh;bottom:auto}
 .settingsSheet{min-height:100lvh;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+
+/* 底部遮挡修复续 2026-12-20：遮罩铺满 100lvh 後，弹窗底边落进整屏与
+   可见视口之间那截不可见区，按钮被白条截断。底部内边距补上
+   100lvh-100dvh 的差值，把弹窗和滚动内容末尾抬回可见区。 */
+.modalMask{padding-bottom:calc(16px + (100lvh - 100dvh) + env(safe-area-inset-bottom))}
+.statsScroll,.browseList{padding-bottom:calc(28px + (100lvh - 100dvh) + env(safe-area-inset-bottom))}
+.settingsSheet{padding-bottom:calc(28px + (100lvh - 100dvh) + env(safe-area-inset-bottom))}
