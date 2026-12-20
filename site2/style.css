@@ -445,3 +445,4 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:100lvh;z-inde
 .skipPreviewBtn{background:none;box-shadow:none;border-radius:0;width:40px;height:40px;top:calc(42px + env(safe-area-inset-top));right:12px;color:#47617c}
 .previewLabelRow{display:flex;align-items:center;justify-content:space-between}
 .previewLabelRow .skipPreviewBtn{position:static;width:40px;height:24px;background:none;box-shadow:none}
+.clearToast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:90;background:rgb(34 56 79 / .88);color:#fff;font-size:15px;padding:12px 26px;border-radius:999px;box-shadow:0 10px 30px rgb(34 56 79 / .25)}
