@@ -459,3 +459,5 @@ html{background-color:#f7f9fc;background-image:none}
 .answeredPrompt{margin-top:61px}
 .answeredPrompt .answerBadgeWrap{transform:translateY(-12px)}
 .answeredPrompt .dots{margin-bottom:14px}
+.answeredPrompt .answerBadgeWrap{transform:none}
+.answeredPrompt .task-dots{margin-bottom:10px}
