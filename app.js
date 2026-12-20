@@ -121,7 +121,7 @@ function study(){const s=state.session;if(!s){view='home';return render()}
  if(s.preview.length){const w=wordById(s.preview[0]),total=s.previewTotal||s.preview.length;$('#app').innerHTML=detailPage(w,`预习 · ${total-s.preview.length+1}/${total}`,EYE_SVG,'<button class="pill-btn pill-black" aria-label="下一个" onclick="nextPreview()">→</button>');fitDetail();const sk=document.createElement('button');sk.className='skipPreviewBtn';sk.setAttribute('aria-label','跳过预习');sk.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M6 5.5v13l9-6.5z"/><rect x="16.5" y="5.5" width="2.6" height="13" rx="1.3"/></svg>';sk.onclick=openSkipPreview;const row=document.querySelector('.qtype-label')?.parentElement;if(row){row.classList.add('previewLabelRow');row.appendChild(sk)}else document.querySelector('.studyScreen').appendChild(sk);play(w.id,presentationKey('preview',w.id));return}
  if(!s.queue.length)return finish();
  const task=s.queue[0],w=wordById(task.id),names={meaning:'看单词选释义',kana:'看单词选假名',word:'看释义选单词',spell:'看释义拼单词'},icon=task.type==='spell'?PENCIL_SVG:EYE_SVG;
- if(s.answer?.revealed){$('#app').innerHTML=detailPage(w,names[task.type],icon,`<button class="pill-btn pill-black" aria-label="下一个" onclick="nextTask()">→</button>`,true);fitDetail();return}
+ if(s.answer?.revealed){$('#app').innerHTML=detailPage(w,names[task.type],icon,`<button class="pill-btn ${s.answer.ok?'pill-green':'pill-red'}" aria-label="下一个" onclick="nextTask()">→</button>`,true);fitDetail();return}
  answeredAt=Date.now();
  const isWordPrompt=task.type==='meaning'||task.type==='kana',ans=s.answer;
  const answeredChoice=ans&&task.type!=='spell';
@@ -130,7 +130,7 @@ function study(){const s=state.session;if(!s){view='home';return render()}
   :isWordPrompt
   ?`<div class="promptBlock">${wordCenter(w,!!ans)}${dotsHTML(w)}</div>`
   :ans?`<div class="promptBlock">${wordCenter(w,true)}${dotsHTML(w)}</div>`
-  :`<div class="promptBlock"><div class="meaningPromptBox"><div class="prompt-text">${esc(w.meaning)}</div></div>${dotsHTML(w)}</div><div class="posTagsWrap">${posTags(w)}</div>`;
+  :`<div class="promptBlock"><div class="meaningPromptBox"><div class="prompt-text">${esc(w.meaning)}</div></div>${dotsHTML(w,'left')}</div><div class="posTagsWrap">${posTags(w)}</div>`;
  let body='';
  if(task.type==='spell'){
   body=`<div class="spellBarWrap"><div class="spell-bar" role="button" aria-label="输入" onclick="document.querySelector('#spell').focus()"><span class="spell-text" id="spellText">${'○'.repeat([...w.word].length).split('').map(()=>'<span class="spell-ghost">○</span>').join('')}</span><input class="spell-input" id="spell" type="text" lang="ja" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="拼写"><button class="spell-clear" id="spellClear" disabled onclick="event.stopPropagation();clearSpell()" aria-label="清空输入">×</button></div></div><div class="spellForgotWrap"><button class="ghost-btn forgot-main" aria-label="忘记这个词，看答案" onclick="forget()">忘记</button></div><div class="confirmWrap"><button class="pill-btn pill-black confirmPill" id="spellConfirm" disabled aria-label="确定" onclick="checkSpell()">确定</button></div>`;
@@ -138,7 +138,7 @@ function study(){const s=state.session;if(!s){view='home';return render()}
   const optsCls=isWordPrompt?'optsWord':ans?'optsFeedback':'optsNear';
   body=`<div class="options-a ${optsCls}">${task.options.map(o=>{let cls='opt';if(ans){if(o===valueFor(w,task.type))cls+=' correct';else if(o===ans.selected)cls+=' wrong';else cls+=' dimmed'}
    return `<button class="${cls}" ${ans?'disabled':''} aria-label="选项 ${esc(o)}" data-v="${esc(o)}" onclick="choose(this)">${esc(o)}</button>`}).join('')}</div>
-   ${ans?`<div class="feedbackPillWrap"><button class="pill-btn pill-black" aria-label="下一个" onclick="nextTask()">→</button></div>`:`<div class="forgotWrap"><button class="ghost-btn forgot-main" aria-label="忘记这个词，看答案" onclick="forget()">忘记</button></div>`}`;
+   ${ans?`<div class="feedbackPillWrap"><button class="pill-btn ${s.answer.ok?'pill-green':'pill-red'}" aria-label="下一个" onclick="nextTask()">→</button></div>`:`<div class="forgotWrap"><button class="ghost-btn forgot-main" aria-label="忘记这个词，看答案" onclick="forget()">忘记</button></div>`}`;
  }
  $('#app').innerHTML=`<section class="screen moji-page studyScreen">${studyTop()}<div><span class="qtype-label">${icon}${names[task.type]}</span></div>${promptHTML}${body}</section>`;
  if(task.type==='meaning'&&!s.answer)play(w.id,presentationKey('front',w.id));
