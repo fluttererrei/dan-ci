@@ -450,3 +450,4 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:100lvh;z-inde
 .example b{color:#a85d6d}
 .modalMask{top:-60vh;height:calc(100lvh + 120vh)}
 .previewList+.detailFooter{margin-bottom:-64px}
+.modalMask{inset:-60vh 0;height:auto}
