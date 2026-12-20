@@ -46,7 +46,7 @@ table.cal{width:100%;table-layout:fixed;border-collapse:collapse}
 #predCal .cal tr.firstrow td{height:55px}
 #predCal .cal tr.monrow td{height:0;padding:0;text-align:left;vertical-align:top;position:relative}
 #predCal .cal tr.monrow.first td{height:24px;padding:12px 0 0;vertical-align:top}
-#predCal .cal tr.monrow .mon{display:inline-block;margin-left:0;position:relative;left:50%;transform:translateX(-50%)}
+#predCal .cal tr.monrow .mon{display:block;width:100%;text-align:center}
 #predCal .cal tr.monrow:not(.first) .mon{position:absolute;top:-5px;left:50%;transform:translateX(-50%)}
 #predCal .mon{font-size:12px;font-weight:400;color:#8e8e93;line-height:1;white-space:nowrap}
 #predCal .dot{width:30px;height:30px;font-size:15px}
@@ -169,7 +169,7 @@ function calHTML(center,probs,max,ov){
   for(let i=0;i<7;i++){const d=addD(start,r*7+i),s=fmt(d),off=Math.round((d-center)/864e5);
    const cls=(off>=0&&off<=5)?"dot hatch deep":((off>=-7&&off<0)||(off>=6&&off<=13))?"dot hatch":"dot";
    const ovCls=s===fmt(ov)?" ov":"";
-   h+=`<td style="position:relative">${(r>0&&d.getDate()===1)?`<span class="mon" style="position:absolute;top:-12px;left:50%;transform:translateX(-50%)">${d.getMonth()+1}月</span>`:""}<div class="${cls}${ovCls}">${d.getDate()}</div></td>`}
+   h+=`<td style="position:relative">${(r>0&&d.getDate()===1)?`<span class="mon" style="position:absolute;top:-8px;left:0;width:100%;text-align:center">${d.getMonth()+1}月</span>`:""}<div class="${cls}${ovCls}">${d.getDate()}</div></td>`}
   h+="</tr>"}
  return h+"</table>";
 }
