@@ -154,7 +154,13 @@ function closeSkip(){const m=$('#skipModal');if(m)m.innerHTML=''}
 function skipPreview(){pendingAudio=null;closeSkip();closeClear();state.session.preview=[];state.session.presentation=(state.session.presentation||0)+1;persist();render()}
 function nextPreview(){pendingAudio=null;state.session.preview.shift();state.session.presentation=(state.session.presentation||0)+1;persist();render()}
 function choose(btn){pendingAudio=null;const s=state.session;if(s.answer)return;const task=s.queue[0],w=wordById(task.id),selected=btn.dataset.v,ok=selected===valueFor(w,task.type);
- s.answer={selected,ok,revealed:false};recordPerf(w,ok,false);persist();render();play(w.id,presentationKey('answer',w.id))}
+ s.answer={selected,ok,revealed:false};recordPerf(w,ok,false);persist();
+ const opts=document.querySelector('.options-a'),r0=opts?opts.getBoundingClientRect():null;
+ document.querySelectorAll('.options-a .opt').forEach(b=>{b.disabled=true;if(b.dataset.v===valueFor(w,task.type))b.classList.add('correct');else if(b.dataset.v===selected)b.classList.add('wrong');else b.classList.add('dimmed')});
+ const pb=document.querySelector('.promptBlock');if(pb){pb.classList.add('answeredPrompt');pb.innerHTML=`${infoCard(w)}${dotsHTML(w)}${answerBadge(w)}`}
+ if(opts&&r0){opts.style.position='fixed';opts.style.left=r0.left+'px';opts.style.width=r0.width+'px';opts.style.top=r0.top+'px';opts.style.marginTop='0'}
+ const fw=document.querySelector('.forgotWrap');if(fw){fw.outerHTML=`<div class="feedbackPillWrap"><button class="pill-btn ${ok?'pill-green':'pill-red'}" aria-label="下一个" onclick="nextTask()">→</button></div>`;const fp=document.querySelector('.feedbackPillWrap');if(fp&&r0){fp.style.position='fixed';fp.style.left='0';fp.style.right='0';fp.style.top=(r0.bottom+18)+'px'}}
+ play(w.id,presentationKey('answer',w.id))}
 function revealDetail(){state.session.answer.revealed=true;persist();render()}
 function syncSpellSlots(){const inp=$('#spell'),txt=$('#spellText');if(!inp||!txt)return;const s=state.session,w=wordById(s.queue[0].id),chars=[...inp.value],total=[...w.word].length;
  txt.innerHTML=Array.from({length:total},(_,i)=>chars[i]?`<span>${esc(chars[i])}</span>`:'<span class="spell-ghost">○</span>').join('');
