@@ -134,7 +134,7 @@ function syncSpellSlots(){const inp=$('#spell');if(!inp)return;const chars=[...i
 function clearSpell(){const inp=$('#spell');inp.value='';syncSpellSlots();inp.focus()}
 function toHira(s){return s.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60))}
 function checkSpell(){pendingAudio=null;const s=state.session,task=s.queue[0],w=wordById(task.id),inp=$('#spell'),v=inp.value.trim();if(!v)return;
- const ok=toHira(v)===toHira(w.reading);
+ const ok=v===w.word;
  if(!ok){recordPerf(w,false,false);inp.classList.add('spellWrong');setTimeout(()=>{inp.value='';syncSpellSlots();inp.classList.remove('spellWrong');inp.focus()},350);persist();return}
  s.answer={selected:v,ok:true,revealed:true};recordPerf(w,true,false);persist();render();play(w.id,presentationKey('answer',w.id))}
 function forget(){pendingAudio=null;const s=state.session,task=s.queue[0],w=wordById(task.id);s.answer={selected:null,ok:false,forgot:true,revealed:true};recordPerf(w,false,true);persist();render();play(w.id,presentationKey('answer',w.id))}
