@@ -128,9 +128,9 @@ function study(){const s=state.session;if(!s){view='home';return render()}
  const promptHTML=answeredChoice
   ?`<div class="promptBlock answeredPrompt">${infoCard(w)}${dotsHTML(w)}${answerBadge(w)}</div>`
   :isWordPrompt
-  ?`<div class="promptBlock">${wordCenter(w,!!ans)}${dotsHTML(w)}</div>`
+  ?`<div class="promptBlock">${wordCenter(w,!!ans)}${dotsHTML(w)}<div class="answerBadgeWrap badgeGhost"><span class="answerBadge">✓ 0</span></div></div>`
   :ans?`<div class="promptBlock">${wordCenter(w,true)}${dotsHTML(w)}</div>`
-  :`<div class="promptBlock"><div class="meaningPromptBox"><div class="prompt-text">${esc(w.meaning)}</div></div>${dotsHTML(w,'left')}</div><div class="posTagsWrap">${posTags(w)}</div>`;
+  :`<div class="promptBlock"><div class="meaningPromptBox"><div class="prompt-text">${esc(w.meaning)}</div></div>${task.type==='spell'?dotsHTML(w,'left'):dotsHTML(w)}${task.type==='spell'?'':'<div class="answerBadgeWrap badgeGhost"><span class="answerBadge">✓ 0</span></div>'}</div>${task.type==='spell'?`<div class="posTagsWrap">${posTags(w)}</div>`:''}`;
  let body='';
  if(task.type==='spell'){
   body=`<div class="spellBarWrap"><div class="spell-bar" role="button" aria-label="输入" onclick="document.querySelector('#spell').focus()"><span class="spell-text" id="spellText">${'○'.repeat([...w.word].length).split('').map(()=>'<span class="spell-ghost">○</span>').join('')}</span><input class="spell-input" id="spell" type="text" lang="ja" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="拼写"><button class="spell-clear" id="spellClear" disabled onclick="event.stopPropagation();clearSpell()" aria-label="清空输入">×</button></div></div><div class="spellForgotWrap"><button class="ghost-btn forgot-main" aria-label="忘记这个词，看答案" onclick="forget()">忘记</button></div><div class="confirmWrap"><button class="pill-btn pill-black confirmPill" id="spellConfirm" disabled aria-label="确定" onclick="checkSpell()">确定</button></div>`;
@@ -155,11 +155,9 @@ function skipPreview(){pendingAudio=null;closeSkip();closeClear();state.session.
 function nextPreview(){pendingAudio=null;state.session.preview.shift();state.session.presentation=(state.session.presentation||0)+1;persist();render()}
 function choose(btn){pendingAudio=null;const s=state.session;if(s.answer)return;const task=s.queue[0],w=wordById(task.id),selected=btn.dataset.v,ok=selected===valueFor(w,task.type);
  s.answer={selected,ok,revealed:false};recordPerf(w,ok,false);persist();
- const opts=document.querySelector('.options-a'),r0=opts?opts.getBoundingClientRect():null;
  document.querySelectorAll('.options-a .opt').forEach(b=>{b.disabled=true;if(b.dataset.v===valueFor(w,task.type))b.classList.add('correct');else if(b.dataset.v===selected)b.classList.add('wrong');else b.classList.add('dimmed')});
- const pb=document.querySelector('.promptBlock');if(pb){pb.classList.add('answeredPrompt');pb.innerHTML=`${infoCard(w)}${dotsHTML(w)}${answerBadge(w)}`}
- if(opts&&r0){opts.style.position='fixed';opts.style.left=r0.left+'px';opts.style.width=r0.width+'px';opts.style.top=r0.top+'px';opts.style.marginTop='0'}
- const fw=document.querySelector('.forgotWrap');if(fw){fw.outerHTML=`<div class="feedbackPillWrap"><button class="pill-btn ${ok?'pill-green':'pill-red'}" aria-label="下一个" onclick="nextTask()">→</button></div>`;const fp=document.querySelector('.feedbackPillWrap');if(fp&&r0){fp.style.position='fixed';fp.style.left='0';fp.style.right='0';fp.style.top=(r0.bottom+18)+'px'}}
+ const pb=document.querySelector('.promptBlock');if(pb){pb.style.height=pb.offsetHeight+'px';pb.classList.add('answeredPrompt');pb.innerHTML=`${infoCard(w)}${dotsHTML(w)}${answerBadge(w)}`}
+ const fw=document.querySelector('.forgotWrap');if(fw)fw.outerHTML=`<div class="feedbackPillWrap"><button class="pill-btn ${ok?'pill-green':'pill-red'}" aria-label="下一个" onclick="nextTask()">→</button></div>`;
  play(w.id,presentationKey('answer',w.id))}
 function revealDetail(){state.session.answer.revealed=true;persist();render()}
 function syncSpellSlots(){const inp=$('#spell'),txt=$('#spellText');if(!inp||!txt)return;const s=state.session,w=wordById(s.queue[0].id),chars=[...inp.value],total=[...w.word].length;
