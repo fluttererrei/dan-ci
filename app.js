@@ -104,6 +104,10 @@ function studyTop(){const s=state.session,done=s?s.words.filter(id=>{return(s.do
 function dotsHTML(w,align){const s=state.session,total=!s?4:needFor(w,s.kind),done=Math.min(total,s?(s.doneTypes[w.id]||0):0);
  return `<div class="task-dots${align==='left'?' dots-left':''}" role="img" aria-label="这个词已答对 ${done}/${total} 题">${Array.from({length:total},(_,i)=>`<span class="task-dot${i<done?' done':''}"></span>`).join('')}</div>`}
 function detailPage(w,label,icon,footer,fromQuestion){return `<section class="screen moji-page studyScreen">${studyTop()}<div><span class="qtype-label">${icon}${esc(label)}</span></div><div class="detailHead${fromQuestion?' fromQuestion':''}">${wordCenter(w)}${dotsHTML(w)}</div><div class="detailFitWrap"><div class="detailFitInner">${detailBody(w)}</div></div><div class="detailFooter">${footer}</div></section>`}
+function infoCard(w){const tags=w.pos.split(/[・·]/).map(t=>t.trim()).filter(Boolean);
+ return `<div class="infoCard"><div class="infoCardWord">${esc(w.word)} <span class="infoCardSep">|</span> ${esc(w.reading)} <span class="infoCardPitch">${esc(w.pitch)}</span></div><div class="infoCardRow">${tags.map(t=>`<span class="infoTag">${esc(t)}</span>`).join('')}<span class="infoMeaning">${esc(w.meaning)}</span></div></div>`}
+function answerBadge(w){const s=state.session,done=Math.min(needFor(w,s.kind),(s.doneTypes[w.id]||0)+(s.answer?.ok?1:0));
+ return `<div class="answerBadgeWrap"><span class="answerBadge">${s.answer?.ok?'✓':'✕'} ${done}</span></div>`}
 function study(){const s=state.session;if(!s){view='home';return render()}
  if(s.preview.length){const w=wordById(s.preview[0]),total=s.previewTotal||s.preview.length;$('#app').innerHTML=detailPage(w,`预习 · ${total-s.preview.length+1}/${total}`,EYE_SVG,'<button class="pill-btn pill-black" aria-label="下一个" onclick="nextPreview()">→</button>');fitDetail();play(w.id,presentationKey('preview',w.id));return}
  if(!s.queue.length)return finish();
@@ -111,7 +115,10 @@ function study(){const s=state.session;if(!s){view='home';return render()}
  if(s.answer?.revealed){$('#app').innerHTML=detailPage(w,names[task.type],icon,`<button class="pill-btn ${s.answer.ok?'pill-green':'pill-red'}" aria-label="下一个" onclick="nextTask()">→</button>`,true);fitDetail();return}
  answeredAt=Date.now();
  const isWordPrompt=task.type==='meaning'||task.type==='kana',ans=s.answer;
- const promptHTML=isWordPrompt
+ const answeredChoice=ans&&task.type!=='spell';
+ const promptHTML=answeredChoice
+  ?`${infoCard(w)}<div class="promptBlock answeredPrompt">${wordCenter(w,true)}${dotsHTML(w)}${answerBadge(w)}</div>`
+  :isWordPrompt
   ?`<div class="promptBlock">${wordCenter(w,!!ans)}${dotsHTML(w)}</div>`
   :ans?`<div class="promptBlock">${wordCenter(w,true)}${dotsHTML(w)}</div>`
   :`<div class="promptBlock"><div class="meaningPromptBox"><div class="prompt-text">${esc(w.meaning)}</div></div>${dotsHTML(w,'left')}</div><div class="posTagsWrap">${posTags(w)}</div>`;
@@ -122,7 +129,7 @@ function study(){const s=state.session;if(!s){view='home';return render()}
   const optsCls=isWordPrompt?'optsWord':ans?'optsFeedback':'optsNear';
   body=`<div class="options-a ${optsCls}">${task.options.map(o=>{let cls='opt';if(ans){if(o===valueFor(w,task.type))cls+=' correct';else if(o===ans.selected)cls+=' wrong';else cls+=' dimmed'}
    return `<button class="${cls}" ${ans?'disabled':''} aria-label="选项 ${esc(o)}" data-v="${esc(o)}" onclick="choose(this)">${esc(o)}</button>`}).join('')}</div>
-   ${ans?`<div class="feedbackPillWrap"><button class="pill-btn ${ans.ok?'pill-green':'pill-red'}" aria-label="查看释义" onclick="revealDetail()">→</button></div>`:`<div class="forgotWrap"><button class="ghost-btn forgot-main" aria-label="忘记这个词，看答案" onclick="forget()">忘记</button></div>`}`;
+   ${ans?`<div class="feedbackPillWrap"><button class="pill-btn ${ans.ok?'pill-green':'pill-red'}" aria-label="下一个" onclick="nextTask()">→</button></div>`:`<div class="forgotWrap"><button class="ghost-btn forgot-main" aria-label="忘记这个词，看答案" onclick="forget()">忘记</button></div>`}`;
  }
  $('#app').innerHTML=`<section class="screen moji-page studyScreen">${studyTop()}<div><span class="qtype-label">${icon}${names[task.type]}</span></div>${promptHTML}${body}</section>`;
  if(task.type==='meaning'&&!s.answer)play(w.id,presentationKey('front',w.id));
