@@ -460,3 +460,4 @@ html{background-color:#f7f9fc;background-image:none}
 .answeredPrompt .answerBadgeWrap{transform:translateY(-12px)}
 .answeredPrompt .answerBadgeWrap{transform:none}
 .answeredPrompt{transform:translateY(12px)}
+.answeredPrompt{transform:translateY(-20px)}
