@@ -444,3 +444,8 @@ html{background-color:#f7f9fc;background-image:none}
 .infoBlock{top:38px;text-align:left!important}
 .infoLine1{text-align:left!important}
 .infoLine2{justify-content:flex-start!important}
+.infoBlock{position:static;text-align:center!important}
+.infoLine1{text-align:center!important}
+.infoLine2{justify-content:center!important}
+.promptBlock{min-height:168px}
+.answeredPrompt{margin-top:clamp(40px,8vh,68px)}
