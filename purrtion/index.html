@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Same policy as script/serve.mjs, minus frame-ancestors (not supported in meta), so static hosts such as GitHub Pages get it too. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="description" content="猫咪热量计算：估算每天需要的热量，规划固定餐和配平食物的份量。">
+    <meta name="color-scheme" content="light dark">
+    <title>Purrtion 猫咪热量与份量规划</title>
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+    <link rel="stylesheet" href="./assets/styles.css">
+    <script src="./vendor/temml/temml.min.js"></script>
+    <script type="module" src="./apps/web/src/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳到内容</a>
+    <div id="app"><main class="loading"><h1>Purrtion</h1><p>正在打开喂食计划…</p></main></div>
+    <noscript><p>这个计算器需要 JavaScript，所有计算都在你的设备上进行。</p></noscript>
+  </body>
+</html>
